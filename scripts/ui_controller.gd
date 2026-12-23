@@ -1,0 +1,1269 @@
+extends CanvasLayer
+class_name UIController
+
+signal dialogue_submitted(npc_id: String, text: String)
+signal store_requested()
+signal hurry_smiley_requested()
+signal start_contest_requested()
+signal box_action_completed(msg: String)
+signal modal_state_changed(is_open: bool)
+
+var audio_mgr: AudioManager
+
+# HUD references
+var _loc_label: Label
+var _money_label: Label
+var _score_label: Label
+var _interact_banner: PanelContainer
+var _interact_label: Label
+var _toast_box: VBoxContainer
+var _smiley_status_pill: PanelContainer
+var _smiley_status_label: Label
+
+# Modals
+var _intro_panel: Control
+var _dialogue_panel: PanelContainer
+var _dlg_title: Label
+var _dlg_mode_label: Label
+var _dlg_log: RichTextLabel
+var _dlg_input: LineEdit
+var _dlg_send_btn: Button
+var _dlg_extra_btn: Button
+var _dlg_rag_panel: PanelContainer
+var _dlg_rag_text: RichTextLabel
+var _active_npc_id: String = ""
+
+var _store_panel: PanelContainer
+var _store_buy_list: VBoxContainer
+var _store_sell_list: VBoxContainer
+var _store_money_lbl: Label
+
+var _inv_panel: PanelContainer
+var _inv_list: VBoxContainer
+
+var _journal_panel: PanelContainer
+var _journal_text: RichTextLabel
+
+var _settings_panel: PanelContainer
+var _mode_option: OptionButton
+var _ollama_url_edit: LineEdit
+var _ollama_model_edit: LineEdit
+var _gemini_key_edit: LineEdit
+var _gemini_model_edit: LineEdit
+var _inspector_check: CheckBox
+var _mute_check: CheckBox
+
+var _box_panel: PanelContainer
+var _box_desc: RichTextLabel
+var _box_items_vbox: VBoxContainer
+var _box_input: LineEdit
+var _box_wait_btn: Button
+
+var _info_panel: PanelContainer
+var _info_title: Label
+var _info_body: RichTextLabel
+
+var _contest_panel: PanelContainer
+var _contest_stage: _ContestStage
+var _contest_caption: Label
+var _contest_close_btn: Button
+
+var _any_modal_open: bool = true
+
+func _ready() -> void:
+	layer = 10
+	_build_hud()
+	_build_dialogue_modal()
+	_build_store_modal()
+	_build_inventory_modal()
+	_build_journal_modal()
+	_build_settings_modal()
+	_build_lattice_box_modal()
+	_build_info_modal()
+	_build_contest_modal()
+	_build_intro_modal()
+
+	GameState.score_changed.connect(_on_score_changed)
+	GameState.money_changed.connect(_on_money_changed)
+	GameState.location_changed.connect(_on_location_changed)
+	GameState.notification_posted.connect(_on_notification_posted)
+	GameState.contest_state_changed.connect(_on_contest_state_changed)
+	_refresh_hud()
+
+func _make_panel_style(bg: Color, border: Color, radius: int = 8) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
+	return sb
+
+func _style_button(btn: Button, accent: bool = false) -> void:
+	var bg := Color(0.55, 0.34, 0.14) if accent else Color(0.28, 0.20, 0.13)
+	var hov := Color(0.68, 0.44, 0.18) if accent else Color(0.38, 0.27, 0.17)
+	btn.add_theme_stylebox_override("normal", _make_panel_style(bg, Color(0.76, 0.58, 0.30), 6))
+	btn.add_theme_stylebox_override("hover", _make_panel_style(hov, Color(0.95, 0.78, 0.40), 6))
+	btn.add_theme_stylebox_override("pressed", _make_panel_style(bg.darkened(0.2), Color(0.95, 0.78, 0.40), 6))
+	btn.add_theme_color_override("font_color", Color(0.98, 0.94, 0.84))
+
+func _build_hud() -> void:
+	var top_bar := PanelContainer.new()
+	top_bar.anchor_left = 0.0
+	top_bar.anchor_right = 1.0
+	top_bar.offset_left = 14
+	top_bar.offset_top = 12
+	top_bar.offset_right = -14
+	top_bar.offset_bottom = 64
+	top_bar.add_theme_stylebox_override("panel", _make_panel_style(Color(0.14, 0.10, 0.07, 0.90), Color(0.68, 0.52, 0.26)))
+	add_child(top_bar)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 14)
+	top_bar.add_child(hbox)
+
+	_loc_label = Label.new()
+	_loc_label.text = "Main Street — Angel's Camp"
+	_loc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_loc_label.add_theme_font_size_override("font_size", 17)
+	_loc_label.add_theme_color_override("font_color", Color(0.97, 0.90, 0.72))
+	hbox.add_child(_loc_label)
+
+	_money_label = Label.new()
+	_money_label.add_theme_font_size_override("font_size", 16)
+	_money_label.add_theme_color_override("font_color", Color(0.60, 0.92, 0.58))
+	hbox.add_child(_money_label)
+
+	_score_label = Label.new()
+	_score_label.add_theme_font_size_override("font_size", 16)
+	_score_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36))
+	hbox.add_child(_score_label)
+
+	var inv_btn := Button.new()
+	inv_btn.text = "Satchel (I)"
+	_style_button(inv_btn)
+	inv_btn.pressed.connect(open_inventory)
+	hbox.add_child(inv_btn)
+
+	var j_btn := Button.new()
+	j_btn.text = "Journal (J)"
+	_style_button(j_btn)
+	j_btn.pressed.connect(open_journal)
+	hbox.add_child(j_btn)
+
+	var set_btn := Button.new()
+	set_btn.text = "RAG / Settings"
+	_style_button(set_btn)
+	set_btn.pressed.connect(open_settings)
+	hbox.add_child(set_btn)
+
+	# Subtle status pill when Smiley is away at the swamp (factual only, zero hints!)
+	_smiley_status_pill = PanelContainer.new()
+	_smiley_status_pill.anchor_left = 0.5
+	_smiley_status_pill.anchor_right = 0.5
+	_smiley_status_pill.offset_left = -210
+	_smiley_status_pill.offset_right = 210
+	_smiley_status_pill.offset_top = 74
+	_smiley_status_pill.offset_bottom = 112
+	_smiley_status_pill.visible = false
+	_smiley_status_pill.add_theme_stylebox_override("panel", _make_panel_style(Color(0.22, 0.14, 0.08, 0.92), Color(0.86, 0.66, 0.28)))
+	add_child(_smiley_status_pill)
+
+	_smiley_status_label = Label.new()
+	_smiley_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_smiley_status_label.add_theme_color_override("font_color", Color(0.98, 0.90, 0.70))
+	_smiley_status_pill.add_child(_smiley_status_label)
+
+	# Bottom interaction prompt
+	_interact_banner = PanelContainer.new()
+	_interact_banner.anchor_left = 0.5
+	_interact_banner.anchor_right = 0.5
+	_interact_banner.anchor_top = 1.0
+	_interact_banner.anchor_bottom = 1.0
+	_interact_banner.offset_left = -220
+	_interact_banner.offset_right = 220
+	_interact_banner.offset_top = -70
+	_interact_banner.offset_bottom = -24
+	_interact_banner.visible = false
+	_interact_banner.add_theme_stylebox_override("panel", _make_panel_style(Color(0.14, 0.10, 0.06, 0.92), Color(0.90, 0.72, 0.34), 20))
+	add_child(_interact_banner)
+
+	_interact_label = Label.new()
+	_interact_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_interact_label.add_theme_font_size_override("font_size", 15)
+	_interact_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.76))
+	_interact_banner.add_child(_interact_label)
+
+	# Controls subtle footer (bottom-left)
+	var hint_lbl := Label.new()
+	hint_lbl.anchor_top = 1.0
+	hint_lbl.anchor_bottom = 1.0
+	hint_lbl.offset_left = 18
+	hint_lbl.offset_top = -34
+	hint_lbl.offset_right = 460
+	hint_lbl.offset_bottom = -10
+	hint_lbl.text = "WASD / Arrows / Click to Walk  •  E or Space to Interact"
+	hint_lbl.add_theme_font_size_override("font_size", 12)
+	hint_lbl.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78, 0.78))
+	add_child(hint_lbl)
+
+	# Top-right toast stack
+	_toast_box = VBoxContainer.new()
+	_toast_box.anchor_left = 1.0
+	_toast_box.anchor_right = 1.0
+	_toast_box.offset_left = -380
+	_toast_box.offset_right = -16
+	_toast_box.offset_top = 74
+	_toast_box.offset_bottom = 360
+	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_box.add_theme_constant_override("separation", 8)
+	add_child(_toast_box)
+
+func _build_intro_modal() -> void:
+	var backdrop := ColorRect.new()
+	backdrop.anchor_right = 1.0
+	backdrop.anchor_bottom = 1.0
+	backdrop.color = Color(0.08, 0.05, 0.03, 0.82)
+	add_child(backdrop)
+	_intro_panel = backdrop
+
+	var card := PanelContainer.new()
+	card.anchor_left = 0.5
+	card.anchor_right = 0.5
+	card.anchor_top = 0.5
+	card.anchor_bottom = 0.5
+	card.offset_left = -360
+	card.offset_right = 360
+	card.offset_top = -235
+	card.offset_bottom = 235
+	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.18, 0.13, 0.09, 0.98), Color(0.84, 0.65, 0.30), 12))
+	backdrop.add_child(card)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	card.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "ANGEL'S CAMP, CALAVERAS COUNTY"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(0.98, 0.84, 0.44))
+	vbox.add_child(title)
+
+	var sub := Label.new()
+	sub.text = "A Gold-Rush Literary Exploration Game  •  Spring of 1850"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 14)
+	sub.add_theme_color_override("font_color", Color(0.85, 0.78, 0.62))
+	vbox.add_child(sub)
+
+	var body := RichTextLabel.new()
+	body.bbcode_enabled = true
+	body.fit_content = false
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_color_override("default_color", Color(0.95, 0.91, 0.82))
+	body.text = (
+		"You have just stepped off the stagecoach into the dusty Sierra mining camp of [b]Angel's Camp[/b] with [color=#95e88e]$50[/color] in your pocket.\n\n"
+		+ "Talk freely with the folks in the old tavern, the general store, along Angels Creek, and down by the camp-meeting ground. Explore every trail at the edges of town.\n\n"
+		+ "[i]No arrows will guide your hand and no hints will tell you how to outwit a local gambler.[/i] What you remember from Mark Twain's story—and what you know of the man himself—is your compass."
+	)
+	vbox.add_child(body)
+
+	var start_btn := Button.new()
+	start_btn.text = "Step Onto Main Street"
+	start_btn.custom_minimum_size = Vector2(240, 44)
+	start_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_style_button(start_btn, true)
+	start_btn.pressed.connect(func():
+		_intro_panel.visible = false
+		_sync_modal_state()
+		if audio_mgr: audio_mgr.play_ui_click()
+	)
+	vbox.add_child(start_btn)
+
+func _build_dialogue_modal() -> void:
+	_dialogue_panel = PanelContainer.new()
+	_dialogue_panel.anchor_left = 0.5
+	_dialogue_panel.anchor_right = 0.5
+	_dialogue_panel.anchor_top = 1.0
+	_dialogue_panel.anchor_bottom = 1.0
+	_dialogue_panel.offset_left = -450
+	_dialogue_panel.offset_right = 450
+	_dialogue_panel.offset_top = -385
+	_dialogue_panel.offset_bottom = -20
+	_dialogue_panel.visible = false
+	_dialogue_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.15, 0.11, 0.08, 0.97), Color(0.80, 0.62, 0.30), 10))
+	add_child(_dialogue_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	_dialogue_panel.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	vbox.add_child(header)
+
+	_dlg_title = Label.new()
+	_dlg_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dlg_title.add_theme_font_size_override("font_size", 19)
+	_dlg_title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	header.add_child(_dlg_title)
+
+	_dlg_mode_label = Label.new()
+	_dlg_mode_label.add_theme_font_size_override("font_size", 12)
+	_dlg_mode_label.add_theme_color_override("font_color", Color(0.75, 0.84, 0.72))
+	header.add_child(_dlg_mode_label)
+
+	_dlg_extra_btn = Button.new()
+	_dlg_extra_btn.visible = false
+	_style_button(_dlg_extra_btn, true)
+	_dlg_extra_btn.pressed.connect(_on_dlg_extra_pressed)
+	header.add_child(_dlg_extra_btn)
+
+	var close_btn := Button.new()
+	close_btn.text = "Leave (Esc)"
+	_style_button(close_btn)
+	close_btn.pressed.connect(close_all_modals)
+	header.add_child(close_btn)
+
+	_dlg_log = RichTextLabel.new()
+	_dlg_log.bbcode_enabled = true
+	_dlg_log.scroll_following = true
+	_dlg_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_dlg_log.add_theme_color_override("default_color", Color(0.95, 0.91, 0.83))
+	vbox.add_child(_dlg_log)
+
+	# Optional RAG Inspector Strip
+	_dlg_rag_panel = PanelContainer.new()
+	_dlg_rag_panel.visible = false
+	_dlg_rag_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.13, 0.12, 0.92), Color(0.40, 0.62, 0.54), 6))
+	vbox.add_child(_dlg_rag_panel)
+
+	_dlg_rag_text = RichTextLabel.new()
+	_dlg_rag_text.bbcode_enabled = true
+	_dlg_rag_text.custom_minimum_size = Vector2(0, 62)
+	_dlg_rag_text.add_theme_font_size_override("normal_font_size", 12)
+	_dlg_rag_text.add_theme_color_override("default_color", Color(0.76, 0.92, 0.84))
+	_dlg_rag_panel.add_child(_dlg_rag_text)
+
+	var input_row := HBoxContainer.new()
+	input_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(input_row)
+
+	_dlg_input = LineEdit.new()
+	_dlg_input.placeholder_text = "Type freely to speak or ask a question... (Press Enter)"
+	_dlg_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dlg_input.custom_minimum_size = Vector2(0, 38)
+	_dlg_input.text_submitted.connect(func(_t): _submit_dialogue())
+	input_row.add_child(_dlg_input)
+
+	_dlg_send_btn = Button.new()
+	_dlg_send_btn.text = "Speak"
+	_dlg_send_btn.custom_minimum_size = Vector2(96, 38)
+	_style_button(_dlg_send_btn, true)
+	_dlg_send_btn.pressed.connect(_submit_dialogue)
+	input_row.add_child(_dlg_send_btn)
+
+func _build_store_modal() -> void:
+	_store_panel = PanelContainer.new()
+	_store_panel.anchor_left = 0.5
+	_store_panel.anchor_right = 0.5
+	_store_panel.anchor_top = 0.5
+	_store_panel.anchor_bottom = 0.5
+	_store_panel.offset_left = -390
+	_store_panel.offset_right = 390
+	_store_panel.offset_top = -255
+	_store_panel.offset_bottom = 255
+	_store_panel.visible = false
+	_store_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.16, 0.12, 0.08, 0.98), Color(0.78, 0.60, 0.28), 10))
+	add_child(_store_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_store_panel.add_child(vbox)
+
+	var top := HBoxContainer.new()
+	vbox.add_child(top)
+	var title := Label.new()
+	title.text = "Calaveras General Store & Assayer"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	top.add_child(title)
+
+	_store_money_lbl = Label.new()
+	_store_money_lbl.add_theme_color_override("font_color", Color(0.60, 0.92, 0.58))
+	top.add_child(_store_money_lbl)
+
+	var close := Button.new()
+	close.text = "Close"
+	_style_button(close)
+	close.pressed.connect(close_all_modals)
+	top.add_child(close)
+
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 18)
+	vbox.add_child(cols)
+
+	var left_scroll := ScrollContainer.new()
+	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(left_scroll)
+	_store_buy_list = VBoxContainer.new()
+	_store_buy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_store_buy_list.add_theme_constant_override("separation", 6)
+	left_scroll.add_child(_store_buy_list)
+
+	var right_scroll := ScrollContainer.new()
+	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(right_scroll)
+	_store_sell_list = VBoxContainer.new()
+	_store_sell_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_store_sell_list.add_theme_constant_override("separation", 6)
+	right_scroll.add_child(_store_sell_list)
+
+func _build_inventory_modal() -> void:
+	_inv_panel = PanelContainer.new()
+	_inv_panel.anchor_left = 0.5
+	_inv_panel.anchor_right = 0.5
+	_inv_panel.anchor_top = 0.5
+	_inv_panel.anchor_bottom = 0.5
+	_inv_panel.offset_left = -280
+	_inv_panel.offset_right = 280
+	_inv_panel.offset_top = -220
+	_inv_panel.offset_bottom = 220
+	_inv_panel.visible = false
+	_inv_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.16, 0.12, 0.08, 0.98), Color(0.78, 0.60, 0.28), 10))
+	add_child(_inv_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_inv_panel.add_child(vbox)
+
+	var top := HBoxContainer.new()
+	vbox.add_child(top)
+	var title := Label.new()
+	title.text = "Traveler's Satchel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	top.add_child(title)
+	var close := Button.new()
+	close.text = "Close"
+	_style_button(close)
+	close.pressed.connect(close_all_modals)
+	top.add_child(close)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+	_inv_list = VBoxContainer.new()
+	_inv_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inv_list.add_theme_constant_override("separation", 8)
+	scroll.add_child(_inv_list)
+
+func _build_journal_modal() -> void:
+	_journal_panel = PanelContainer.new()
+	_journal_panel.anchor_left = 0.5
+	_journal_panel.anchor_right = 0.5
+	_journal_panel.anchor_top = 0.5
+	_journal_panel.anchor_bottom = 0.5
+	_journal_panel.offset_left = -380
+	_journal_panel.offset_right = 380
+	_journal_panel.offset_top = -260
+	_journal_panel.offset_bottom = 260
+	_journal_panel.visible = false
+	_journal_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.16, 0.12, 0.08, 0.98), Color(0.84, 0.66, 0.30), 10))
+	add_child(_journal_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_journal_panel.add_child(vbox)
+
+	var top := HBoxContainer.new()
+	vbox.add_child(top)
+	var title := Label.new()
+	title.text = "Scholar's Journal & Score Ledger"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	top.add_child(title)
+	var close := Button.new()
+	close.text = "Close"
+	_style_button(close)
+	close.pressed.connect(close_all_modals)
+	top.add_child(close)
+
+	_journal_text = RichTextLabel.new()
+	_journal_text.bbcode_enabled = true
+	_journal_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_journal_text.add_theme_color_override("default_color", Color(0.95, 0.91, 0.82))
+	vbox.add_child(_journal_text)
+
+func _build_settings_modal() -> void:
+	_settings_panel = PanelContainer.new()
+	_settings_panel.anchor_left = 0.5
+	_settings_panel.anchor_right = 0.5
+	_settings_panel.anchor_top = 0.5
+	_settings_panel.anchor_bottom = 0.5
+	_settings_panel.offset_left = -340
+	_settings_panel.offset_right = 340
+	_settings_panel.offset_top = -245
+	_settings_panel.offset_bottom = 245
+	_settings_panel.visible = false
+	_settings_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.15, 0.12, 0.09, 0.98), Color(0.78, 0.60, 0.30), 10))
+	add_child(_settings_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 9)
+	_settings_panel.add_child(vbox)
+
+	var top := HBoxContainer.new()
+	vbox.add_child(top)
+	var title := Label.new()
+	title.text = "Hybrid RAG Engine & Audio Settings"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	top.add_child(title)
+	var close := Button.new()
+	close.text = "Close"
+	_style_button(close)
+	close.pressed.connect(close_all_modals)
+	top.add_child(close)
+
+	var note := Label.new()
+	note.text = "Default 'Local Offline RAG' costs $0 and runs 100% locally in your browser or desktop. Optionally enable Ollama or Gemini API below."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 13)
+	note.add_theme_color_override("font_color", Color(0.84, 0.80, 0.70))
+	vbox.add_child(note)
+
+	var mode_lbl := Label.new()
+	mode_lbl.text = "Dialogue RAG Backend:"
+	vbox.add_child(mode_lbl)
+	_mode_option = OptionButton.new()
+	_mode_option.add_item("Local Offline RAG (Free, Zero API Cost)", 0)
+	_mode_option.add_item("Local Ollama LLM + RAG (Free Desktop)", 1)
+	_mode_option.add_item("Google Gemini API + RAG (Bring Own Key)", 2)
+	vbox.add_child(_mode_option)
+
+	var ol_lbl := Label.new()
+	ol_lbl.text = "Ollama Endpoint URL & Model:"
+	vbox.add_child(ol_lbl)
+	var ol_row := HBoxContainer.new()
+	vbox.add_child(ol_row)
+	_ollama_url_edit = LineEdit.new()
+	_ollama_url_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ol_row.add_child(_ollama_url_edit)
+	_ollama_model_edit = LineEdit.new()
+	_ollama_model_edit.custom_minimum_size = Vector2(140, 0)
+	ol_row.add_child(_ollama_model_edit)
+
+	var gem_lbl := Label.new()
+	gem_lbl.text = "Gemini API Key (saved locally only) & Model:"
+	vbox.add_child(gem_lbl)
+	var gem_row := HBoxContainer.new()
+	vbox.add_child(gem_row)
+	_gemini_key_edit = LineEdit.new()
+	_gemini_key_edit.secret = true
+	_gemini_key_edit.placeholder_text = "Optional AIza... key"
+	_gemini_key_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gem_row.add_child(_gemini_key_edit)
+	_gemini_model_edit = LineEdit.new()
+	_gemini_model_edit.custom_minimum_size = Vector2(150, 0)
+	gem_row.add_child(_gemini_model_edit)
+
+	_inspector_check = CheckBox.new()
+	_inspector_check.text = "Show RAG Chunk Inspector in Dialogue (shows retrieved story/lecture chunks)"
+	vbox.add_child(_inspector_check)
+
+	_mute_check = CheckBox.new()
+	_mute_check.text = "Mute Gold Rush Ambience & Sound Effects"
+	vbox.add_child(_mute_check)
+
+	var save_btn := Button.new()
+	save_btn.text = "Save Settings"
+	_style_button(save_btn, true)
+	save_btn.pressed.connect(_save_settings_from_ui)
+	vbox.add_child(save_btn)
+
+func _build_lattice_box_modal() -> void:
+	_box_panel = PanelContainer.new()
+	_box_panel.anchor_left = 0.5
+	_box_panel.anchor_right = 0.5
+	_box_panel.anchor_top = 0.5
+	_box_panel.anchor_bottom = 0.5
+	_box_panel.offset_left = -330
+	_box_panel.offset_right = 330
+	_box_panel.offset_top = -230
+	_box_panel.offset_bottom = 230
+	_box_panel.visible = false
+	_box_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.16, 0.12, 0.08, 0.98), Color(0.80, 0.62, 0.30), 10))
+	add_child(_box_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_box_panel.add_child(vbox)
+
+	var top := HBoxContainer.new()
+	vbox.add_child(top)
+	var title := Label.new()
+	title.text = "Jim Smiley's Little Lattice Box"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	top.add_child(title)
+	var close := Button.new()
+	close.text = "Step Back"
+	_style_button(close)
+	close.pressed.connect(close_all_modals)
+	top.add_child(close)
+
+	_box_desc = RichTextLabel.new()
+	_box_desc.bbcode_enabled = true
+	_box_desc.custom_minimum_size = Vector2(0, 90)
+	_box_desc.add_theme_color_override("default_color", Color(0.95, 0.91, 0.82))
+	vbox.add_child(_box_desc)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+	_box_items_vbox = VBoxContainer.new()
+	_box_items_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box_items_vbox.add_theme_constant_override("separation", 6)
+	scroll.add_child(_box_items_vbox)
+
+	var act_row := HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(act_row)
+	_box_input = LineEdit.new()
+	_box_input.placeholder_text = "Or type what you do with the frog..."
+	_box_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box_input.text_submitted.connect(func(_t): _submit_box_action())
+	act_row.add_child(_box_input)
+
+	var act_btn := Button.new()
+	act_btn.text = "Do It"
+	_style_button(act_btn, true)
+	act_btn.pressed.connect(_submit_box_action)
+	act_row.add_child(act_btn)
+
+	_box_wait_btn = Button.new()
+	_box_wait_btn.text = "Wait for Jim Smiley to Return from the Swamp"
+	_box_wait_btn.visible = false
+	_style_button(_box_wait_btn)
+	_box_wait_btn.pressed.connect(func():
+		close_all_modals()
+		hurry_smiley_requested.emit()
+	)
+	vbox.add_child(_box_wait_btn)
+
+func _build_info_modal() -> void:
+	_info_panel = PanelContainer.new()
+	_info_panel.anchor_left = 0.5
+	_info_panel.anchor_right = 0.5
+	_info_panel.anchor_top = 0.5
+	_info_panel.anchor_bottom = 0.5
+	_info_panel.offset_left = -310
+	_info_panel.offset_right = 310
+	_info_panel.offset_top = -185
+	_info_panel.offset_bottom = 185
+	_info_panel.visible = false
+	_info_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.17, 0.13, 0.09, 0.98), Color(0.80, 0.62, 0.30), 10))
+	add_child(_info_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	_info_panel.add_child(vbox)
+
+	_info_title = Label.new()
+	_info_title.add_theme_font_size_override("font_size", 20)
+	_info_title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	vbox.add_child(_info_title)
+
+	_info_body = RichTextLabel.new()
+	_info_body.bbcode_enabled = true
+	_info_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_info_body.add_theme_color_override("default_color", Color(0.95, 0.91, 0.82))
+	vbox.add_child(_info_body)
+
+	var ok := Button.new()
+	ok.text = "Close"
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_style_button(ok, true)
+	ok.pressed.connect(close_all_modals)
+	vbox.add_child(ok)
+
+func _build_contest_modal() -> void:
+	_contest_panel = PanelContainer.new()
+	_contest_panel.anchor_left = 0.5
+	_contest_panel.anchor_right = 0.5
+	_contest_panel.anchor_top = 0.5
+	_contest_panel.anchor_bottom = 0.5
+	_contest_panel.offset_left = -380
+	_contest_panel.offset_right = 380
+	_contest_panel.offset_top = -245
+	_contest_panel.offset_bottom = 245
+	_contest_panel.visible = false
+	_contest_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.14, 0.10, 0.07, 0.99), Color(0.92, 0.72, 0.30), 12))
+	add_child(_contest_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	_contest_panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "THE CALAVERAS COUNTY JUMPING FROG CONTEST"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.40))
+	vbox.add_child(title)
+
+	_contest_stage = _ContestStage.new()
+	_contest_stage.custom_minimum_size = Vector2(720, 290)
+	_contest_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(_contest_stage)
+
+	_contest_caption = Label.new()
+	_contest_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_contest_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_contest_caption.add_theme_font_size_override("font_size", 15)
+	_contest_caption.add_theme_color_override("font_color", Color(0.98, 0.93, 0.82))
+	vbox.add_child(_contest_caption)
+
+	_contest_close_btn = Button.new()
+	_contest_close_btn.text = "Continue Exploring Angel's Camp"
+	_contest_close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_contest_close_btn.visible = false
+	_style_button(_contest_close_btn, true)
+	_contest_close_btn.pressed.connect(close_all_modals)
+	vbox.add_child(_contest_close_btn)
+
+# ---------------- PUBLIC API ----------------
+
+func is_modal_open() -> bool:
+	return _any_modal_open
+
+func set_interact_prompt(text: String) -> void:
+	if _any_modal_open or text.is_empty():
+		_interact_banner.visible = false
+	else:
+		_interact_label.text = text
+		_interact_banner.visible = true
+
+func close_all_modals() -> void:
+	_dialogue_panel.visible = false
+	_store_panel.visible = false
+	_inv_panel.visible = false
+	_journal_panel.visible = false
+	_settings_panel.visible = false
+	_box_panel.visible = false
+	_info_panel.visible = false
+	_contest_panel.visible = false
+	_active_npc_id = ""
+	_sync_modal_state()
+
+func _sync_modal_state() -> void:
+	var open := _intro_panel.visible or _dialogue_panel.visible or _store_panel.visible \
+		or _inv_panel.visible or _journal_panel.visible or _settings_panel.visible \
+		or _box_panel.visible or _info_panel.visible or _contest_panel.visible
+	_any_modal_open = open
+	if open:
+		_interact_banner.visible = false
+	modal_state_changed.emit(open)
+
+func open_dialogue(npc_id: String, npc_name: String, greeting: String) -> void:
+	close_all_modals()
+	_active_npc_id = npc_id
+	_dlg_title.text = npc_name
+	_dlg_mode_label.text = _get_mode_label()
+	_dlg_log.clear()
+	_dlg_log.append_text("[color=#f2d17b][b]%s:[/b][/color] %s\n\n" % [npc_name, greeting])
+	_dlg_rag_panel.visible = GameState.show_rag_inspector
+	_dlg_rag_text.text = "[i]RAG Context Inspector ready — ask a question to inspect retrieved BM25 chunks.[/i]"
+
+	_dlg_extra_btn.visible = false
+	if npc_id == "hiram":
+		_dlg_extra_btn.text = "Browse Store"
+		_dlg_extra_btn.visible = true
+	elif npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
+		_dlg_extra_btn.text = "Start Jumping Contest!"
+		_dlg_extra_btn.visible = true
+
+	_dialogue_panel.visible = true
+	_sync_modal_state()
+	_dlg_input.clear()
+	_dlg_input.grab_focus()
+
+func append_npc_reply(npc_id: String, npc_name: String, reply: String, retrieved: Array, mode_used: String) -> void:
+	if _active_npc_id != npc_id or not _dialogue_panel.visible:
+		return
+	_dlg_title.text = npc_name
+	_dlg_mode_label.text = mode_used
+	_dlg_log.append_text("[color=#f2d17b][b]%s:[/b][/color] %s\n\n" % [npc_name, reply])
+	_dlg_send_btn.disabled = false
+	_dlg_input.editable = true
+	_dlg_input.grab_focus()
+
+	if GameState.show_rag_inspector:
+		_dlg_rag_panel.visible = true
+		var lines := "[b]Retrieved RAG Chunks (%s):[/b] " % mode_used
+		if retrieved.is_empty():
+			lines += "No direct corpus hits (in-character fallback)."
+		else:
+			var parts: Array = []
+			for r in retrieved:
+				var c: Dictionary = r["chunk"]
+				parts.append("[%s | %.2f]" % [String(c.get("title", "")), float(r["score"])])
+			lines += ", ".join(parts)
+		_dlg_rag_text.text = lines
+	else:
+		_dlg_rag_panel.visible = false
+
+	# Update contest button visibility if Smiley just became ready
+	if npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
+		_dlg_extra_btn.text = "Start Jumping Contest!"
+		_dlg_extra_btn.visible = true
+
+func _submit_dialogue() -> void:
+	var txt := _dlg_input.text.strip_edges()
+	if txt.is_empty() or _active_npc_id.is_empty():
+		return
+	_dlg_input.clear()
+	_dlg_log.append_text("[color=#a6d8ff][b]You:[/b][/color] %s\n" % txt)
+	if GameState.rag_mode != "local":
+		_dlg_mode_label.text = "Thinking..."
+		_dlg_send_btn.disabled = true
+		_dlg_input.editable = false
+	dialogue_submitted.emit(_active_npc_id, txt)
+
+func _on_dlg_extra_pressed() -> void:
+	if _active_npc_id == "hiram":
+		store_requested.emit()
+	elif _active_npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
+		close_all_modals()
+		start_contest_requested.emit()
+
+func open_store() -> void:
+	close_all_modals()
+	_refresh_store_ui()
+	_store_panel.visible = true
+	_sync_modal_state()
+
+func _refresh_store_ui() -> void:
+	_store_money_lbl.text = "Your Pocket: $%d" % GameState.money
+	for c in _store_buy_list.get_children():
+		c.queue_free()
+	for c in _store_sell_list.get_children():
+		c.queue_free()
+
+	var buy_hdr := Label.new()
+	buy_hdr.text = "For Sale on Hiram's Shelves"
+	buy_hdr.add_theme_color_override("font_color", Color(0.95, 0.84, 0.55))
+	_store_buy_list.add_child(buy_hdr)
+
+	var store_order := ["cornmeal", "gold_pan", "compass", "tobacco", "quail_shot", "candle", "teaspoon"]
+	for item_id in store_order:
+		var info: Dictionary = GameState.ITEMS[item_id]
+		var row := HBoxContainer.new()
+		var lbl := Label.new()
+		lbl.text = "%s — $%d" % [String(info["name"]), int(info["price"])]
+		lbl.tooltip_text = String(info["desc"])
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(lbl)
+		var btn := Button.new()
+		btn.text = "Buy"
+		btn.disabled = GameState.money < int(info["price"])
+		_style_button(btn)
+		btn.pressed.connect(func():
+			if GameState.buy_item(item_id):
+				if audio_mgr: audio_mgr.play_coin()
+				_refresh_store_ui()
+		)
+		row.add_child(btn)
+		_store_buy_list.add_child(row)
+
+	var sell_hdr := Label.new()
+	sell_hdr.text = "Your Satchel (Full Refund)"
+	sell_hdr.add_theme_color_override("font_color", Color(0.95, 0.84, 0.55))
+	_store_sell_list.add_child(sell_hdr)
+
+	var any_sell := false
+	for item_id in GameState.inventory.keys():
+		var cnt: int = int(GameState.inventory[item_id])
+		if cnt <= 0:
+			continue
+		var info2: Dictionary = GameState.ITEMS[item_id]
+		var row2 := HBoxContainer.new()
+		var lbl2 := Label.new()
+		lbl2.text = "%s (x%d)" % [String(info2["name"]), cnt]
+		lbl2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row2.add_child(lbl2)
+		if bool(info2.get("sellable", false)):
+			any_sell = true
+			var sbtn := Button.new()
+			sbtn.text = "Sell $%d" % int(info2["price"])
+			_style_button(sbtn)
+			sbtn.pressed.connect(func():
+				if GameState.sell_item(item_id):
+					if audio_mgr: audio_mgr.play_coin()
+					_refresh_store_ui()
+			)
+			row2.add_child(sbtn)
+		_store_sell_list.add_child(row2)
+	if not any_sell:
+		var empty_lbl := Label.new()
+		empty_lbl.text = "(No sellable supplies yet)"
+		empty_lbl.add_theme_color_override("font_color", Color(0.70, 0.66, 0.58))
+		_store_sell_list.add_child(empty_lbl)
+
+func open_inventory() -> void:
+	close_all_modals()
+	for c in _inv_list.get_children():
+		c.queue_free()
+	for item_id in GameState.inventory.keys():
+		var cnt: int = int(GameState.inventory[item_id])
+		if cnt <= 0:
+			continue
+		var info: Dictionary = GameState.ITEMS[item_id]
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.22, 0.16, 0.11), Color(0.55, 0.42, 0.22), 6))
+		var vb := VBoxContainer.new()
+		card.add_child(vb)
+		var nm := Label.new()
+		nm.text = "%s (x%d)" % [String(info["name"]), cnt]
+		nm.add_theme_color_override("font_color", Color(0.98, 0.88, 0.58))
+		vb.add_child(nm)
+		var ds := Label.new()
+		ds.text = String(info["desc"])
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ds.add_theme_font_size_override("font_size", 13)
+		ds.add_theme_color_override("font_color", Color(0.86, 0.82, 0.72))
+		vb.add_child(ds)
+		_inv_list.add_child(card)
+	_inv_panel.visible = true
+	_sync_modal_state()
+
+func open_journal() -> void:
+	close_all_modals()
+	var max_pts := GameState.get_max_possible_score()
+	var txt := "[b][color=#ffd966]Total Scholar's Score: %d / %d pts[/color][/b]\n" % [GameState.score, max_pts]
+	txt += "[color=#b5d6a7]Locations Discovered: %d / 6  •  Milestones Recorded: %d / %d[/color]\n\n" % [
+		GameState.discovered_locations.size(),
+		GameState.unlocked_achievements.size(),
+		GameState.ACHIEVEMENTS.size()
+	]
+	var categories := ["The Wager", "The Stranger in White", "Exploration", "Literary Knowledge"]
+	for cat in categories:
+		txt += "[b][color=#f2c96b]— %s —[/color][/b]\n" % cat
+		var found_any := false
+		for key in GameState.ACHIEVEMENTS.keys():
+			var info: Dictionary = GameState.ACHIEVEMENTS[key]
+			if String(info["category"]) != cat:
+				continue
+			if GameState.unlocked_achievements.has(key):
+				found_any = true
+				txt += "  [color=#9be894]✓[/color] %s [color=#ffd966](+%d pts)[/color]\n" % [String(info["label"]), int(info["points"])]
+		if not found_any:
+			txt += "  [i][color=#9a9080]Nothing recorded yet — explore Angel's Camp and speak with the locals.[/color][/i]\n"
+		txt += "\n"
+	_journal_text.text = txt
+	_journal_panel.visible = true
+	_sync_modal_state()
+
+func open_settings() -> void:
+	close_all_modals()
+	match GameState.rag_mode:
+		"local": _mode_option.selected = 0
+		"ollama": _mode_option.selected = 1
+		"gemini": _mode_option.selected = 2
+	_ollama_url_edit.text = GameState.ollama_url
+	_ollama_model_edit.text = GameState.ollama_model
+	_gemini_key_edit.text = GameState.gemini_api_key
+	_gemini_model_edit.text = GameState.gemini_model
+	_inspector_check.button_pressed = GameState.show_rag_inspector
+	_mute_check.button_pressed = GameState.audio_muted
+	_settings_panel.visible = true
+	_sync_modal_state()
+
+func _save_settings_from_ui() -> void:
+	match _mode_option.selected:
+		0: GameState.rag_mode = "local"
+		1: GameState.rag_mode = "ollama"
+		2: GameState.rag_mode = "gemini"
+	GameState.ollama_url = _ollama_url_edit.text.strip_edges()
+	GameState.ollama_model = _ollama_model_edit.text.strip_edges()
+	GameState.gemini_api_key = _gemini_key_edit.text.strip_edges()
+	GameState.gemini_model = _gemini_model_edit.text.strip_edges()
+	GameState.show_rag_inspector = _inspector_check.button_pressed
+	GameState.audio_muted = _mute_check.button_pressed
+	GameState.save_settings()
+	_on_notification_posted("Settings Saved", "Active RAG Mode: " + _get_mode_label(), false)
+	close_all_modals()
+
+func open_lattice_box(smiley_is_away: bool) -> void:
+	close_all_modals()
+	_refresh_lattice_box_ui(smiley_is_away)
+	_box_panel.visible = true
+	_sync_modal_state()
+
+func _refresh_lattice_box_ui(smiley_is_away: bool) -> void:
+	for c in _box_items_vbox.get_children():
+		c.queue_free()
+
+	_box_wait_btn.visible = smiley_is_away and GameState.contest_state == GameState.CONTEST_FETCHING
+	_box_input.visible = smiley_is_away and GameState.contest_state == GameState.CONTEST_FETCHING
+
+	if not smiley_is_away:
+		if GameState.danl_fed_quail_shot:
+			_box_desc.text = "Dan'l Webster sits unusually baggy and still inside the lattice box. Jim Smiley stands right beside it."
+		else:
+			_box_desc.text = "Through the wooden slats, a calm green frog sits blinking on the floor of the little lattice box. Jim Smiley stands right beside his prized jumper, watching with pride."
+		return
+
+	if GameState.danl_fed_quail_shot:
+		_box_desc.text = "Dan'l Webster sits planted on the floor of the lattice box, looking mighty baggy and solid as an anvil. Smiley is still down by the swamp hunting for your frog."
+		return
+
+	_box_desc.text = "Jim Smiley has hurried off down the trail toward the swamp to catch you a frog. His little lattice box sits right in front of you; inside, Dan'l Webster blinks calmly and scratches the side of his head."
+
+	# List player's satchel items neutrally — ZERO hints or highlights!
+	var lbl := Label.new()
+	lbl.text = "Items in Your Satchel:"
+	lbl.add_theme_color_override("font_color", Color(0.92, 0.82, 0.56))
+	_box_items_vbox.add_child(lbl)
+
+	for item_id in GameState.inventory.keys():
+		var cnt: int = int(GameState.inventory[item_id])
+		if cnt <= 0:
+			continue
+		var info: Dictionary = GameState.ITEMS[item_id]
+		var row := HBoxContainer.new()
+		var nm := Label.new()
+		nm.text = "%s (x%d)" % [String(info["name"]), cnt]
+		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(nm)
+		var ubtn := Button.new()
+		ubtn.text = "Use"
+		_style_button(ubtn)
+		ubtn.pressed.connect(func(): _use_item_on_danl(item_id))
+		row.add_child(ubtn)
+		_box_items_vbox.add_child(row)
+
+func _use_item_on_danl(item_id: String) -> void:
+	if item_id == "quail_shot":
+		if GameState.feed_danl_quail_shot():
+			if audio_mgr: audio_mgr.play_thud()
+			var spoon_line := "with your tin teaspoon " if GameState.used_teaspoon_bonus else "with a spoon from the crate "
+			_box_desc.text = "You gently lift Dan'l Webster out, prize his mouth open, and " + spoon_line + "fill him full of quail shot—pretty near up to his chin—before setting him calmly back in the lattice box. He sits planted solid as an anvil."
+			_refresh_lattice_box_ui(true)
+			box_action_completed.emit("Dan'l Webster sits unusually heavy inside the box.")
+	elif item_id == "teaspoon":
+		_box_desc.text = "You hold the empty tin teaspoon beside the lattice box. Dan'l Webster blinks mildly at the shiny tin, expecting nothing in particular."
+	else:
+		var nm := String(GameState.ITEMS[item_id]["name"])
+		_box_desc.text = "You show the %s to Dan'l Webster. The modest little frog blinks once and scratches his head indifferently." % nm
+
+func _submit_box_action() -> void:
+	var txt := _box_input.text.strip_edges()
+	_box_input.clear()
+	if txt.is_empty():
+		return
+	var low := txt.to_lower()
+	if low.find("shot") != -1 or low.find("quail") != -1 or low.find("lead") != -1 or low.find("pellet") != -1 or low.find("feed") != -1 or low.find("fill") != -1:
+		if GameState.has_item("quail_shot"):
+			_use_item_on_danl("quail_shot")
+		else:
+			_box_desc.text = "You pat your pockets, but you don't have any quail shot in your satchel."
+	else:
+		_box_desc.text = "Dan'l Webster sits peacefully inside the lattice box, blinking calmly."
+
+func open_info(title: String, body_bbcode: String) -> void:
+	close_all_modals()
+	_info_title.text = title
+	_info_body.text = body_bbcode
+	_info_panel.visible = true
+	_sync_modal_state()
+
+func play_contest_sequence() -> void:
+	close_all_modals()
+	_contest_panel.visible = true
+	_contest_close_btn.visible = false
+	_sync_modal_state()
+	_contest_stage.start_race(GameState.danl_fed_quail_shot, _contest_caption, _contest_close_btn, audio_mgr)
+
+func _get_mode_label() -> String:
+	match GameState.rag_mode:
+		"ollama": return "Ollama RAG (%s)" % GameState.ollama_model
+		"gemini":
+			return "Gemini RAG" if not GameState.gemini_api_key.is_empty() else "Local Offline RAG (No Key)"
+		_: return "Local Offline RAG ($0)"
+
+func _refresh_hud() -> void:
+	_loc_label.text = GameState.current_location_name
+	_money_label.text = "$%d" % GameState.money
+	_score_label.text = "%d pts" % GameState.score
+
+func _on_score_changed(_new_score: int, _delta: int, _reason: String) -> void:
+	_refresh_hud()
+	if audio_mgr:
+		audio_mgr.play_points()
+
+func _on_money_changed(_new_money: int) -> void:
+	_refresh_hud()
+
+func _on_location_changed(_id: String, loc_name: String) -> void:
+	_loc_label.text = loc_name
+
+func _on_contest_state_changed(new_state: String) -> void:
+	if new_state == GameState.CONTEST_FETCHING:
+		_smiley_status_label.text = "Jim Smiley is down at the swamp catching you a frog..."
+		_smiley_status_pill.visible = true
+	elif new_state == GameState.CONTEST_READY:
+		_smiley_status_label.text = "Jim Smiley has returned with your frog! Speak to him on Main Street."
+		_smiley_status_pill.visible = true
+	else:
+		_smiley_status_pill.visible = false
+
+func _on_notification_posted(title: String, body: String, is_points: bool) -> void:
+	var card := PanelContainer.new()
+	var border := Color(1.0, 0.80, 0.25) if is_points else Color(0.65, 0.78, 0.62)
+	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.14, 0.10, 0.06, 0.94), border, 8))
+	var vb := VBoxContainer.new()
+	card.add_child(vb)
+	var t := Label.new()
+	t.text = title
+	t.add_theme_font_size_override("font_size", 15)
+	t.add_theme_color_override("font_color", border)
+	vb.add_child(t)
+	var b := Label.new()
+	b.text = body
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
+	vb.add_child(b)
+	_toast_box.add_child(card)
+
+	var tw := create_tween()
+	tw.tween_interval(4.2)
+	tw.tween_property(card, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(card.queue_free)
+
+# ---------------- ANIMATED JUMPING FROG CONTEST STAGE ----------------
+class _ContestStage extends Control:
+	var _running: bool = false
+	var _danl_heavy: bool = false
+	var _t: float = 0.0
+	var _phase: int = 0
+	var _danl_x: float = 110.0
+	var _danl_y: float = 105.0
+	var _player_x: float = 110.0
+	var _player_y: float = 205.0
+	var _shot_spilled: bool = false
+	var _resolved: bool = false
+	var _caption: Label
+	var _close_btn: Button
+	var _audio: AudioManager
+
+	func start_race(heavy: bool, cap: Label, btn: Button, aud: AudioManager) -> void:
+		_running = true
+		_danl_heavy = heavy
+		_t = 0.0
+		_phase = 0
+		_danl_x = 110.0
+		_danl_y = 105.0
+		_player_x = 110.0
+		_player_y = 205.0
+		_shot_spilled = false
+		_resolved = false
+		_caption = cap
+		_close_btn = btn
+		_audio = aud
+		_caption.text = "Jim Smiley: \"Set him alongside of Dan'l, with his fore-paws just even...\""
+
+	func _process(delta: float) -> void:
+		if not _running:
+			return
+		_t += delta
+
+		if _t < 1.2:
+			_caption.text = "Jim Smiley: \"One...\""
+		elif _t < 2.2:
+			_caption.text = "Jim Smiley: \"Two...\""
+		elif _t < 3.1:
+			if _phase == 0:
+				_phase = 1
+				if _audio: _audio.play_croak(0.5)
+			_caption.text = "Jim Smiley: \"THREE — JUMP!\""
+		elif _t < 5.2:
+			var p := clampf((_t - 3.1) / 2.1, 0.0, 1.0)
+			if _danl_heavy:
+				# Player's swamp frog hops cheerfully across the boards!
+				_player_x = lerpf(110.0, 560.0, p)
+				_player_y = 205.0 - absf(sin(p * PI * 3.0)) * 52.0
+				# Dan'l Webster gives a heave, hysts his shoulders like a Frenchman, and sits solid as an anvil!
+				_danl_x = 110.0 + sin(p * PI * 2.0) * 3.0
+				_danl_y = 105.0 - maxf(0.0, sin(p * PI)) * 7.0
+				if _phase == 1 and p > 0.35:
+					_phase = 2
+					if _audio: _audio.play_thud()
+				_caption.text = "Your swamp frog hops right off! Dan'l Webster gives a mighty heave, hysts up his shoulders like a Frenchman—and sits planted solid as an anvil!"
+			else:
+				# Unweighted Dan'l Webster leaps like a whirling doughnut!
+				_danl_x = lerpf(110.0, 610.0, p)
+				_danl_y = 105.0 - sin(p * PI) * 86.0
+				_player_x = lerpf(110.0, 340.0, p)
+				_player_y = 205.0 - absf(sin(p * PI * 2.0)) * 38.0
+				_caption.text = "Dan'l Webster springs sky-high, whirling through the air like a doughnut, and lands flat-footed far ahead of your swamp frog!"
+		elif not _resolved:
+			_resolved = true
+			if _danl_heavy:
+				_shot_spilled = true
+				if _audio: _audio.play_coin()
+				GameState.adjust_money(80) # Return $40 stake + Smiley's $40
+				GameState.set_contest_state(GameState.CONTEST_WON)
+				GameState.unlock_achievement("story_win_contest")
+				_caption.text = "YOU WON $40! You smile and say, \"Well, I don't see no p'ints about that frog better'n any other frog.\" Behind you, Smiley lifts Dan'l upside down—\"Why, blame my cats, if he don't weigh five pound!\"—and out pours a double handful of quail shot!"
+			else:
+				GameState.set_contest_state(GameState.CONTEST_LOST)
+				_caption.text = "JIM SMILEY WINS! Dan'l Webster outjumped your swamp frog fair and square. Smiley pockets the $40 with a triumphant grin. (Talk to Smiley to request a rematch anytime.)"
+			_close_btn.visible = true
+
+		queue_redraw()
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		# Tavern floorboards arena
+		draw_rect(r, Color(0.36, 0.25, 0.16))
+		for y in range(24, int(size.y), 28):
+			draw_line(Vector2(0, y), Vector2(size.x, y), Color(0.24, 0.16, 0.10), 1.5)
+		# Starting & finish chalk lines
+		draw_line(Vector2(135, 20), Vector2(135, size.y - 20), Color(0.95, 0.92, 0.84, 0.75), 3.0)
+		draw_line(Vector2(540, 20), Vector2(540, size.y - 20), Color(0.95, 0.80, 0.35, 0.75), 3.0)
+		draw_string(ThemeDB.fallback_font, Vector2(96, 26), "START", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.96, 0.92, 0.82))
+		draw_string(ThemeDB.fallback_font, Vector2(512, 26), "FINISH", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.98, 0.84, 0.40))
+
+		# Lane labels
+		draw_string(ThemeDB.fallback_font, Vector2(16, 110), "Dan'l Webster", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.56))
+		draw_string(ThemeDB.fallback_font, Vector2(16, 210), "Your Frog", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.72, 0.96, 0.74))
+
+		# Dan'l Webster sprite
+		var danl_r := 18.0 if _danl_heavy else 14.0
+		draw_circle(Vector2(_danl_x, 120), danl_r, Color(0, 0, 0, 0.25))
+		draw_circle(Vector2(_danl_x, _danl_y), danl_r, Color(0.24, 0.55, 0.22))
+		draw_circle(Vector2(_danl_x + 7, _danl_y - 8), 4.0, Color(0.96, 0.94, 0.45))
+		draw_circle(Vector2(_danl_x + 8, _danl_y - 8), 1.8, Color(0.08, 0.08, 0.08))
+
+		# Spilled quail shot pellets after Smiley turns Dan'l upside down!
+		if _shot_spilled:
+			for sx in [-20, -12, -5, 4, 11, 18, -8, 6, 15]:
+				draw_circle(Vector2(_danl_x + float(sx), 124.0 + float(abs(sx) % 5)), 2.8, Color(0.26, 0.28, 0.32))
+
+		# Player's swamp frog sprite
+		draw_circle(Vector2(_player_x, 220), 13.0, Color(0, 0, 0, 0.25))
+		draw_circle(Vector2(_player_x, _player_y), 13.0, Color(0.32, 0.68, 0.30))
+		draw_circle(Vector2(_player_x + 6, _player_y - 7), 3.6, Color(0.96, 0.94, 0.45))
+		draw_circle(Vector2(_player_x + 7, _player_y - 7), 1.6, Color(0.08, 0.08, 0.08))

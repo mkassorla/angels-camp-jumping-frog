@@ -1,0 +1,283 @@
+extends Node
+
+signal score_changed(new_score: int, delta: int, reason: String)
+signal money_changed(new_money: int)
+signal inventory_changed()
+signal location_changed(loc_id: String, loc_name: String)
+signal contest_state_changed(new_state: String)
+signal notification_posted(title: String, body: String, is_points: bool)
+signal twain_revealed()
+
+const CONTEST_IDLE := "idle"
+const CONTEST_FETCHING := "fetching_frog"
+const CONTEST_READY := "ready_for_contest"
+const CONTEST_WON := "won"
+const CONTEST_LOST := "lost"
+
+var score: int = 0
+var money: int = 50
+var current_location_id: String = "main_street"
+var current_location_name: String = "Main Street — Angel's Camp"
+
+var contest_state: String = CONTEST_IDLE
+var danl_fed_quail_shot: bool = false
+var used_teaspoon_bonus: bool = false
+var wager_on_table: int = 0
+var smiley_return_timer: float = 0.0
+var twain_identity_known: bool = false
+
+# Inventory: item_id -> count
+var inventory: Dictionary = {
+	"pocket_watch": 1
+}
+
+# Store catalog (ordinary Gold Rush goods; Quail Shot is not highlighted or flagged)
+const ITEMS: Dictionary = {
+	"pocket_watch": {
+		"name": "Brass Pocket Watch",
+		"desc": "A well-worn timepiece from back East. Keeps steady time even in Calaveras dust.",
+		"price": 0,
+		"sellable": false
+	},
+	"gold_pan": {
+		"name": "Tin Gold Pan",
+		"desc": "A wide flared iron-tin pan for washing paydirt down by Angels Creek.",
+		"price": 4,
+		"sellable": true
+	},
+	"teaspoon": {
+		"name": "Tin Teaspoon",
+		"desc": "A small stamped-tin spoon, handy for camp coffee, sugar, or measuring fine things.",
+		"price": 1,
+		"sellable": true
+	},
+	"quail_shot": {
+		"name": "Pouch of Quail Shot",
+		"desc": "A heavy little canvas pouch packed with fine lead birdshot for hunting mountain quail.",
+		"price": 2,
+		"sellable": true
+	},
+	"tobacco": {
+		"name": "Plug of Tobacco",
+		"desc": "Dark cured Virginia leaf popular among miners and riverboat men.",
+		"price": 2,
+		"sellable": true
+	},
+	"cornmeal": {
+		"name": "Bag of Cornmeal",
+		"desc": "Coarse yellow meal for baking skillet johnnycakes over a camp stove.",
+		"price": 3,
+		"sellable": true
+	},
+	"candle": {
+		"name": "Tallow Candle",
+		"desc": "A thick hand-dipped tallow candle for lighting dark cabin corners.",
+		"price": 1,
+		"sellable": true
+	},
+	"compass": {
+		"name": "Pocket Compass",
+		"desc": "A brass needle compass for keeping your bearings in the Sierra foothills.",
+		"price": 5,
+		"sellable": true
+	}
+}
+
+# Achievement / Scoring registry (hidden until unlocked so students are never prompted!)
+const ACHIEVEMENTS: Dictionary = {
+	# Core Story Puzzle (Unprompted)
+	"story_ask_frog": {"points": 100, "category": "The Wager", "label": "Got Jim Smiley to go catch you a frog for the $40 bet"},
+	"story_feed_shot": {"points": 200, "category": "The Wager", "label": "Filled Dan'l Webster with quail shot while Smiley was at the swamp"},
+	"story_teaspoon": {"points": 50, "category": "The Wager", "label": "Used a proper teaspoon just as in Mark Twain's story"},
+	"story_win_contest": {"points": 300, "category": "The Wager", "label": "Won the Calaveras County Jumping Frog Contest"},
+
+	# Mark Twain Easter Egg (4 required triggers + completion bonus)
+	"twain_mississippi": {"points": 150, "category": "The Stranger in White", "label": "Uncovered the Stranger's childhood along the Mississippi River"},
+	"twain_virginia_city": {"points": 150, "category": "The Stranger in White", "label": "Uncovered his work as a journalist in Virginia City"},
+	"twain_tom_sawyer": {"points": 150, "category": "The Stranger in White", "label": "Got the Stranger to mention The Adventures of Tom Sawyer"},
+	"twain_huck_finn": {"points": 150, "category": "The Stranger in White", "label": "Got the Stranger to mention Adventures of Huckleberry Finn"},
+	"twain_all_four": {"points": 100, "category": "The Stranger in White", "label": "Master Interviewer: Uncovered all four Mark Twain milestones"},
+
+	# Exploration
+	"loc_frog_pond": {"points": 200, "category": "Exploration", "label": "Found the Frog Pond at the edge of town beneath the pines and aspens"},
+	"loc_all_camp": {"points": 100, "category": "Exploration", "label": "Explored every landmark of Gold-Rush Angel's Camp"},
+
+	# Literary & Story Knowledge (RAG Conversations)
+	"know_leonidas": {"points": 100, "category": "Literary Knowledge", "label": "Asked Simon Wheeler about Rev. Leonidas W. Smiley"},
+	"know_smiley_bets": {"points": 50, "category": "Literary Knowledge", "label": "Discussed Jim Smiley's compulsion to bet on anything"},
+	"know_parson_wife": {"points": 75, "category": "Literary Knowledge", "label": "Recalled Smiley's two-and-a-half bet on Parson Walker's sick wife"},
+	"know_nag": {"points": 75, "category": "Literary Knowledge", "label": "Recalled Smiley's asthmatic 'fifteen-minute nag'"},
+	"know_andrew_jackson": {"points": 75, "category": "Literary Knowledge", "label": "Recalled Andrew Jackson the bull-pup and his tragic final fight"},
+	"know_danl_webster": {"points": 75, "category": "Literary Knowledge", "label": "Discussed Dan'l Webster's education and political namesake"},
+	"know_yellow_cow": {"points": 50, "category": "Literary Knowledge", "label": "Heard Simon Wheeler's yarn about the yeller one-eyed cow"},
+	"know_pen_name": {"points": 75, "category": "Literary Knowledge", "label": "Discussed Samuel Clemens and the 'two fathoms' meaning of Mark Twain"},
+	"know_gilded_satire": {"points": 75, "category": "Literary Knowledge", "label": "Discussed 'The Gilded Age' and Twain's biting social satire"},
+	"know_vernacular_frame": {"points": 100, "category": "Literary Knowledge", "label": "Discussed vernacular dialect, deadpan delivery, and frame narrative power"},
+	"know_archetypes": {"points": 75, "category": "Literary Knowledge", "label": "Identified Twain's Four American Archetypes"},
+	"know_moral_lineage": {"points": 100, "category": "Literary Knowledge", "label": "Connected Twain to Irving, Franklin, Apess, Douglass, and 'sivilization'"}
+}
+
+var unlocked_achievements: Dictionary = {}
+var discovered_locations: Dictionary = {"main_street": true}
+var picked_bar_teaspoon: bool = false
+
+# Hybrid RAG & App Settings (persisted locally to user://settings.cfg)
+var rag_mode: String = "local" # "local", "ollama", "gemini"
+var ollama_url: String = "http://localhost:11434/api/chat"
+var ollama_model: String = "llama3.2"
+var gemini_api_key: String = ""
+var gemini_model: String = "gemini-2.5-flash"
+var show_rag_inspector: bool = false
+var audio_muted: bool = false
+
+func _ready() -> void:
+	load_settings()
+
+func unlock_achievement(key: String) -> bool:
+	if not ACHIEVEMENTS.has(key):
+		return false
+	if unlocked_achievements.has(key):
+		return false
+	unlocked_achievements[key] = true
+	var info: Dictionary = ACHIEVEMENTS[key]
+	var pts: int = int(info["points"])
+	score += pts
+	score_changed.emit(score, pts, String(info["label"]))
+	notification_posted.emit("+%d Points!" % pts, String(info["label"]), true)
+
+	# Reveal Mark Twain's identity subtly once any of his 4 bio milestones or pen name is uncovered
+	if key in ["twain_mississippi", "twain_virginia_city", "twain_tom_sawyer", "twain_huck_finn", "know_pen_name"]:
+		if not twain_identity_known:
+			twain_identity_known = true
+			twain_revealed.emit()
+
+	# Check completion bonus for all 4 Twain milestones
+	if key in ["twain_mississippi", "twain_virginia_city", "twain_tom_sawyer", "twain_huck_finn"]:
+		if unlocked_achievements.has("twain_mississippi") \
+		and unlocked_achievements.has("twain_virginia_city") \
+		and unlocked_achievements.has("twain_tom_sawyer") \
+		and unlocked_achievements.has("twain_huck_finn"):
+			unlock_achievement("twain_all_four")
+
+	return true
+
+func set_location(loc_id: String, loc_name: String) -> void:
+	if current_location_id != loc_id:
+		current_location_id = loc_id
+		current_location_name = loc_name
+		location_changed.emit(loc_id, loc_name)
+	if not discovered_locations.has(loc_id):
+		discovered_locations[loc_id] = true
+		if loc_id == "frog_pond":
+			unlock_achievement("loc_frog_pond")
+		else:
+			notification_posted.emit("Discovered: " + loc_name, "Added to your Angel's Camp journal.", false)
+		# Check if all 5 major landmarks discovered
+		var required := ["tavern", "general_store", "big_flume", "corral_camp", "frog_pond"]
+		var all_found := true
+		for r in required:
+			if not discovered_locations.has(r):
+				all_found = false
+				break
+		if all_found:
+			unlock_achievement("loc_all_camp")
+
+func add_item(item_id: String, qty: int = 1) -> void:
+	if not ITEMS.has(item_id):
+		return
+	inventory[item_id] = int(inventory.get(item_id, 0)) + qty
+	inventory_changed.emit()
+
+func remove_item(item_id: String, qty: int = 1) -> bool:
+	var cur: int = int(inventory.get(item_id, 0))
+	if cur < qty:
+		return false
+	cur -= qty
+	if cur <= 0:
+		inventory.erase(item_id)
+	else:
+		inventory[item_id] = cur
+	inventory_changed.emit()
+	return true
+
+func has_item(item_id: String) -> bool:
+	return int(inventory.get(item_id, 0)) > 0
+
+func buy_item(item_id: String) -> bool:
+	if not ITEMS.has(item_id):
+		return false
+	var price: int = int(ITEMS[item_id]["price"])
+	if money < price:
+		return false
+	money -= price
+	add_item(item_id, 1)
+	money_changed.emit(money)
+	return true
+
+func sell_item(item_id: String) -> bool:
+	if not ITEMS.has(item_id) or not bool(ITEMS[item_id].get("sellable", false)):
+		return false
+	if not remove_item(item_id, 1):
+		return false
+	var price: int = int(ITEMS[item_id]["price"])
+	money += price
+	money_changed.emit(money)
+	return true
+
+func adjust_money(delta: int) -> void:
+	money += delta
+	money_changed.emit(money)
+
+func set_contest_state(new_state: String) -> void:
+	contest_state = new_state
+	contest_state_changed.emit(new_state)
+
+func feed_danl_quail_shot() -> bool:
+	if not has_item("quail_shot"):
+		return false
+	if danl_fed_quail_shot:
+		return false
+	remove_item("quail_shot", 1)
+	danl_fed_quail_shot = true
+	unlock_achievement("story_feed_shot")
+	if has_item("teaspoon"):
+		used_teaspoon_bonus = true
+		unlock_achievement("story_teaspoon")
+	return true
+
+func reset_wager_for_retry() -> void:
+	contest_state = CONTEST_IDLE
+	danl_fed_quail_shot = false
+	wager_on_table = 0
+	if money < 42:
+		money = 50
+		money_changed.emit(money)
+	contest_state_changed.emit(contest_state)
+
+func get_max_possible_score() -> int:
+	var total := 0
+	for k in ACHIEVEMENTS.keys():
+		total += int(ACHIEVEMENTS[k]["points"])
+	return total
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("rag", "mode", rag_mode)
+	cfg.set_value("rag", "ollama_url", ollama_url)
+	cfg.set_value("rag", "ollama_model", ollama_model)
+	cfg.set_value("rag", "gemini_api_key", gemini_api_key)
+	cfg.set_value("rag", "gemini_model", gemini_model)
+	cfg.set_value("rag", "show_inspector", show_rag_inspector)
+	cfg.set_value("audio", "muted", audio_muted)
+	cfg.save("user://settings.cfg")
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") == OK:
+		rag_mode = String(cfg.get_value("rag", "mode", "local"))
+		ollama_url = String(cfg.get_value("rag", "ollama_url", "http://localhost:11434/api/chat"))
+		ollama_model = String(cfg.get_value("rag", "ollama_model", "llama3.2"))
+		gemini_api_key = String(cfg.get_value("rag", "gemini_api_key", ""))
+		gemini_model = String(cfg.get_value("rag", "gemini_model", "gemini-2.5-flash"))
+		show_rag_inspector = bool(cfg.get_value("rag", "show_inspector", false))
+		audio_muted = bool(cfg.get_value("audio", "muted", false))
