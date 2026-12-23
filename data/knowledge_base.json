@@ -8,16 +8,17 @@
     {
       "id": "story_frame_leonidas",
       "source": "story",
-      "title": "Inquiry After Rev. Leonidas W. Smiley",
-      "tags": ["leonidas", "reverend", "minister", "simon wheeler", "friend", "east", "tavern", "stove", "myth", "frame narrative"],
-      "speakers": ["wheeler", "gus", "twain", "parson", "hiram"],
-      "text": "In compliance with the request of a friend from the East, the narrator called on good-natured, garrulous old Simon Wheeler dozing comfortably by the bar-room stove of the old dilapidated tavern in Angel's Camp to inquire about Rev. Leonidas W. Smiley, a young minister of the Gospel. The narrator suspects Leonidas W. Smiley is a myth invented by his friend so Wheeler would trap him and reel off an endless deadpan yarn about the infamous Jim Smiley.",
+      "title": "The Mystery of Rev. Leonidas W. Smiley",
+      "tags": ["leonidas", "reverend", "minister", "simon wheeler", "friend", "east", "tavern", "stove", "myth", "frame narrative", "same smiley", "where", "mystery", "letter", "register", "hoax", "prank", "real"],
+      "speakers": ["wheeler", "gus", "twain", "parson", "hiram", "smiley"],
+      "text": "The Eastern narrator was asked by a friend to inquire after a young minister named Rev. Leonidas W. Smiley, yet suspects Leonidas is a complete myth invented as a prank so Simon Wheeler would mistake the name for the infamous gambler Jim Smiley and trap the narrator in an endless deadpan reminiscence. Parson Walker's circuit register has no Leonidas, Hiram's store holds an unclaimed letter for Rev. L. W. Smiley, and Jim Smiley laughs at being mistaken for a preacher.",
       "responses": {
         "wheeler": "Rev. Leonidas W. Smiley? Hmm... now let me see. I don't recollect no Reverend Leonidas W. Smiley, stranger—set yourself down right here by the stove—but there was a feller here once by the name of Jim Smiley, in the winter of '49 or maybe the spring of '50, afore the big flume was finished. The curiosest man about always betting on anything that turned up you ever see!",
-        "twain": "Ah—asking after the mythical Rev. Leonidas W. Smiley, are you? A classic Easterner's errand. You walk in expecting dignified parlor conversation and end up blockaded in a tavern corner by a deadpan local who steals the microphone and never lets go.",
-        "gus": "Old Wheeler's been dozing by that iron stove since '49. Ask him about any 'Reverend Leonidas Smiley' and he'll pin you in a corner till sundown spinning yarns about Jim Smiley instead!",
-        "parson": "Rev. Leonidas W. Smiley? I know nearly every circuit preacher in Calaveras County, friend, and I've never heard tell of a minister by that name! If you mention the name 'Smiley' to old Simon Wheeler over by the tavern stove, though, he'll bend your ear for an hour about our camp's most notorious gambler.",
-        "hiram": "Never sold a plug of tobacco or a hymnbook to any Reverend Leonidas Smiley! Sounds like somebody back East is pulling your leg—though if you ask Simon Wheeler inside Angel's Tavern, the name Smiley will wind him up like a pocket watch."
+        "twain": "*chuckles warmly through curls of corncob smoke* Ah—you've cracked the grand hoax of Rev. Leonidas W. Smiley! No such young minister ever set foot in Angel's Camp. Your friend back East invented him as pure bait—knowing one mention of the name 'Smiley' would wind up old Simon Wheeler by the stove, turning a polite Easterner into a captive audience. That's the frame-narrative trap at its finest!",
+        "gus": "People from back East ask for 'Rev. Leonidas W. Smiley' every now and then, and I always grin. Parson Walker swears no such preacher exists, and Hiram over at the General Store has an unclaimed envelope on his counter addressed to him. Sounds like somebody's pulling a frontier prank!",
+        "parson": "Ah, the mystery of Rev. Leonidas W. Smiley! I checked my entire Calaveras circuit-preacher register from Sonora to Mokelumne Hill—no minister by that name has ever preached in these foothills, and he is certainly NOT our gambling Brother Jim Smiley! Yet Hiram Briggs told me an unclaimed letter addressed to 'Rev. L. W. Smiley' still sits on his General Store counter. Go ask Hiram—and ask Jim Smiley himself!",
+        "hiram": "*flips open his dusty 1849 ledger* Let's see... pages of 'J. Smiley' buying horse liniment, chicken feed, and lattice wire—not a single penny owed by any 'Leonidas'! Wait—there IS one folded unclaimed letter right here on my counter addressed to 'Rev. L. W. Smiley,' postmarked back East. Jim Smiley saw it once, laughed till he choked, and said somebody must be setting a trap with old Simon Wheeler!",
+        "smiley": "*bursts out laughing* Me?! Reverend Leonidas W. Smiley?! Do I look like a young minister of the Gospel to you, stranger? Ain't no Leonidas ever lived in Angel's Camp—just plain Jim Smiley! Though I'll bet you two-and-a-half whoever sent you looking for him knew good and well you'd get cornered by Simon Wheeler over in the tavern!"
       },
       "unlocks": ["know_leonidas"]
     },

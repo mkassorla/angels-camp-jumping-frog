@@ -71,7 +71,8 @@ func _spawn_npcs() -> void:
 func _register_hotspots() -> void:
 	hotspots = [
 		{"id": "lattice_box", "pos": world.lattice_box_pos, "radius": 3.4, "prompt": "[E] Inspect Little Lattice Box"},
-		{"id": "store_counter", "pos": Vector3(12.0, 0.0, -14.8), "radius": 3.8, "prompt": "[E] Browse Calaveras General Store"},
+		{"id": "store_counter", "pos": Vector3(11.4, 0.0, -14.8), "radius": 3.4, "prompt": "[E] Browse Calaveras General Store"},
+		{"id": "leonidas_letter", "pos": Vector3(14.8, 0.0, -14.8), "radius": 2.9, "prompt": "[E] Examine Unclaimed Letter on Counter"},
 		{"id": "notice_board", "pos": Vector3(-1.5, 0.0, -3.2), "radius": 3.5, "prompt": "[E] Read Town Notice Board"},
 		{"id": "bar_teaspoon", "pos": Vector3(-13.4, 0.0, -17.3), "radius": 3.2, "prompt": "[E] Pick up Tin Teaspoon"},
 		{"id": "nag_corral", "pos": Vector3(-17.0, 0.0, 11.4), "radius": 4.2, "prompt": "[E] Look into Smiley's Corral"},
@@ -257,6 +258,14 @@ func _trigger_hotspot(hid: String) -> void:
 			ui.open_lattice_box(smiley_away)
 		"store_counter":
 			ui.open_store()
+		"leonidas_letter":
+			GameState.unlock_achievement("mystery_leonidas_ledger")
+			ui.open_info(
+				"Unclaimed Letter — General Store Post Window",
+				"A dusty cream envelope sealed with red wax sits unclaimed on Hiram's counter, postmarked back East:\n\n"
+				+ "[b]To: Rev. Leonidas W. Smiley — Angel's Camp, Calaveras County[/b]\n\n"
+				+ "Penciled across the corner in Hiram Briggs's neat hand: [i]\"Held since Winter '49. No such Reverend known to Parson Walker. Jim Smiley laughed his head off when shown this envelope and muttered something about Simon Wheeler!\"[/i]"
+			)
 		"bar_teaspoon":
 			if not GameState.picked_bar_teaspoon:
 				GameState.picked_bar_teaspoon = true

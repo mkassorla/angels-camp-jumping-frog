@@ -429,6 +429,10 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 	if low.find("point") != -1 or low.find("p'int") != -1 or low.find("any other frog") != -1 or low.find("better") != -1 or low.find("ordinary") != -1:
 		return "Maybe you don't see no p'ints about him, and maybe you do! Maybe you understand frogs, and maybe you ain't only an amateur, as it were. Anyways, I've got my opinion, and I'll risk forty dollars he can outjump any frog in Calaveras County."
 
+	if low.find("leonidas") != -1 or (low.find("same") != -1 and low.find("smiley") != -1) or (low.find("reverend") != -1 and low.find("smiley") != -1):
+		GameState.unlock_achievement("mystery_leonidas_smiley")
+		return "*bursts out laughing* Me?! Reverend Leonidas W. Smiley?! Do I look like a young minister of the Gospel to you, stranger? Ain't no Leonidas ever lived in Angel's Camp—just plain Jim Smiley! Though I'll bet you two-and-a-half whoever sent you looking for him knew good and well you'd get cornered by Simon Wheeler over in the tavern!"
+
 	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("race") != -1:
 		if low.find("nag") != -1 or low.find("mare") != -1 or low.find("horse") != -1 or low.find("bird") != -1 or low.find("fence") != -1 or low.find("straddle") != -1 or low.find("bug") != -1 or low.find("side") != -1:
 			side_wagers_requested.emit()
@@ -510,6 +514,22 @@ func _evaluate_knowledge_triggers(npc_id: String, user_text: String, retrieved: 
 
 	if npc_id == "wheeler" and (low.find("leonidas") != -1 or low.find("reverend") != -1 or low.find("minister") != -1):
 		GameState.unlock_achievement("know_leonidas")
+	# The Leonidas W. Smiley Mystery side-quest milestones!
+	var asks_leonidas := low.find("leonidas") != -1 or (low.find("same") != -1 and low.find("smiley") != -1) or (low.find("reverend") != -1 and low.find("smiley") != -1) or (low.find("where") != -1 and low.find("smiley") != -1 and low.find("went") != -1)
+	if asks_leonidas:
+		if npc_id == "parson":
+			GameState.unlock_achievement("mystery_leonidas_parson")
+		elif npc_id == "hiram":
+			GameState.unlock_achievement("mystery_leonidas_ledger")
+		elif npc_id == "smiley":
+			GameState.unlock_achievement("mystery_leonidas_smiley")
+		elif npc_id == "twain":
+			GameState.unlock_achievement("mystery_leonidas_solved")
+	# Auto-solve bonus if player gathered all 3 town clues (Parson + Hiram + Smiley)!
+	if GameState.unlocked_achievements.has("mystery_leonidas_parson") \
+	and GameState.unlocked_achievements.has("mystery_leonidas_ledger") \
+	and GameState.unlocked_achievements.has("mystery_leonidas_smiley"):
+		GameState.unlock_achievement("mystery_leonidas_solved")
 	if low.find("andrew jackson") != -1 or (low.find("bull") != -1 and low.find("pup") != -1) or low.find("hind leg") != -1 or low.find("circular saw") != -1:
 		GameState.unlock_achievement("know_andrew_jackson")
 	if low.find("fifteen-minute") != -1 or low.find("15-minute") != -1 or (low.find("nag") != -1 and low.find("asthma") != -1) or low.find("mare") != -1:

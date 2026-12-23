@@ -1081,7 +1081,7 @@ func open_journal() -> void:
 		GameState.unlocked_achievements.size(),
 		GameState.ACHIEVEMENTS.size()
 	]
-	var categories := ["The Wager", "Side Wagers", "The Stranger in White", "Exploration", "Literary Knowledge"]
+	var categories := ["The Wager", "Side Wagers", "The Leonidas Mystery", "The Stranger in White", "Exploration", "Literary Knowledge"]
 	for cat in categories:
 		txt += "[b][color=#f2c96b]— %s —[/color][/b]\n" % cat
 		var found_any := false

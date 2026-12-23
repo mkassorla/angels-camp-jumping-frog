@@ -492,9 +492,11 @@ func _build_general_store() -> void:
 	# Rich General Store Interior: counter, brass assay scale, colorful cloth bolts, jars, sacks, crates
 	_add_box(s, Vector3(11.0, 1.0, 1.15), Vector3(12.0, 0.56, -16.0), _mats["wood_dark"], true)
 	_add_box(s, Vector3(11.2, 0.10, 1.35), Vector3(12.0, 1.08, -16.0), _mats["wood_light"])
-	# Brass assay balance scale!
+	# Brass assay balance scale & Unclaimed Eastern Letter addressed to "Rev. L. W. Smiley"!
 	_add_cyl(s, 0.06, 0.18, 0.48, Vector3(8.5, 1.35, -16.0), _mats["brass"])
 	_add_box(s, Vector3(0.65, 0.04, 0.04), Vector3(8.5, 1.56, -16.0), _mats["brass"])
+	_add_box(s, Vector3(0.42, 0.03, 0.28), Vector3(14.8, 1.15, -15.8), _mats["paper"], false, 0.22)
+	_add_cyl(s, 0.045, 0.045, 0.015, Vector3(14.8, 1.17, -15.8), _mats["cloth_red"]) # Red wax seal!
 	# Tiered supply shelves along back wall
 	_add_box(s, Vector3(13.2, 2.7, 0.65), Vector3(12.0, 1.4, -20.4), _mats["wood_dark"], true)
 	var shelf_mats := [_mats["cloth_red"], _mats["canvas"], _mats["cloth_blue"], _mats["brass"], _mats["glass_amber"], _mats["wood_light"]]

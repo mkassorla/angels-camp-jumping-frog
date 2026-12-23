@@ -96,6 +96,12 @@ const ACHIEVEMENTS: Dictionary = {
 	"wager_bug_won": {"points": 100, "category": "Side Wagers", "label": "Won the $5 Straddle-Bug bet—Smiley really will follow it to Mexico"},
 	"wager_birds_played": {"points": 75, "category": "Side Wagers", "label": "Took Jim Smiley up on his famous 'Two Birds on a Fence' wager"},
 
+	# Side-Mystery: Where Did Rev. Leonidas W. Smiley Go?
+	"mystery_leonidas_parson": {"points": 75, "category": "The Leonidas Mystery", "label": "Checked Parson Walker's circuit-preacher register for Rev. Leonidas W. Smiley"},
+	"mystery_leonidas_ledger": {"points": 75, "category": "The Leonidas Mystery", "label": "Found the unclaimed letter to Rev. L. W. Smiley in Hiram's General Store"},
+	"mystery_leonidas_smiley": {"points": 75, "category": "The Leonidas Mystery", "label": "Confronted Jim Smiley about whether he is Rev. Leonidas W. Smiley"},
+	"mystery_leonidas_solved": {"points": 150, "category": "The Leonidas Mystery", "label": "Solved the Leonidas W. Smiley mystery: an Eastern hoax to trap you with Simon Wheeler"},
+
 	# Mark Twain Easter Egg (4 required triggers + completion bonus)
 	"twain_mississippi": {"points": 150, "category": "The Stranger in White", "label": "Uncovered the Stranger's childhood along the Mississippi River"},
 	"twain_virginia_city": {"points": 150, "category": "The Stranger in White", "label": "Uncovered his work as a journalist in Virginia City"},
