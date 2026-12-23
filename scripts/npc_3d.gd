@@ -327,14 +327,10 @@ func _build_sculpted_character() -> void:
 			_add_sphere(_head_pivot, 0.20, Vector3(0, 0.46, 0), hat_m, Vector3(1.0, 0.92, 1.05))
 			_add_cyl(_head_pivot, 0.205, 0.205, 0.05, Vector3(0, 0.44, 0), coat_mat)
 			_add_capsule(_head_pivot, 0.032, 0.15, Vector3(0, 0.17, 0.195), hair_mat, Vector3(0, 0, PI * 0.5))
-			# Sculpted 3D green swamp frog held in Smiley's hands when returning!
-			_held_frog = Node3D.new()
-			_held_frog.position = Vector3(0, 1.15, 0.42)
+			# Sculpted 3D bullfrog held in Smiley's hands when returning!
+			_held_frog = FrogFactory.create_frog_3d(0.82)
+			_held_frog.position = Vector3(0, 1.06, 0.42)
 			_body_root.add_child(_held_frog)
-			var fm := _mat(Color(0.24, 0.62, 0.22), 0.55)
-			_add_sphere(_held_frog, 0.14, Vector3.ZERO, fm, Vector3(1.1, 0.78, 1.25))
-			_add_sphere(_held_frog, 0.045, Vector3(-0.07, 0.08, 0.08), _mat(Color(0.95, 0.92, 0.35)))
-			_add_sphere(_held_frog, 0.045, Vector3(0.07, 0.08, 0.08), _mat(Color(0.95, 0.92, 0.35)))
 			_held_frog.visible = false
 
 		"parson":

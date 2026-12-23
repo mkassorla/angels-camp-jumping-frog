@@ -580,13 +580,11 @@ func _build_frog_pond_grove() -> void:
 		if i % 2 == 0:
 			_add_cyl(grove, 0.24, 0.16, 0.14, p + Vector3(0.25, 0.08, -0.15), _mats["blossom"])
 		if i < 4:
-			var frog := Node3D.new()
-			frog.position = p + Vector3(0, 0.18, 0)
+			var frog := FrogFactory.create_frog_3d(1.25)
+			frog.position = p + Vector3(0, 0.04, 0)
+			frog.rotation.y = float(i) * 1.4
 			grove.add_child(frog)
-			_add_sphere(frog, 0.24, Vector3.ZERO, _mats["frog"], Vector3(1.15, 0.75, 1.25))
-			_add_sphere(frog, 0.07, Vector3(-0.10, 0.12, 0.14), _mats["lantern"])
-			_add_sphere(frog, 0.07, Vector3(0.10, 0.12, 0.14), _mats["lantern"])
-			_pond_frogs.append({"node": frog, "base_y": p.y + 0.18, "phase": float(i) * 1.7})
+			_pond_frogs.append({"node": frog, "base_y": p.y + 0.04, "phase": float(i) * 1.7})
 
 	for ang_i in range(16):
 		var a := float(ang_i) * (TAU / 16.0) + 0.2
@@ -671,12 +669,9 @@ func _build_main_street_props() -> void:
 		_add_box(self, Vector3(0.05, 0.48, 0.05), box_base + Vector3(-0.34, 0, sz), _mats["wood_dark"])
 		_add_box(self, Vector3(0.05, 0.48, 0.05), box_base + Vector3(0.34, 0, sz), _mats["wood_dark"])
 
-	_danl_root = Node3D.new()
-	_danl_root.position = box_base + Vector3(0, -0.06, 0)
+	_danl_root = FrogFactory.create_frog_3d(0.88)
+	_danl_root.position = box_base + Vector3(0, -0.18, 0)
 	add_child(_danl_root)
-	_add_sphere(_danl_root, 0.17, Vector3.ZERO, _mats["frog"], Vector3(1.15, 0.78, 1.25))
-	_add_sphere(_danl_root, 0.05, Vector3(-0.07, 0.10, 0.10), _mats["lantern"])
-	_add_sphere(_danl_root, 0.05, Vector3(0.07, 0.10, 0.10), _mats["lantern"])
 
 	# Hitching posts & banded oak barrels
 	for hx in [-23.0, -11.0, 6.5, 17.5]:
@@ -764,8 +759,8 @@ func _process(delta: float) -> void:
 		_bar_teaspoon_mesh.visible = not GameState.picked_bar_teaspoon
 
 	if _danl_root:
-		var target_s := 1.44 if GameState.danl_fed_quail_shot else 1.0
-		_danl_root.scale = _danl_root.scale.lerp(Vector3(target_s, target_s * 0.9, target_s), clampf(delta * 5.0, 0.0, 1.0))
+		var target_s := 1.22 if GameState.danl_fed_quail_shot else 0.88
+		_danl_root.scale = _danl_root.scale.lerp(Vector3(target_s * 1.15, target_s * 0.92, target_s), clampf(delta * 5.0, 0.0, 1.0))
 
 	if _stove_light:
 		_stove_light.light_energy = 2.4 + sin(_time * 7.5) * 0.42

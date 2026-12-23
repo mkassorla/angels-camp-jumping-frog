@@ -1211,8 +1211,12 @@ class _ContestStage extends Control:
 	var _phase: int = 0
 	var _danl_x: float = 110.0
 	var _danl_y: float = 105.0
+	var _danl_air: float = 0.0
+	var _danl_shrug: float = 0.0
+	var _danl_spin: float = 0.0
 	var _player_x: float = 110.0
 	var _player_y: float = 205.0
+	var _player_air: float = 0.0
 	var _shot_spilled: bool = false
 	var _resolved: bool = false
 	var _caption: Label
@@ -1226,8 +1230,12 @@ class _ContestStage extends Control:
 		_phase = 0
 		_danl_x = 110.0
 		_danl_y = 105.0
+		_danl_air = 0.0
+		_danl_shrug = 0.0
+		_danl_spin = 0.0
 		_player_x = 110.0
 		_player_y = 205.0
+		_player_air = 0.0
 		_shot_spilled = false
 		_resolved = false
 		_caption = cap
@@ -1252,24 +1260,36 @@ class _ContestStage extends Control:
 		elif _t < 5.2:
 			var p := clampf((_t - 3.1) / 2.1, 0.0, 1.0)
 			if _danl_heavy:
-				# Player's swamp frog hops cheerfully across the boards!
+				# Player's swamp frog hops cheerfully across the boards with kicking hind legs!
 				_player_x = lerpf(110.0, 560.0, p)
-				_player_y = 205.0 - absf(sin(p * PI * 3.0)) * 52.0
-				# Dan'l Webster gives a heave, hysts his shoulders like a Frenchman, and sits solid as an anvil!
+				_player_air = absf(sin(p * PI * 3.0))
+				_player_y = 205.0 - _player_air * 52.0
+				# Dan'l Webster gives a heave, hysts up his shoulders like a Frenchman, and sits solid as an anvil!
 				_danl_x = 110.0 + sin(p * PI * 2.0) * 3.0
-				_danl_y = 105.0 - maxf(0.0, sin(p * PI)) * 7.0
+				_danl_shrug = maxf(0.0, sin(p * PI))
+				_danl_y = 105.0 - _danl_shrug * 6.0
+				_danl_air = 0.0
+				_danl_spin = 0.0
 				if _phase == 1 and p > 0.35:
 					_phase = 2
 					if _audio: _audio.play_thud()
 				_caption.text = "Your swamp frog hops right off! Dan'l Webster gives a mighty heave, hysts up his shoulders like a Frenchman—and sits planted solid as an anvil!"
 			else:
-				# Unweighted Dan'l Webster leaps like a whirling doughnut!
+				# Unweighted Dan'l Webster leaps sky-high whirling like a doughnut!
 				_danl_x = lerpf(110.0, 610.0, p)
-				_danl_y = 105.0 - sin(p * PI) * 86.0
+				_danl_air = sin(p * PI)
+				_danl_y = 105.0 - _danl_air * 86.0
+				_danl_spin = p * TAU
+				_danl_shrug = 0.0
 				_player_x = lerpf(110.0, 340.0, p)
-				_player_y = 205.0 - absf(sin(p * PI * 2.0)) * 38.0
+				_player_air = absf(sin(p * PI * 2.0))
+				_player_y = 205.0 - _player_air * 38.0
 				_caption.text = "Dan'l Webster springs sky-high, whirling through the air like a doughnut, and lands flat-footed far ahead of your swamp frog!"
 		elif not _resolved:
+			_danl_air = 0.0
+			_danl_shrug = 0.0
+			_danl_spin = 0.0
+			_player_air = 0.0
 			_resolved = true
 			if _danl_heavy:
 				_shot_spilled = true
@@ -1301,20 +1321,69 @@ class _ContestStage extends Control:
 		draw_string(ThemeDB.fallback_font, Vector2(16, 110), "Dan'l Webster", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.56))
 		draw_string(ThemeDB.fallback_font, Vector2(16, 210), "Your Frog", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.72, 0.96, 0.74))
 
-		# Dan'l Webster sprite
-		var danl_r := 18.0 if _danl_heavy else 14.0
-		draw_circle(Vector2(_danl_x, 120), danl_r, Color(0, 0, 0, 0.25))
-		draw_circle(Vector2(_danl_x, _danl_y), danl_r, Color(0.24, 0.55, 0.22))
-		draw_circle(Vector2(_danl_x + 7, _danl_y - 8), 4.0, Color(0.96, 0.94, 0.45))
-		draw_circle(Vector2(_danl_x + 8, _danl_y - 8), 1.8, Color(0.08, 0.08, 0.08))
+		# Ground shadows
+		draw_circle(Vector2(_danl_x, 124), 22.0 if _danl_heavy else 16.0, Color(0, 0, 0, 0.25))
+		draw_circle(Vector2(_player_x, 224), 16.0, Color(0, 0, 0, 0.25))
+
+		# Illustrated animated bullfrogs!
+		_draw_frog(Vector2(_danl_x, _danl_y), _danl_heavy, _danl_air, _danl_shrug, _danl_spin, Color(0.24, 0.54, 0.20))
+		_draw_frog(Vector2(_player_x, _player_y), false, _player_air, 0.0, 0.0, Color(0.30, 0.64, 0.26))
 
 		# Spilled quail shot pellets after Smiley turns Dan'l upside down!
 		if _shot_spilled:
-			for sx in [-20, -12, -5, 4, 11, 18, -8, 6, 15]:
-				draw_circle(Vector2(_danl_x + float(sx), 124.0 + float(abs(sx) % 5)), 2.8, Color(0.26, 0.28, 0.32))
+			for sx in [-22, -14, -6, 3, 11, 19, -10, 6, 15, 24]:
+				draw_circle(Vector2(_danl_x + float(sx), 126.0 + float(abs(sx) % 5)), 3.0, Color(0.24, 0.26, 0.30))
 
-		# Player's swamp frog sprite
-		draw_circle(Vector2(_player_x, 220), 13.0, Color(0, 0, 0, 0.25))
-		draw_circle(Vector2(_player_x, _player_y), 13.0, Color(0.32, 0.68, 0.30))
-		draw_circle(Vector2(_player_x + 6, _player_y - 7), 3.6, Color(0.96, 0.94, 0.45))
-		draw_circle(Vector2(_player_x + 7, _player_y - 7), 1.6, Color(0.08, 0.08, 0.08))
+	func _draw_frog(pos: Vector2, heavy: bool, air: float, shrug: float, spin: float, base_col: Color) -> void:
+		draw_set_transform(pos, spin, Vector2.ONE)
+		var dark_col := base_col.darkened(0.38)
+		var belly_col := Color(0.84, 0.86, 0.56)
+		var plump := 1.38 if heavy else 1.0
+
+		# Muscular hind leg (folded when sitting, stretched straight back mid-leap!)
+		var kick := air * 18.0
+		var knee := Vector2(-13.0 - kick * 0.4, 3.0 + air * 5.0)
+		var ankle := Vector2(-20.0 - kick, 14.0 + air * 4.0)
+		draw_line(Vector2(-8, 4), knee, dark_col, 7.5)
+		draw_line(knee, ankle, base_col, 5.5)
+		# Webbed hind foot toes
+		draw_line(ankle, ankle + Vector2(-8, 2), dark_col, 2.5)
+		draw_line(ankle, ankle + Vector2(-6, 6), dark_col, 2.5)
+		draw_line(ankle, ankle + Vector2(-2, 7), dark_col, 2.5)
+
+		# Sloped amphibian body & baggy quail-shot belly!
+		var body_pts := PackedVector2Array([
+			Vector2(-16, 8), Vector2(-12, -8 - shrug * 5.0), Vector2(4, -12 - shrug * 6.0),
+			Vector2(18, -5 - shrug * 3.0), Vector2(20, 4), Vector2(8, 12 * plump), Vector2(-10, 12 * plump)
+		])
+		draw_colored_polygon(body_pts, base_col)
+		# Pale cream belly & throat
+		var belly_pts := PackedVector2Array([
+			Vector2(-8, 7), Vector2(12, 3), Vector2(18, 5), Vector2(7, 13 * plump), Vector2(-8, 12 * plump)
+		])
+		draw_colored_polygon(belly_pts, belly_col)
+		# Leopard bullfrog spots on back
+		draw_circle(Vector2(-5, -3 - shrug * 3.0), 3.2, dark_col)
+		draw_circle(Vector2(3, -6 - shrug * 4.0), 2.6, dark_col)
+		draw_circle(Vector2(-10, 3), 2.5, dark_col)
+
+		# Front foreleg & webbed fore-paws ("with his fore-paws just even")
+		var sh_y := -1.0 - shrug * 5.0
+		var paw := Vector2(13.0 + air * 4.0, 14.0 - air * 4.0)
+		draw_line(Vector2(8, sh_y), Vector2(12, 7), base_col, 4.5)
+		draw_line(Vector2(12, 7), paw, dark_col, 3.5)
+		draw_line(paw, paw + Vector2(6, 1), dark_col, 2.0)
+		draw_line(paw, paw + Vector2(5, 4), dark_col, 2.0)
+
+		# Wide frog smile & nostril
+		draw_line(Vector2(9, 1 - shrug * 2.0), Vector2(19, 0 - shrug * 2.0), dark_col, 1.8)
+		draw_circle(Vector2(16, -4 - shrug * 2.0), 1.2, dark_col)
+
+		# Prominent bulging golden frog eye on top of head!
+		var eye_p := Vector2(10, -13 - shrug * 5.0)
+		draw_circle(eye_p, 6.2, base_col)
+		draw_circle(eye_p + Vector2(1, -0.5), 4.6, Color(0.96, 0.80, 0.20))
+		draw_circle(eye_p + Vector2(2, -0.5), 2.3, Color(0.06, 0.06, 0.08))
+		draw_circle(eye_p + Vector2(1.2, -1.8), 1.0, Color(1.0, 1.0, 1.0))
+
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
