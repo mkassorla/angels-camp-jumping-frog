@@ -74,6 +74,7 @@ func _register_hotspots() -> void:
 		{"id": "notice_board", "pos": Vector3(-1.5, 0.0, -3.2), "radius": 3.5, "prompt": "[E] Read Town Notice Board"},
 		{"id": "bar_teaspoon", "pos": Vector3(-13.4, 0.0, -17.3), "radius": 3.2, "prompt": "[E] Pick up Tin Teaspoon"},
 		{"id": "nag_corral", "pos": Vector3(-17.0, 0.0, 11.4), "radius": 4.2, "prompt": "[E] Look into Smiley's Corral"},
+		{"id": "yellow_cow", "pos": Vector3(-8.2, 0.0, 21.5), "radius": 4.2, "prompt": "[E] Inspect Yeller One-Eyed Cow"},
 		{"id": "pup_memorial", "pos": Vector3(-4.0, 0.0, 23.0), "radius": 3.8, "prompt": "[E] Read Small Wooden Marker"},
 		{"id": "pond_view", "pos": Vector3(38.8, 0.0, -14.8), "radius": 4.2, "prompt": "[E] Rest Beneath the Pines & Aspens"}
 	]
@@ -272,8 +273,14 @@ func _trigger_hotspot(hid: String) -> void:
 			)
 		"nag_corral":
 			ui.open_info(
-				"Smiley's Corral — The Fifteen-Minute Nag",
-				"A scruffy, slow-looking bay mare stands in the dusty paddock, giving an occasional wheezing cough. The camp boys call her [i]'the fifteen-minute nag'[/i]—though folks swear that at the fag-end of a race she kicks up more dust and sneezes her way across the finish line a neck ahead."
+				"Smiley's Corral — The Fifteen-Minute Nag & Fence Birds",
+				"A wheezing bay mare stands inside the split-rail corral with a worn Western saddle—the camp boys call her [i]'the fifteen-minute nag'[/i], swearing she coughs and scatters her legs to finish a neck ahead at the fag-end of every race.\n\nNearby, a proud fighting rooster struts in the dust while two little birds perch on the fence—just waiting for Jim Smiley to bet which one will fly first!"
+			)
+		"yellow_cow":
+			GameState.unlock_achievement("know_yellow_cow")
+			ui.open_info(
+				"Smiley's Yeller One-Eyed Cow",
+				"Sure enough—just as Simon Wheeler tried to tell you at the tavern door! Standing lazily in the corral is Jim Smiley's [b]yeller one-eyed cow[/b], swatting flies with nothing for a tail but [i]\"a short stump like a bannanner.\"[/i]"
 			)
 		"pup_memorial":
 			ui.open_info(

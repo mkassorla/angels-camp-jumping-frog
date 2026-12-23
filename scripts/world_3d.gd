@@ -14,7 +14,16 @@ var _store_roof: Node3D
 var _bar_teaspoon_mesh: Node3D
 var _danl_root: Node3D
 var _nag_root: Node3D
+var _nag_head: Node3D
+var _nag_tail: Node3D
 var _nag_puff: MeshInstance3D
+var _cow_root: Node3D
+var _cow_head: Node3D
+var _cow_stump: Node3D
+var _rooster_root: Node3D
+var _tomcat_root: Node3D
+var _fence_birds: Array = []
+var _straddle_bug: Node3D
 var _flume_splash: MeshInstance3D
 var _pond_frogs: Array = []
 var _aspen_crowns: Array = []
@@ -516,19 +525,50 @@ func _build_corral_and_camp() -> void:
 	_add_box(c, Vector3(2.2, 0.55, 0.85), Vector3(-22.5, 0.28, 15.0), _mats["wood_dark"], true)
 	_add_box(c, Vector3(1.9, 0.12, 0.62), Vector3(-22.5, 0.52, 15.0), _water_mat)
 
-	# Sculpted Fifteen-Minute Nag (wheezing mare!)
-	_nag_root = Node3D.new()
-	_nag_root.position = Vector3(-17.0, 0.0, 18.5)
+	# Sculpted Fifteen-Minute Nag (detailed asthmatic bay mare with saddle, mane, ears, hooves & swishing tail!)
+	var nag_parts := AnimalFactory.create_fifteen_minute_nag()
+	_nag_root = nag_parts["root"]
+	_nag_head = nag_parts["head"]
+	_nag_tail = nag_parts["tail"]
+	_nag_puff = nag_parts["puff"]
+	_nag_root.position = Vector3(-18.5, 0.0, 18.2)
 	c.add_child(_nag_root)
-	_add_sphere(_nag_root, 0.62, Vector3(0, 1.32, 0), _mats["horse"], Vector3(1.85, 0.82, 0.72))
-	_add_cyl(_nag_root, 0.18, 0.28, 0.95, Vector3(1.05, 1.72, 0), _mats["horse"], false, Vector3(0, 0, -0.45))
-	_add_sphere(_nag_root, 0.28, Vector3(1.48, 2.02, 0), _mats["horse"], Vector3(1.35, 0.82, 0.72))
-	_add_cyl(_nag_root, 0.06, 0.08, 0.72, Vector3(-1.15, 1.05, 0), _mats["wood_dark"], false, Vector3(0, 0, 0.35))
-	for lx in [-0.72, 0.72]:
-		for lz in [-0.26, 0.26]:
-			_add_cyl(_nag_root, 0.08, 0.09, 1.0, Vector3(lx, 0.50, lz), _mats["horse"])
-	_nag_puff = _add_sphere(_nag_root, 0.20, Vector3(1.95, 1.95, 0), _mat("puff", Color(0.95, 0.93, 0.88), 0.9, 0.0, Color.BLACK, 0.0, 0.50))
 	_add_sign(_nag_root, "The Fifteen-Minute Nag", Vector3(0, 2.75, 0), 0.0, 0.008)
+
+	# Simon Wheeler's legendary Yeller One-Eyed Cow with the short stump tail like a bannanner!
+	var cow_parts := AnimalFactory.create_yellow_one_eyed_cow()
+	_cow_root = cow_parts["root"]
+	_cow_head = cow_parts["head"]
+	_cow_stump = cow_parts["stump"]
+	_cow_root.position = Vector3(-12.2, 0.0, 21.8)
+	_cow_root.rotation.y = -0.45
+	c.add_child(_cow_root)
+	_add_sign(_cow_root, "Smiley's Yeller One-Eyed Cow", Vector3(0, 2.45, 0), 0.0, 0.0075)
+
+	# Smiley's fighting rooster ("chicken cock") strutting by the corral!
+	_rooster_root = AnimalFactory.create_rooster()
+	_rooster_root.position = Vector3(-9.8, 0.0, 14.4)
+	c.add_child(_rooster_root)
+
+	# Two little birds setting on the corral fence ("which one would fly first"!)
+	var b1 := AnimalFactory.create_fence_bird(Color(0.32, 0.44, 0.56))
+	b1.position = Vector3(-13.8, 1.18, 12.0)
+	b1.rotation.y = 0.4
+	c.add_child(b1)
+	var b2 := AnimalFactory.create_fence_bird(Color(0.58, 0.42, 0.28))
+	b2.position = Vector3(-12.2, 1.18, 12.0)
+	b2.rotation.y = -0.5
+	c.add_child(b2)
+	_fence_birds = [b1, b2]
+
+	# A determined little straddle-bug scuttling south down the trail toward Mexico!
+	_straddle_bug = Node3D.new()
+	_straddle_bug.position = Vector3(-1.4, 0.08, 9.5)
+	_add_sphere(_straddle_bug, 0.10, Vector3.ZERO, _mats["iron"], Vector3(0.85, 0.55, 1.35))
+	for sx in [-1.0, 1.0]:
+		for sz in [-0.07, 0.0, 0.07]:
+			_add_box(_straddle_bug, Vector3(0.14, 0.02, 0.02), Vector3(sx * 0.11, -0.02, sz), _mats["iron"])
+	c.add_child(_straddle_bug)
 
 	# Andrew Jackson's doghouse & wooden memorial cross
 	var aj := Vector3(-5.5, 0.0, 23.0)
@@ -683,6 +723,12 @@ func _build_main_street_props() -> void:
 		_add_cyl(self, 0.47, 0.47, 0.06, bp + Vector3(0, 0.25, 0), _mats["iron"])
 		_add_cyl(self, 0.47, 0.47, 0.06, bp + Vector3(0, -0.25, 0), _mats["iron"])
 
+	# Smiley's sly striped tom-cat perched right on the oak barrel outside Angel's Tavern!
+	_tomcat_root = AnimalFactory.create_tomcat()
+	_tomcat_root.position = Vector3(-7.4, 1.0, -2.5)
+	_tomcat_root.rotation.y = 0.25
+	add_child(_tomcat_root)
+
 func _build_covered_wagon() -> void:
 	# Authentic Gold-Rush prairie schooner wagon parked along the south edge of Main Street!
 	var wg := Node3D.new()
@@ -792,12 +838,34 @@ func _process(delta: float) -> void:
 		_flume_splash.scale = Vector3(s, 1.0, s)
 
 	if _nag_root and _nag_puff:
-		_nag_root.position.x = -17.0 + sin(_time * 0.45) * 1.6
+		_nag_root.position.x = -18.5 + sin(_time * 0.45) * 1.4
+		if _nag_tail:
+			_nag_tail.rotation.y = sin(_time * 2.6) * 0.35
+		if _nag_head:
+			_nag_head.rotation.z = sin(_time * 1.5) * 0.08
 		var cycle := fmod(_time, 4.0)
 		if cycle < 0.7:
 			var t := cycle / 0.7
 			_nag_puff.visible = true
-			_nag_puff.position = Vector3(1.9 + t * 0.8, 1.95 + t * 0.4, 0)
-			_nag_puff.scale = Vector3.ONE * (0.5 + t * 1.1)
+			_nag_puff.position = Vector3(1.05 + t * 0.65, 0.48 + t * 0.30, 0)
+			_nag_puff.scale = Vector3.ONE * (0.45 + t * 1.0)
 		else:
 			_nag_puff.visible = false
+
+	# Animate Smiley's yeller one-eyed cow, rooster, tom-cat, fence birds & straddle-bug!
+	if _cow_head:
+		_cow_head.rotation.z = sin(_time * 1.1) * 0.10
+	if _cow_stump:
+		_cow_stump.rotation.y = sin(_time * 5.2) * 0.42 # Banana stump swatting flies!
+	if _rooster_root:
+		_rooster_root.position.x = -9.8 + sin(_time * 0.9) * 1.1
+		_rooster_root.rotation.y = 0.0 if cos(_time * 0.9) >= 0.0 else PI
+		_rooster_root.position.y = absf(sin(_time * 7.0)) * 0.05
+	if _tomcat_root:
+		_tomcat_root.rotation.y = 0.25 + sin(_time * 0.8) * 0.22
+	for bi in range(_fence_birds.size()):
+		var b: Node3D = _fence_birds[bi]
+		b.position.y = 1.18 + maxf(0.0, sin(_time * 3.2 + float(bi) * 2.1)) * 0.14
+	if _straddle_bug:
+		_straddle_bug.position.z = 8.5 + fmod(_time * 0.45, 11.0)
+		_straddle_bug.position.x = -1.4 + sin(_time * 3.5) * 0.18
