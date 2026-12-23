@@ -397,6 +397,15 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 			return "That's the spirit! I've got Dan'l right here in his lattice box again. Tell me what you make of him—and if you've got forty dollars, we've got a bet!"
 		return "Dan'l's undefeated! Say 'rematch' if you'd like to try your luck again for forty dollars."
 
+	# If player caught the Champion Pond Jumper and challenges Smiley directly with their own frog!
+	if GameState.has_item("pond_frog") and (low.find("my frog") != -1 or low.find("own frog") != -1 or low.find("pond frog") != -1 or low.find("caught a frog") != -1 or low.find("brought a frog") != -1 or low.find("jumper") != -1):
+		if GameState.money < 40:
+			return "Whoa—that's a lively wild jumper you caught! Come back when you've got $40 in your pocket and we'll match him against Dan'l Webster!"
+		GameState.adjust_money(-40)
+		GameState.wager_on_table = 40
+		contest_requested.emit()
+		return "Well now—look at the legs on that pond jumper you caught! Mighty fine wild frog, stranger! Put your forty dollars right alongside mine, set his fore-paws even with Dan'l—One, two, three, JUMP!"
+
 	var mentions_frog := low.find("frog") != -1
 	var asks_for_frog := false
 	if mentions_frog:

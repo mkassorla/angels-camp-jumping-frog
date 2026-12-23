@@ -78,7 +78,7 @@ func _register_hotspots() -> void:
 		{"id": "nag_corral", "pos": Vector3(-17.0, 0.0, 11.4), "radius": 4.2, "prompt": "[E] Look into Smiley's Corral"},
 		{"id": "yellow_cow", "pos": Vector3(-8.2, 0.0, 21.5), "radius": 4.2, "prompt": "[E] Inspect Yeller One-Eyed Cow"},
 		{"id": "pup_memorial", "pos": Vector3(-4.0, 0.0, 23.0), "radius": 3.8, "prompt": "[E] Read Small Wooden Marker"},
-		{"id": "pond_view", "pos": Vector3(38.8, 0.0, -14.8), "radius": 4.2, "prompt": "[E] Rest Beneath the Pines & Aspens"}
+		{"id": "pond_view", "pos": Vector3(39.4, 0.0, -15.6), "radius": 4.5, "prompt": "[E] Go Frog-Catching at the Pond Dock"}
 	]
 
 func _process(_delta: float) -> void:
@@ -299,10 +299,7 @@ func _trigger_hotspot(hid: String) -> void:
 			)
 		"pond_view":
 			if audio_mgr: audio_mgr.play_croak(0.45)
-			ui.open_info(
-				"The Frog Pond Beneath the Pines & Aspens",
-				"Cool dappled shade falls from tall Sierra Ponderosa pines and trembling golden-green aspens onto a tranquil emerald pond at the quiet edge of Angel's Camp.\n\nGreen frogs sun themselves on lily pads while fireflies drift over the water—far from the dust, clinking coins, and restless wagers of Main Street."
-			)
+			ui.open_frog_catching()
 
 func _on_view_switch_requested() -> void:
 	if audio_mgr:

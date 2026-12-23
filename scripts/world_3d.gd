@@ -649,9 +649,27 @@ func _build_frog_pond_grove() -> void:
 	for ap in aspen_spots:
 		_spawn_aspen(grove, ap)
 
+	# Wooden Frog-Catching Dock jutting into the shaded pond, lantern post, bucket & dip-net!
+	var dock := Node3D.new()
+	dock.position = Vector3(39.2, 0.0, -15.6)
+	dock.rotation.y = 0.08
+	grove.add_child(dock)
+	_add_box(dock, Vector3(4.2, 0.16, 2.2), Vector3(1.2, 0.24, 0.0), _mats["wood"], false)
+	for dx in [-0.7, 1.2, 3.1]:
+		for dz in [-0.95, 0.95]:
+			_add_cyl(dock, 0.11, 0.13, 0.95, Vector3(dx, 0.45, dz), _mats["wood_dark"])
+	# Dock lantern post & warm golden lamp reflecting over the lily pads
+	_add_cyl(dock, 0.09, 0.11, 2.5, Vector3(2.9, 1.25, -0.95), _mats["wood_dark"])
+	_add_lantern(dock, Vector3(2.9, 2.55, -0.95), true, 12.0)
+	# Wooden frog bucket & leaning long-handled dip-net!
+	_add_cyl(dock, 0.28, 0.22, 0.44, Vector3(2.4, 0.54, 0.65), _mats["wood_dark"])
+	_add_cyl(dock, 0.035, 0.035, 2.0, Vector3(2.5, 1.15, -0.70), _mats["wood_light"], false, Vector3(0.28, 0, -0.22))
+	_add_cyl(dock, 0.26, 0.18, 0.34, Vector3(2.74, 2.02, -0.46), _mats["canvas"], false, Vector3(0.28, 0, -0.22))
+	_add_sign(dock, "FROG POND DOCK", Vector3(1.4, 1.65, -1.05), -PI * 0.5, 0.008)
+
 	# Carved wooden bench overlooking the pond
-	_add_box(grove, Vector3(2.3, 0.14, 0.65), Vector3(38.8, 0.48, -14.8), _mats["wood"], true, 0.35)
-	_add_box(grove, Vector3(2.3, 0.45, 0.12), Vector3(38.55, 0.78, -14.95), _mats["wood_dark"], false, 0.35)
+	_add_box(grove, Vector3(2.3, 0.14, 0.65), Vector3(37.4, 0.48, -12.8), _mats["wood"], true, 0.55)
+	_add_box(grove, Vector3(2.3, 0.45, 0.12), Vector3(37.1, 0.78, -12.95), _mats["wood_dark"], false, 0.55)
 
 	for fi in range(12):
 		var ff := _add_sphere(grove, 0.085, POND_CENTER + Vector3(cos(fi * 0.7) * 7.2, 1.4 + float(fi % 3) * 0.55, sin(fi * 0.7) * 7.2), _mats["lantern"])
