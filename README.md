@@ -1,6 +1,6 @@
 # Angel's Camp: The Celebrated Jumping Frog
 
-An interactive 2D top-down Gold-Rush literary exploration & RAG game built in **Godot 4.3+** based on Mark Twain's *"The Celebrated Jumping Frog of Calaveras County"* and your American Literature course notes.
+An interactive **3D** Gold-Rush literary exploration & RAG game built in **Godot 4.3+** (with instant **1st Person / 3rd Person / Town Overview** camera switching via **`V`** or the HUD button!) based on Mark Twain's *"The Celebrated Jumping Frog of Calaveras County"* and your American Literature course notes.
 
 Students explore 1850 **Angel's Camp, Calaveras County**, converse freely with townsfolk via a **Hybrid RAG engine** (100% free & offline by default, with optional Ollama or Gemini API support), and must draw on their actual knowledge of the reading—**with zero hints or prompts**—to outwit Jim Smiley and uncover hidden literary Easter eggs.
 

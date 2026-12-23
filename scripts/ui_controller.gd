@@ -7,6 +7,7 @@ signal hurry_smiley_requested()
 signal start_contest_requested()
 signal box_action_completed(msg: String)
 signal modal_state_changed(is_open: bool)
+signal view_switch_requested()
 
 var audio_mgr: AudioManager
 
@@ -14,6 +15,8 @@ var audio_mgr: AudioManager
 var _loc_label: Label
 var _money_label: Label
 var _score_label: Label
+var _view_btn: Button
+var _crosshair: ColorRect
 var _interact_banner: PanelContainer
 var _interact_label: Label
 var _toast_box: VBoxContainer
@@ -142,6 +145,12 @@ func _build_hud() -> void:
 	_score_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36))
 	hbox.add_child(_score_label)
 
+	_view_btn = Button.new()
+	_view_btn.text = "View: 1st Person (V)"
+	_style_button(_view_btn, true)
+	_view_btn.pressed.connect(func(): view_switch_requested.emit())
+	hbox.add_child(_view_btn)
+
 	var inv_btn := Button.new()
 	inv_btn.text = "Satchel (I)"
 	_style_button(inv_btn)
@@ -203,12 +212,26 @@ func _build_hud() -> void:
 	hint_lbl.anchor_bottom = 1.0
 	hint_lbl.offset_left = 18
 	hint_lbl.offset_top = -34
-	hint_lbl.offset_right = 460
+	hint_lbl.offset_right = 620
 	hint_lbl.offset_bottom = -10
-	hint_lbl.text = "WASD / Arrows / Click to Walk  •  E or Space to Interact"
+	hint_lbl.text = "WASD / ↑↓: Move  •  Drag Mouse or ←/→: Look  •  V: Switch View  •  E or Click: Interact"
 	hint_lbl.add_theme_font_size_override("font_size", 12)
-	hint_lbl.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78, 0.78))
+	hint_lbl.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78, 0.82))
 	add_child(hint_lbl)
+
+	# Subtle 1st-person center crosshair dot
+	_crosshair = ColorRect.new()
+	_crosshair.anchor_left = 0.5
+	_crosshair.anchor_right = 0.5
+	_crosshair.anchor_top = 0.5
+	_crosshair.anchor_bottom = 0.5
+	_crosshair.offset_left = -3
+	_crosshair.offset_right = 3
+	_crosshair.offset_top = -3
+	_crosshair.offset_bottom = 3
+	_crosshair.color = Color(1.0, 0.95, 0.78, 0.65)
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_crosshair)
 
 	# Top-right toast stack
 	_toast_box = VBoxContainer.new()
@@ -747,6 +770,12 @@ func _build_contest_modal() -> void:
 func is_modal_open() -> bool:
 	return _any_modal_open
 
+func set_view_mode_label(mode_label: String, is_first_person: bool) -> void:
+	if _view_btn:
+		_view_btn.text = "View: %s (V)" % mode_label
+	if _crosshair:
+		_crosshair.visible = is_first_person and not _any_modal_open
+
 func set_interact_prompt(text: String) -> void:
 	if _any_modal_open or text.is_empty():
 		_interact_banner.visible = false
@@ -773,6 +802,8 @@ func _sync_modal_state() -> void:
 	_any_modal_open = open
 	if open:
 		_interact_banner.visible = false
+	if _crosshair:
+		_crosshair.visible = (not open) and _view_btn != null and _view_btn.text.find("1st Person") != -1
 	modal_state_changed.emit(open)
 
 func open_dialogue(npc_id: String, npc_name: String, greeting: String) -> void:

@@ -1,18 +1,18 @@
-extends Node2D
+extends Node3D
 
-var world: WorldRenderer
-var player: PlayerController
+var world: World3D
+var player: Player3D
 var rag: RAGEngine
 var audio_mgr: AudioManager
 var ui: UIController
 
-var npcs: Array = [] # Array of NPCEntity
-var smiley_npc: NPCEntity
+var npcs: Array = [] # Array of NPC3D
+var smiley_npc: NPC3D
 var hotspots: Array = [] # Array of Dictionaries {id, pos, radius, prompt}
 var active_target: Dictionary = {}
 
 func _ready() -> void:
-	world = WorldRenderer.new()
+	world = World3D.new()
 	add_child(world)
 
 	audio_mgr = AudioManager.new()
@@ -24,9 +24,10 @@ func _ready() -> void:
 	rag.smiley_sent_for_frog.connect(_on_smiley_sent_for_frog)
 	rag.contest_requested.connect(_on_contest_requested)
 
-	player = PlayerController.new()
-	player.position = Vector2(510, 755)
+	player = Player3D.new()
+	player.position = Vector3(-11.5, 0.0, 2.6)
 	add_child(player)
+	player.view_mode_changed.connect(_on_view_mode_changed)
 
 	_spawn_npcs()
 	_register_hotspots()
@@ -39,23 +40,25 @@ func _ready() -> void:
 	ui.hurry_smiley_requested.connect(_on_hurry_smiley)
 	ui.start_contest_requested.connect(_on_contest_requested)
 	ui.modal_state_changed.connect(_on_modal_state_changed)
+	ui.view_switch_requested.connect(_on_view_switch_requested)
+	ui.set_view_mode_label(player.get_view_mode_label(), player.view_mode == Player3D.MODE_FIRST_PERSON)
 
 	player.movement_locked = true # Starts locked during intro card
 
 func _spawn_npcs() -> void:
 	var defs := [
-		{"id": "wheeler", "name": "Simon Wheeler", "sub": "By the bar-room stove", "pos": Vector2(395, 465)},
-		{"id": "twain", "name": "Stranger in White", "sub": "Quiet corner booth", "pos": Vector2(692, 322)},
-		{"id": "gus", "name": "Old Gus", "sub": "Tavern Barkeeper", "pos": Vector2(435, 272)},
-		{"id": "jed", "name": "Miner Jed", "sub": "Card table regular", "pos": Vector2(578, 512)},
-		{"id": "smiley", "name": "Jim Smiley", "sub": "Angel's Camp Gambler", "pos": Vector2(790, 712)},
-		{"id": "hiram", "name": "Hiram Briggs", "sub": "General Store Proprietor", "pos": Vector2(1140, 305)},
-		{"id": "parson", "name": "Parson Walker", "sub": "Camp-Meeting Preacher", "pos": Vector2(915, 1140)},
-		{"id": "pete", "name": "Sluice-Box Pete", "sub": "Angels Creek Prospector", "pos": Vector2(1490, 455)}
+		{"id": "wheeler", "name": "Simon Wheeler", "sub": "By the bar-room stove", "pos": Vector3(-20.2, 0.0, -11.0), "yaw": PI * 0.5},
+		{"id": "twain", "name": "Stranger in White", "sub": "Quiet corner booth", "pos": Vector3(-10.2, 0.0, -18.6), "yaw": 0.0},
+		{"id": "gus", "name": "Old Gus", "sub": "Tavern Barkeeper", "pos": Vector3(-18.5, 0.0, -20.0), "yaw": 0.0},
+		{"id": "jed", "name": "Miner Jed", "sub": "Card table regular", "pos": Vector3(-14.0, 0.0, -8.8), "yaw": PI},
+		{"id": "smiley", "name": "Jim Smiley", "sub": "Angel's Camp Gambler", "pos": Vector3(-5.2, 0.0, -1.8), "yaw": 0.0},
+		{"id": "hiram", "name": "Hiram Briggs", "sub": "General Store Proprietor", "pos": Vector3(12.0, 0.0, -17.4), "yaw": 0.0},
+		{"id": "parson", "name": "Parson Walker", "sub": "Camp-Meeting Preacher", "pos": Vector3(9.0, 0.0, 14.5), "yaw": PI},
+		{"id": "pete", "name": "Sluice-Box Pete", "sub": "Angels Creek Prospector", "pos": Vector3(23.0, 0.0, -11.5), "yaw": PI * 0.5}
 	]
 	for d in defs:
-		var n := NPCEntity.new()
-		n.setup(String(d["id"]), String(d["name"]), String(d["sub"]), d["pos"])
+		var n := NPC3D.new()
+		n.setup(String(d["id"]), String(d["name"]), String(d["sub"]), d["pos"], float(d["yaw"]))
 		add_child(n)
 		npcs.append(n)
 		if d["id"] == "smiley":
@@ -64,17 +67,17 @@ func _spawn_npcs() -> void:
 
 func _register_hotspots() -> void:
 	hotspots = [
-		{"id": "lattice_box", "pos": world.lattice_box_pos, "radius": 62.0, "prompt": "[E] Inspect Little Lattice Box"},
-		{"id": "store_counter", "pos": Vector2(1140, 372), "radius": 68.0, "prompt": "[E] Browse Calaveras General Store"},
-		{"id": "notice_board", "pos": Vector2(805, 652), "radius": 60.0, "prompt": "[E] Read Town Notice Board"},
-		{"id": "bar_teaspoon", "pos": world.bar_teaspoon_pos, "radius": 56.0, "prompt": "[E] Pick up Tin Teaspoon"},
-		{"id": "nag_corral", "pos": Vector2(420, 1020), "radius": 72.0, "prompt": "[E] Look into Smiley's Corral"},
-		{"id": "pup_memorial", "pos": Vector2(648, 1270), "radius": 62.0, "prompt": "[E] Read Small Wooden Marker"},
-		{"id": "pond_view", "pos": Vector2(1900, 445), "radius": 76.0, "prompt": "[E] Rest Beneath the Pines & Aspens"}
+		{"id": "lattice_box", "pos": world.lattice_box_pos, "radius": 3.4, "prompt": "[E] Inspect Little Lattice Box"},
+		{"id": "store_counter", "pos": Vector3(12.0, 0.0, -14.8), "radius": 3.8, "prompt": "[E] Browse Calaveras General Store"},
+		{"id": "notice_board", "pos": Vector3(-1.5, 0.0, -3.2), "radius": 3.5, "prompt": "[E] Read Town Notice Board"},
+		{"id": "bar_teaspoon", "pos": Vector3(-13.4, 0.0, -17.3), "radius": 3.2, "prompt": "[E] Pick up Tin Teaspoon"},
+		{"id": "nag_corral", "pos": Vector3(-17.0, 0.0, 11.4), "radius": 4.2, "prompt": "[E] Look into Smiley's Corral"},
+		{"id": "pup_memorial", "pos": Vector3(-4.0, 0.0, 23.0), "radius": 3.8, "prompt": "[E] Read Small Wooden Marker"},
+		{"id": "pond_view", "pos": Vector3(38.8, 0.0, -14.8), "radius": 4.2, "prompt": "[E] Rest Beneath the Pines & Aspens"}
 	]
 
 func _process(_delta: float) -> void:
-	world.player_pos = player.position
+	world.update_for_player(player.position, player.view_mode)
 	var zone := world.get_zone_at(player.position)
 	GameState.set_location(String(zone["id"]), String(zone["name"]))
 
@@ -82,13 +85,15 @@ func _process(_delta: float) -> void:
 		return
 	_update_nearest_interactable()
 
+func _flat_dist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+
 func _update_nearest_interactable() -> void:
 	var best_dist := 99999.0
 	var best: Dictionary = {}
 
-	# Check NPCs
 	for n in npcs:
-		var d := player.position.distance_to(n.position)
+		var d := _flat_dist(player.position, n.position)
 		if d <= n.interact_radius and d < best_dist:
 			best_dist = d
 			best = {
@@ -97,11 +102,10 @@ func _update_nearest_interactable() -> void:
 				"prompt": "[E] Talk to " + n.get_effective_name()
 			}
 
-	# Check World Hotspots
 	for h in hotspots:
 		if String(h["id"]) == "bar_teaspoon" and GameState.picked_bar_teaspoon:
 			continue
-		var d2 := player.position.distance_to(h["pos"])
+		var d2 := _flat_dist(player.position, h["pos"])
 		if d2 <= float(h["radius"]) and d2 < best_dist:
 			best_dist = d2
 			best = {
@@ -123,6 +127,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if ui.is_modal_open():
 			return
+		if event.keycode == KEY_V:
+			_on_view_switch_requested()
+			return
 		if event.keycode == KEY_E or event.keycode == KEY_SPACE:
 			_trigger_active_interactable()
 			return
@@ -133,22 +140,54 @@ func _unhandled_input(event: InputEvent) -> void:
 			ui.open_journal()
 			return
 
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if ui.is_modal_open():
+	# Clean click-on-character/hotspot interaction (only on a quick click, not a camera drag!)
+	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if ui.is_modal_open() or player.was_recent_drag():
 			return
-		var world_click := get_global_mouse_position()
-		# Check if player clicked directly on a nearby NPC or hotspot
-		for n in npcs:
-			if world_click.distance_to(n.position) < 28.0 and player.position.distance_to(n.position) <= n.interact_radius + 36.0:
-				_open_npc_dialogue(n)
-				return
-		for h in hotspots:
-			if String(h["id"]) == "bar_teaspoon" and GameState.picked_bar_teaspoon:
-				continue
-			if world_click.distance_to(h["pos"]) < 28.0 and player.position.distance_to(h["pos"]) <= float(h["radius"]) + 36.0:
-				_trigger_hotspot(String(h["id"]))
-				return
-		player.set_click_destination(world_click)
+		_try_click_interact(event.position)
+
+func _try_click_interact(screen_pos: Vector2) -> void:
+	var cam := player.get_active_camera()
+	if cam == null:
+		return
+	var best_px := 70.0
+	var chosen_npc: NPC3D = null
+	var chosen_hotspot := ""
+
+	for n in npcs:
+		if _flat_dist(player.position, n.position) > n.interact_radius + 3.2:
+			continue
+		var world_p: Vector3 = n.position + Vector3(0, 1.3, 0)
+		if cam.is_position_behind(world_p):
+			continue
+		var proj := cam.unproject_position(world_p)
+		var dist_px := proj.distance_to(screen_pos)
+		if dist_px < best_px:
+			best_px = dist_px
+			chosen_npc = n
+			chosen_hotspot = ""
+
+	for h in hotspots:
+		if String(h["id"]) == "bar_teaspoon" and GameState.picked_bar_teaspoon:
+			continue
+		if _flat_dist(player.position, h["pos"]) > float(h["radius"]) + 3.0:
+			continue
+		var world_hp: Vector3 = h["pos"] + Vector3(0, 1.0, 0)
+		if cam.is_position_behind(world_hp):
+			continue
+		var proj2 := cam.unproject_position(world_hp)
+		var dist_px2 := proj2.distance_to(screen_pos)
+		if dist_px2 < best_px:
+			best_px = dist_px2
+			chosen_npc = null
+			chosen_hotspot = String(h["id"])
+
+	if chosen_npc != null:
+		if audio_mgr: audio_mgr.play_ui_click()
+		_open_npc_dialogue(chosen_npc)
+	elif not chosen_hotspot.is_empty():
+		if audio_mgr: audio_mgr.play_ui_click()
+		_trigger_hotspot(chosen_hotspot)
 
 func _trigger_active_interactable() -> void:
 	if active_target.is_empty():
@@ -160,7 +199,7 @@ func _trigger_active_interactable() -> void:
 	else:
 		_trigger_hotspot(String(active_target["id"]))
 
-func _open_npc_dialogue(n: NPCEntity) -> void:
+func _open_npc_dialogue(n: NPC3D) -> void:
 	player.stop_movement()
 	var greeting := rag.get_greeting(n.npc_id)
 	ui.open_dialogue(n.npc_id, n.get_effective_name(), greeting)
@@ -202,8 +241,16 @@ func _trigger_hotspot(hid: String) -> void:
 			if audio_mgr: audio_mgr.play_croak(0.45)
 			ui.open_info(
 				"The Frog Pond Beneath the Pines & Aspens",
-				"Cool dappled shade falls from tall Sierra Ponderosa pines and trembling golden-green aspens onto a tranquil emerald pond at the quiet edge of Angel's Camp.\n\nGreen frogs sun themselves on lily pads while dragonflies skim the ripples—far from the dust, clinking coins, and restless wagers of Main Street."
+				"Cool dappled shade falls from tall Sierra Ponderosa pines and trembling golden-green aspens onto a tranquil emerald pond at the quiet edge of Angel's Camp.\n\nGreen frogs sun themselves on lily pads while fireflies drift over the water—far from the dust, clinking coins, and restless wagers of Main Street."
 			)
+
+func _on_view_switch_requested() -> void:
+	if audio_mgr:
+		audio_mgr.play_ui_click()
+	player.cycle_view_mode()
+
+func _on_view_mode_changed(mode_index: int, mode_label: String) -> void:
+	ui.set_view_mode_label(mode_label, mode_index == Player3D.MODE_FIRST_PERSON)
 
 func _on_dialogue_submitted(npc_id: String, text: String) -> void:
 	rag.ask_npc(npc_id, text)
