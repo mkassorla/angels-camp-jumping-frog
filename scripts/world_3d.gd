@@ -52,11 +52,10 @@ func _ready() -> void:
 	_build_ambient_dust()
 	_build_world_bounds()
 
-func _tex_mat(key: String, tex: Texture2D, uv_scale: Vector3 = Vector3.ONE, rough: float = 0.88, metal: float = 0.0, emit: Color = Color.BLACK, emit_energy: float = 0.0, alpha: float = 1.0, triplanar: bool = true) -> StandardMaterial3D:
+func _tex_mat(key: String, tex: Texture2D, uv_scale: Vector3 = Vector3.ONE, rough: float = 0.88, metal: float = 0.0, emit: Color = Color.BLACK, emit_energy: float = 0.0, alpha: float = 1.0, _triplanar: bool = false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = tex
 	m.albedo_color = Color(1, 1, 1, alpha)
-	m.uv1_triplanar = triplanar
 	m.uv1_scale = uv_scale
 	m.roughness = rough
 	m.metallic = metal
@@ -86,23 +85,23 @@ func _mat(key: String, col: Color, rough: float = 0.85, metal: float = 0.0, emit
 	return m
 
 func _build_materials() -> void:
-	# Rich procedural Gold-Rush PBR textures!
-	_tex_mat("earth", TextureFactory.get_terrain("earth_t", Color(0.56, 0.42, 0.27), Color(0.45, 0.33, 0.20), Color(0.72, 0.64, 0.50), 11), Vector3(0.18, 0.18, 0.18), 0.95)
-	_tex_mat("road", TextureFactory.get_road_dirt(), Vector3(0.22, 0.22, 0.22), 0.95, 0.0, Color.BLACK, 0.0, 1.0, false)
-	_tex_mat("grass", TextureFactory.get_terrain("grass_t", Color(0.32, 0.44, 0.23), Color(0.46, 0.48, 0.24), Color(0.66, 0.62, 0.32), 29), Vector3(0.25, 0.25, 0.25), 0.92)
-	_tex_mat("grove_grass", TextureFactory.get_terrain("grove_t", Color(0.20, 0.36, 0.19), Color(0.30, 0.45, 0.23), Color(0.54, 0.42, 0.24), 47), Vector3(0.25, 0.25, 0.25), 0.92)
+	# Rich procedural Gold-Rush textures (standard UV tiling — 100% WebGL2 safe!)
+	_tex_mat("earth", TextureFactory.get_terrain("earth_t", Color(0.56, 0.42, 0.27), Color(0.45, 0.33, 0.20), Color(0.72, 0.64, 0.50), 11), Vector3(28.0, 22.0, 1.0), 0.95)
+	_tex_mat("road", TextureFactory.get_road_dirt(), Vector3(14.0, 1.0, 1.0), 0.95)
+	_tex_mat("grass", TextureFactory.get_terrain("grass_t", Color(0.32, 0.44, 0.23), Color(0.46, 0.48, 0.24), Color(0.66, 0.62, 0.32), 29), Vector3(6.0, 6.0, 1.0), 0.92)
+	_tex_mat("grove_grass", TextureFactory.get_terrain("grove_t", Color(0.20, 0.36, 0.19), Color(0.30, 0.45, 0.23), Color(0.54, 0.42, 0.24), 47), Vector3(6.0, 6.0, 1.0), 0.92)
 
-	_tex_mat("wood", TextureFactory.get_wood_planks("wood_p", Color(0.47, 0.32, 0.19), true, 6), Vector3(0.42, 0.42, 0.42), 0.86)
-	_tex_mat("wood_dark", TextureFactory.get_wood_planks("wood_dp", Color(0.28, 0.18, 0.10), true, 6), Vector3(0.42, 0.42, 0.42), 0.85)
-	_tex_mat("wood_light", TextureFactory.get_wood_planks("wood_lp", Color(0.60, 0.44, 0.27), true, 6), Vector3(0.45, 0.45, 0.45), 0.84)
-	_tex_mat("tavern_wall", TextureFactory.get_wood_planks("tav_w", Color(0.43, 0.28, 0.17), true, 7), Vector3(0.38, 0.38, 0.38), 0.88)
-	_tex_mat("store_wall", TextureFactory.get_wood_planks("str_w", Color(0.52, 0.38, 0.24), true, 7), Vector3(0.38, 0.38, 0.38), 0.88)
-	_tex_mat("roof", TextureFactory.get_shingles("roof_s", Color(0.27, 0.17, 0.11)), Vector3(0.36, 0.36, 0.36), 0.92)
-	_tex_mat("stone", TextureFactory.get_stone_cobble("stone_c", Color(0.46, 0.43, 0.39)), Vector3(0.45, 0.45, 0.45), 0.92)
-	_tex_mat("brick", TextureFactory.get_stone_cobble("brick_c", Color(0.52, 0.24, 0.16)), Vector3(0.65, 0.65, 0.65), 0.90)
-	_tex_mat("canvas", TextureFactory.get_fabric("canvas_f", Color(0.90, 0.85, 0.75), Color(0.80, 0.74, 0.63)), Vector3(0.5, 0.5, 0.5), 0.92)
-	_tex_mat("aspen_trunk", TextureFactory.get_birch_bark(), Vector3(0.6, 0.6, 0.6), 0.86)
-	_tex_mat("pine_trunk", TextureFactory.get_wood_planks("pine_b", Color(0.32, 0.20, 0.12), false, 8), Vector3(0.6, 0.6, 0.6), 0.94)
+	_tex_mat("wood", TextureFactory.get_wood_planks("wood_p", Color(0.47, 0.32, 0.19), true, 6), Vector3(3.0, 2.0, 1.0), 0.86)
+	_tex_mat("wood_dark", TextureFactory.get_wood_planks("wood_dp", Color(0.28, 0.18, 0.10), true, 6), Vector3(3.0, 2.0, 1.0), 0.85)
+	_tex_mat("wood_light", TextureFactory.get_wood_planks("wood_lp", Color(0.60, 0.44, 0.27), true, 6), Vector3(2.5, 2.0, 1.0), 0.84)
+	_tex_mat("tavern_wall", TextureFactory.get_wood_planks("tav_w", Color(0.43, 0.28, 0.17), true, 7), Vector3(4.0, 2.0, 1.0), 0.88)
+	_tex_mat("store_wall", TextureFactory.get_wood_planks("str_w", Color(0.52, 0.38, 0.24), true, 7), Vector3(4.0, 2.0, 1.0), 0.88)
+	_tex_mat("roof", TextureFactory.get_shingles("roof_s", Color(0.27, 0.17, 0.11)), Vector3(5.0, 3.0, 1.0), 0.92)
+	_tex_mat("stone", TextureFactory.get_stone_cobble("stone_c", Color(0.46, 0.43, 0.39)), Vector3(3.0, 2.0, 1.0), 0.92)
+	_tex_mat("brick", TextureFactory.get_stone_cobble("brick_c", Color(0.52, 0.24, 0.16)), Vector3(2.0, 2.0, 1.0), 0.90)
+	_tex_mat("canvas", TextureFactory.get_fabric("canvas_f", Color(0.90, 0.85, 0.75), Color(0.80, 0.74, 0.63)), Vector3(3.0, 3.0, 1.0), 0.92)
+	_tex_mat("aspen_trunk", TextureFactory.get_birch_bark(), Vector3(2.0, 2.0, 1.0), 0.86)
+	_tex_mat("pine_trunk", TextureFactory.get_wood_planks("pine_b", Color(0.32, 0.20, 0.12), false, 8), Vector3(2.0, 2.0, 1.0), 0.94)
 
 	# Glowing paned amber window material!
 	var win_tex := TextureFactory.get_window_glow()
@@ -155,7 +154,6 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.68
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.88, 0.74, 0.54)
 	env.fog_density = 0.0055
@@ -316,7 +314,7 @@ func _build_creek_and_bridge() -> void:
 			_add_box(self, Vector3(0.22, 1.15, 0.22), Vector3(post_x, 0.58, rail_z), _mats["wood_dark"])
 	for px in [25.2, 31.8]:
 		_add_box(self, Vector3(0.24, 2.4, 0.24), Vector3(px, 1.2, -1.1), _mats["wood_dark"])
-		_add_lantern(self, Vector3(px, 2.45, -1.1), px == 25.2, 12.0)
+		_add_lantern(self, Vector3(px, 2.45, -1.1), false)
 
 func _build_big_flume() -> void:
 	var root := Node3D.new()
@@ -377,7 +375,7 @@ func _build_tavern() -> void:
 	_add_box(t, Vector3(1.5, 1.45, 0.10), Vector3(-18.2, 1.4, -4.0), _mats["wood_light"], false, 0.26)
 	_add_box(t, Vector3(1.5, 1.45, 0.10), Vector3(-15.8, 1.4, -4.0), _mats["wood_light"], false, -0.26)
 
-	_add_lantern(t, Vector3(-19.6, 3.1, -3.2), true, 12.0)
+	_add_lantern(t, Vector3(-19.6, 3.1, -3.2), false)
 	_add_lantern(t, Vector3(-14.4, 3.1, -3.2), false)
 
 	# Gabled shingled roof + brick chimney with gently rising smoke!
@@ -453,7 +451,7 @@ func _build_tavern() -> void:
 	_add_cyl(t, 0.12, 0.28, 0.78, Vector3(-10.2, 0.44, -17.2), _mats["wood_dark"])
 	_add_box(t, Vector3(0.44, 0.04, 0.58), Vector3(-10.5, 0.93, -17.2), _mats["paper"]) # Twain's notebook!
 	_add_cyl(t, 0.10, 0.09, 0.22, Vector3(-9.75, 1.02, -17.1), _mats["brass"]) # Mug!
-	_add_lantern(t, Vector3(-9.0, 2.8, -18.5), true, 8.0)
+	_add_lantern(t, Vector3(-9.0, 2.8, -18.5), false)
 
 func _build_general_store() -> void:
 	var s := Node3D.new()
@@ -481,7 +479,7 @@ func _build_general_store() -> void:
 	_add_box(s, Vector3(16.4, 0.18, 2.8), Vector3(12.0, 3.55, -2.5), _mats["roof"], false, 0.0, 0.14)
 	for px in [4.5, 9.6, 14.4, 19.5]:
 		_add_box(s, Vector3(0.24, 3.45, 0.24), Vector3(px, 1.75, -1.5), _mats["wood_dark"], true)
-	_add_lantern(s, Vector3(9.6, 3.0, -3.2), true, 11.0)
+	_add_lantern(s, Vector3(9.6, 3.0, -3.2), false)
 	_add_lantern(s, Vector3(14.4, 3.0, -3.2), false)
 
 	_store_roof = Node3D.new()

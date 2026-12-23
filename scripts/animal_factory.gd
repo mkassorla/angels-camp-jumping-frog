@@ -26,7 +26,6 @@ static func _make_coat_tex(key: String, c1: Color, c2: Color, spots: bool = fals
 			else:
 				col = c1.lerp(c2, clampf((n + 1.0) * 0.35, 0.0, 1.0))
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 static func _sphere(parent: Node3D, r: float, pos: Vector3, mat: Material, scl: Vector3 = Vector3.ONE, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:

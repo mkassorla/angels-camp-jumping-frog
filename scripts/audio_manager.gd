@@ -23,6 +23,7 @@ const SALOON_CHORDS := [
 
 func _ready() -> void:
 	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	var amb_stream := AudioStreamGenerator.new()
 	amb_stream.mix_rate = _sample_rate
 	amb_stream.buffer_length = 0.25
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_ambient_playback = _ambient_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	var sfx_stream := AudioStreamGenerator.new()
 	sfx_stream.mix_rate = _sample_rate
 	sfx_stream.buffer_length = 0.15

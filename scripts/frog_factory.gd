@@ -24,7 +24,6 @@ static func _ensure_mats() -> void:
 			elif n < -0.5:
 				col = col.lightened(0.12)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 
 	_skin_mat = StandardMaterial3D.new()

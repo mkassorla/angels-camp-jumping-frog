@@ -53,7 +53,6 @@ static func get_wood_planks(key: String, base: Color, horizontal: bool = true, p
 			elif absi(u - ((joint_u + 5) % sz)) <= 1 and absf(local_v - plank_w * 0.5) <= 1.5:
 				col = col.darkened(0.55)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -91,7 +90,6 @@ static func get_shingles(key: String, base: Color) -> ImageTexture:
 			if lx < 1.2:
 				col = col.darkened(0.35)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -113,7 +111,6 @@ static func get_terrain(key: String, c1: Color, c2: Color, pebble_col: Color, se
 			elif speck < 0.03:
 				col = col.darkened(0.18)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -137,7 +134,6 @@ static func get_road_dirt() -> ImageTexture:
 			if p > 0.97:
 				col = col.lightened(0.16)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache["road_dirt"] = tex
 	return tex
@@ -156,7 +152,6 @@ static func get_water(key: String, deep: Color, shallow: Color) -> ImageTexture:
 			col = col.lerp(Color(0.82, 0.96, 0.98), caustic * 0.42)
 			col.a = 0.88
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -184,7 +179,6 @@ static func get_stone_cobble(key: String, base: Color) -> ImageTexture:
 			if lx < 2 or ly < 2:
 				col = col.darkened(0.45)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -203,7 +197,6 @@ static func get_birch_bark() -> ImageTexture:
 			if knot > 0.78:
 				col = col.lerp(Color(0.20, 0.18, 0.15), (knot - 0.78) * 3.8)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache["birch_bark"] = tex
 	return tex
@@ -226,7 +219,6 @@ static func get_window_glow() -> ImageTexture:
 				var dist := sqrt(dx * dx + dy * dy)
 				var warm := Color(1.0, 0.84, 0.44).lerp(Color(0.78, 0.42, 0.14), clampf(dist, 0.0, 1.0))
 				img.set_pixel(x, y, warm)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache["window_glow"] = tex
 	return tex
@@ -260,7 +252,6 @@ static func get_fabric(key: String, base: Color, stripe_col: Color, plaid: bool 
 			elif (x % 8) == 0:
 				col = col.lerp(stripe_col, 0.24)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -289,7 +280,6 @@ static func get_denim(key: String = "old_denim", faded: float = 0.0) -> ImageTex
 			if x == 31 or x == 32:
 				col = col.lerp(Color(0.76, 0.52, 0.24), 0.45)
 			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
@@ -351,7 +341,6 @@ static func get_face_texture(npc_id: String, skin: Color, eye_col: Color, brow_c
 			var half_w := int(34.0 * (1.0 - float(y - 86) / 48.0))
 			_draw_rect(img, 64 - half_w, y, half_w * 2, 1, facial_hair_col)
 
-	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
