@@ -32,8 +32,10 @@ var _dest_marker: MeshInstance3D
 var _cam_pivot: Node3D
 var _camera: Camera3D
 var _avatar: Node3D
-var _left_boot: MeshInstance3D
-var _right_boot: MeshInstance3D
+var _left_leg: Node3D
+var _right_leg: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new()
@@ -85,58 +87,83 @@ func _build_avatar() -> void:
 	add_child(_avatar)
 
 	var coat_mat := StandardMaterial3D.new()
-	coat_mat.albedo_color = Color(0.20, 0.28, 0.42)
+	coat_mat.albedo_texture = TextureFactory.get_fabric("player_coat", Color(0.20, 0.28, 0.42), Color(0.14, 0.20, 0.32))
+	coat_mat.roughness = 0.85
 	var vest_mat := StandardMaterial3D.new()
-	vest_mat.albedo_color = Color(0.76, 0.68, 0.54)
+	vest_mat.albedo_texture = TextureFactory.get_fabric("player_vest", Color(0.76, 0.68, 0.54), Color(0.64, 0.55, 0.42))
+	var pants_mat := StandardMaterial3D.new()
+	pants_mat.albedo_color = Color(0.25, 0.20, 0.15)
 	var skin_mat := StandardMaterial3D.new()
 	skin_mat.albedo_color = Color(0.92, 0.78, 0.64)
 	var hat_mat := StandardMaterial3D.new()
-	hat_mat.albedo_color = Color(0.36, 0.23, 0.13)
+	hat_mat.albedo_color = Color(0.34, 0.22, 0.13)
+	var band_mat := StandardMaterial3D.new()
+	band_mat.albedo_color = Color(0.84, 0.66, 0.26)
 	var boot_mat := StandardMaterial3D.new()
-	boot_mat.albedo_color = Color(0.20, 0.12, 0.07)
+	boot_mat.albedo_color = Color(0.18, 0.11, 0.06)
 
-	_left_boot = _make_mesh_box(Vector3(0.22, 0.48, 0.28), Vector3(-0.16, 0.24, 0), boot_mat)
-	_right_boot = _make_mesh_box(Vector3(0.22, 0.48, 0.28), Vector3(0.16, 0.24, 0), boot_mat)
-	_avatar.add_child(_left_boot)
-	_avatar.add_child(_right_boot)
+	# Sculpted legs & boots
+	_left_leg = Node3D.new()
+	_left_leg.position = Vector3(-0.14, 0.76, 0)
+	_avatar.add_child(_left_leg)
+	_left_leg.add_child(_make_cap(0.10, 0.64, Vector3(0, -0.32, 0), pants_mat))
+	_left_leg.add_child(_make_cyl(0.105, 0.10, 0.24, Vector3(0, -0.62, 0), boot_mat))
 
-	_avatar.add_child(_make_mesh_box(Vector3(0.62, 0.88, 0.36), Vector3(0, 0.92, 0), coat_mat))
-	_avatar.add_child(_make_mesh_box(Vector3(0.26, 0.70, 0.38), Vector3(0, 0.96, -0.02), vest_mat))
+	_right_leg = Node3D.new()
+	_right_leg.position = Vector3(0.14, 0.76, 0)
+	_avatar.add_child(_right_leg)
+	_right_leg.add_child(_make_cap(0.10, 0.64, Vector3(0, -0.32, 0), pants_mat))
+	_right_leg.add_child(_make_cyl(0.105, 0.10, 0.24, Vector3(0, -0.62, 0), boot_mat))
 
+	# Tapered duster coat, shoulders, coat skirt & vest
+	_avatar.add_child(_make_cyl(0.28, 0.23, 0.62, Vector3(0, 1.12, 0), coat_mat))
+	_avatar.add_child(_make_cyl(0.24, 0.30, 0.36, Vector3(0, 0.74, 0), coat_mat))
+	_avatar.add_child(_make_cyl(0.14, 0.10, 0.42, Vector3(0, 1.18, -0.14), vest_mat))
+	_avatar.add_child(_make_cyl(0.25, 0.25, 0.06, Vector3(0, 0.88, 0), boot_mat))
+
+	# Sculpted arms
+	_left_arm = Node3D.new()
+	_left_arm.position = Vector3(-0.33, 1.38, 0)
+	_avatar.add_child(_left_arm)
+	_left_arm.add_child(_make_cap(0.08, 0.54, Vector3(0, -0.24, 0), coat_mat))
+
+	_right_arm = Node3D.new()
+	_right_arm.position = Vector3(0.33, 1.38, 0)
+	_avatar.add_child(_right_arm)
+	_right_arm.add_child(_make_cap(0.08, 0.54, Vector3(0, -0.24, 0), coat_mat))
+
+	# Neck, Head & Wide-Brimmed Frontier Hat
+	_avatar.add_child(_make_cyl(0.08, 0.09, 0.16, Vector3(0, 1.50, 0), skin_mat))
 	var head := MeshInstance3D.new()
 	var hs := SphereMesh.new()
-	hs.radius = 0.22
-	hs.height = 0.44
+	hs.radius = 0.20
+	hs.height = 0.42
 	head.mesh = hs
 	head.material_override = skin_mat
-	head.position = Vector3(0, 1.56, 0)
+	head.position = Vector3(0, 1.68, 0)
 	_avatar.add_child(head)
 
-	var brim := MeshInstance3D.new()
-	var bm := CylinderMesh.new()
-	bm.top_radius = 0.40
-	bm.bottom_radius = 0.42
-	bm.height = 0.06
-	brim.mesh = bm
-	brim.material_override = hat_mat
-	brim.position = Vector3(0, 1.76, 0)
-	_avatar.add_child(brim)
+	_avatar.add_child(_make_cyl(0.39, 0.41, 0.045, Vector3(0, 1.84, 0), hat_mat))
+	_avatar.add_child(_make_cyl(0.18, 0.22, 0.22, Vector3(0, 1.96, 0), hat_mat))
+	_avatar.add_child(_make_cyl(0.225, 0.225, 0.045, Vector3(0, 1.88, 0), band_mat))
 
-	var crown := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.20
-	cm.bottom_radius = 0.24
-	cm.height = 0.22
-	crown.mesh = cm
-	crown.material_override = hat_mat
-	crown.position = Vector3(0, 1.88, 0)
-	_avatar.add_child(crown)
-
-func _make_mesh_box(sz: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+func _make_cap(r: float, h: float, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = sz
-	mi.mesh = bm
+	var c := CapsuleMesh.new()
+	c.radius = r
+	c.height = h
+	mi.mesh = c
+	mi.material_override = mat
+	mi.position = pos
+	return mi
+
+func _make_cyl(rt: float, rb: float, h: float, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = rt
+	cm.bottom_radius = rb
+	cm.height = h
+	mi.mesh = cm
 	mi.material_override = mat
 	mi.position = pos
 	return mi
@@ -303,10 +330,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			_stuck_timer = 0.0
 
-	# Animate boots & destination ring pulse
-	var stride := sin(_walk_bob) * 0.14
-	_left_boot.position.z = stride
-	_right_boot.position.z = -stride
+	# Animate swinging limbs & destination ring pulse
+	var stride := sin(_walk_bob) * 0.45
+	_left_leg.rotation.x = stride
+	_right_leg.rotation.x = -stride
+	_left_arm.rotation.x = -stride * 0.65
+	_right_arm.rotation.x = stride * 0.65
 	if _dest_marker and _dest_marker.visible:
 		var pulse := 0.9 + 0.16 * sin(Time.get_ticks_msec() * 0.008)
 		_dest_marker.scale = Vector3(pulse, 1.0, pulse)

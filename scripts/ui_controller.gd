@@ -26,6 +26,7 @@ var _smiley_status_label: Label
 # Modals
 var _intro_panel: Control
 var _dialogue_panel: PanelContainer
+var _dlg_portrait: TextureRect
 var _dlg_title: Label
 var _dlg_mode_label: Label
 var _dlg_log: RichTextLabel
@@ -351,12 +352,29 @@ func _build_dialogue_modal() -> void:
 	close_btn.pressed.connect(close_all_modals)
 	header.add_child(close_btn)
 
+	var body_row := HBoxContainer.new()
+	body_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_row.add_theme_constant_override("separation", 14)
+	vbox.add_child(body_row)
+
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	portrait_frame.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.07, 0.05), Color(0.84, 0.66, 0.30), 6))
+	body_row.add_child(portrait_frame)
+
+	_dlg_portrait = TextureRect.new()
+	_dlg_portrait.custom_minimum_size = Vector2(128, 128)
+	_dlg_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dlg_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait_frame.add_child(_dlg_portrait)
+
 	_dlg_log = RichTextLabel.new()
 	_dlg_log.bbcode_enabled = true
 	_dlg_log.scroll_following = true
+	_dlg_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dlg_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_dlg_log.add_theme_color_override("default_color", Color(0.95, 0.91, 0.83))
-	vbox.add_child(_dlg_log)
+	body_row.add_child(_dlg_log)
 
 	# Optional RAG Inspector Strip
 	_dlg_rag_panel = PanelContainer.new()
@@ -809,6 +827,8 @@ func _sync_modal_state() -> void:
 func open_dialogue(npc_id: String, npc_name: String, greeting: String) -> void:
 	close_all_modals()
 	_active_npc_id = npc_id
+	if _dlg_portrait:
+		_dlg_portrait.texture = PortraitFactory.get_portrait(npc_id)
 	_dlg_title.text = npc_name
 	_dlg_mode_label.text = _get_mode_label()
 	_dlg_log.clear()

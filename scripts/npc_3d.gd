@@ -10,10 +10,14 @@ var home_pos: Vector3 = Vector3.ZERO
 var interact_radius: float = 3.8
 
 var _body_root: Node3D
+var _head_pivot: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
+var _left_leg: Node3D
+var _right_leg: Node3D
 var _name_label: Label3D
-var _held_frog: MeshInstance3D
+var _held_frog: Node3D
 var _smoke_nodes: Array = []
-var _smoke_mat: StandardMaterial3D
 var _time: float = 0.0
 
 # Smiley 3D walk-to-swamp state machine
@@ -30,146 +34,319 @@ func setup(p_id: String, p_name: String, p_sub: String, p_pos: Vector3, face_yaw
 	home_pos = p_pos
 	position = p_pos
 	rotation.y = face_yaw
-	_build_model()
+	_build_sculpted_character()
 
-func _mat(col: Color, rough: float = 0.85, alpha: float = 1.0) -> StandardMaterial3D:
+func _mat(col: Color, rough: float = 0.82, metal: float = 0.0, tex: Texture2D = null, alpha: float = 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(col.r, col.g, col.b, alpha)
+	m.albedo_color = Color(col.r, col.g, col.b, alpha) if tex == null else Color(1, 1, 1, alpha)
 	m.roughness = rough
+	m.metallic = metal
+	if tex != null:
+		m.albedo_texture = tex
 	if alpha < 0.99:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return m
 
-func _add_box(parent: Node3D, sz: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+func _add_capsule(parent: Node3D, r: float, h: float, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = r
+	cap.height = h
+	cap.radial_segments = 14
+	cap.rings = 6
+	mi.mesh = cap
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	parent.add_child(mi)
+	return mi
+
+func _add_cyl(parent: Node3D, rt: float, rb: float, h: float, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = rt
+	cm.bottom_radius = rb
+	cm.height = h
+	cm.radial_segments = 16
+	mi.mesh = cm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	parent.add_child(mi)
+	return mi
+
+func _add_sphere(parent: Node3D, r: float, pos: Vector3, mat: Material, scl: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	sm.radial_segments = 16
+	sm.rings = 10
+	mi.mesh = sm
+	mi.material_override = mat
+	mi.position = pos
+	mi.scale = scl
+	parent.add_child(mi)
+	return mi
+
+func _add_box(parent: Node3D, sz: Vector3, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = sz
 	mi.mesh = bm
 	mi.material_override = mat
 	mi.position = pos
+	mi.rotation = rot
 	parent.add_child(mi)
 	return mi
 
-func _add_sphere(parent: Node3D, r: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = r
-	sm.height = r * 2.0
-	sm.radial_segments = 12
-	sm.rings = 8
-	mi.mesh = sm
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	return mi
-
-func _add_cyl(parent: Node3D, rt: float, rb: float, h: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = rt
-	cm.bottom_radius = rb
-	cm.height = h
-	mi.mesh = cm
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	return mi
-
-func _build_model() -> void:
+func _build_sculpted_character() -> void:
 	_body_root = Node3D.new()
 	add_child(_body_root)
 
-	var skin := _mat(Color(0.92, 0.78, 0.65))
-	var pants := _mat(Color(0.24, 0.19, 0.14))
-	var white_suit := _mat(Color(0.96, 0.95, 0.91))
-	var white_hair := _mat(Color(0.96, 0.96, 0.97))
+	# Character-specific palette & fabric textures
+	var skin_col := Color(0.92, 0.77, 0.63)
+	var eye_col := Color(0.24, 0.36, 0.48)
+	var hair_col := Color(0.32, 0.22, 0.14)
+	var coat_mat: StandardMaterial3D
+	var sleeve_mat: StandardMaterial3D
+	var pants_mat := _mat(Color(0.26, 0.21, 0.16), 0.9, 0.0, TextureFactory.get_fabric("pants_wool", Color(0.26, 0.21, 0.16), Color(0.20, 0.16, 0.12)))
+	var boot_mat := _mat(Color(0.18, 0.11, 0.06), 0.65)
+	var shirt_mat := _mat(Color(0.93, 0.90, 0.82), 0.88)
+	var brass_mat := _mat(Color(0.86, 0.70, 0.26), 0.30, 0.80)
+	var skin_mat := _mat(skin_col, 0.78)
+	var belt_mat := _mat(Color(0.22, 0.13, 0.07), 0.65)
 
-	# Legs (white trousers for Mark Twain!)
-	var leg_mat := white_suit if npc_id == "twain" else pants
-	_add_box(_body_root, Vector3(0.22, 0.72, 0.24), Vector3(-0.15, 0.36, 0), leg_mat)
-	_add_box(_body_root, Vector3(0.22, 0.72, 0.24), Vector3(0.15, 0.36, 0), leg_mat)
+	var has_stache := false
+	var has_beard := false
+	var has_glasses := false
+	var torso_scale := Vector3(1.0, 1.0, 0.82)
 
 	match npc_id:
 		"twain":
-			# Signature immaculate WHITE SUIT, dark string tie, wild white hair, white mustache, CORNCOB PIPE!
-			_add_box(_body_root, Vector3(0.66, 0.86, 0.36), Vector3(0, 1.12, 0), white_suit)
-			_add_box(_body_root, Vector3(0.08, 0.34, 0.38), Vector3(0, 1.32, 0.02), _mat(Color(0.14, 0.12, 0.12))) # String tie
-			_add_sphere(_body_root, 0.23, Vector3(0, 1.74, 0), skin)
-			# Wild shock of white hair!
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.88, -0.04), white_hair)
-			_add_sphere(_body_root, 0.16, Vector3(-0.20, 1.82, -0.02), white_hair)
-			_add_sphere(_body_root, 0.16, Vector3(0.20, 1.82, -0.02), white_hair)
-			# Bushy white mustache
-			_add_box(_body_root, Vector3(0.26, 0.08, 0.10), Vector3(0, 1.66, 0.21), white_hair)
-			# Corncob pipe!
-			_add_box(_body_root, Vector3(0.04, 0.04, 0.24), Vector3(0.10, 1.64, 0.30), _mat(Color(0.45, 0.28, 0.14)))
-			_add_cyl(_body_root, 0.06, 0.05, 0.13, Vector3(0.10, 1.69, 0.40), _mat(Color(0.88, 0.74, 0.34))) # Corncob bowl
-			_smoke_mat = _mat(Color(0.92, 0.92, 0.95), 0.95, 0.45)
-			for i in range(4):
-				var sm := _add_sphere(_body_root, 0.07, Vector3(0.10, 1.82 + float(i) * 0.2, 0.40), _smoke_mat)
-				_smoke_nodes.append({"node": sm, "phase": float(i) * 0.55})
+			var linen := TextureFactory.get_fabric("twain_linen", Color(0.96, 0.95, 0.90), Color(0.88, 0.86, 0.80))
+			coat_mat = _mat(Color.WHITE, 0.82, 0.0, linen)
+			sleeve_mat = coat_mat
+			pants_mat = coat_mat
+			hair_col = Color(0.95, 0.95, 0.97)
+			has_stache = true
+		"wheeler":
+			var vest_tex := TextureFactory.get_fabric("wheeler_vest", Color(0.54, 0.44, 0.34), Color(0.42, 0.33, 0.25))
+			coat_mat = _mat(Color.WHITE, 0.88, 0.0, vest_tex)
+			sleeve_mat = shirt_mat
+			hair_col = Color(0.82, 0.82, 0.84)
+			torso_scale = Vector3(1.28, 1.0, 1.15) # Plump, round Simon Wheeler!
+		"smiley":
+			var brocade := TextureFactory.get_fabric("smiley_vest", Color(0.58, 0.14, 0.18), Color(0.42, 0.09, 0.12))
+			coat_mat = _mat(Color.WHITE, 0.72, 0.0, brocade)
+			sleeve_mat = shirt_mat
+			hair_col = Color(0.28, 0.18, 0.11)
+			has_stache = true
+		"hiram":
+			var green_vest := TextureFactory.get_fabric("hiram_vest", Color(0.20, 0.40, 0.27), Color(0.14, 0.30, 0.20))
+			coat_mat = _mat(Color.WHITE, 0.84, 0.0, green_vest)
+			sleeve_mat = shirt_mat
+			hair_col = Color(0.45, 0.36, 0.26)
+			has_glasses = true
+		"parson":
+			var black_wool := TextureFactory.get_fabric("parson_coat", Color(0.15, 0.15, 0.18), Color(0.10, 0.10, 0.12))
+			coat_mat = _mat(Color.WHITE, 0.86, 0.0, black_wool)
+			sleeve_mat = coat_mat
+			pants_mat = coat_mat
+			hair_col = Color(0.64, 0.62, 0.60)
+			has_beard = true
+		"gus":
+			var brown_vest := TextureFactory.get_fabric("gus_vest", Color(0.36, 0.25, 0.17), Color(0.26, 0.18, 0.12))
+			coat_mat = _mat(Color.WHITE, 0.86, 0.0, brown_vest)
+			sleeve_mat = shirt_mat
+			hair_col = Color(0.34, 0.24, 0.16)
+			has_stache = true
+		"pete":
+			var plaid := TextureFactory.get_fabric("pete_plaid", Color(0.68, 0.20, 0.16), Color(0.18, 0.12, 0.10), true)
+			coat_mat = _mat(Color.WHITE, 0.90, 0.0, plaid)
+			sleeve_mat = coat_mat
+			hair_col = Color(0.68, 0.66, 0.63)
+			has_stache = true
+			has_beard = true
+		_:
+			var tan_vest := TextureFactory.get_fabric("jed_vest", Color(0.55, 0.41, 0.24), Color(0.42, 0.30, 0.17))
+			coat_mat = _mat(Color.WHITE, 0.88, 0.0, tan_vest)
+			sleeve_mat = shirt_mat
+			hair_col = Color(0.34, 0.22, 0.13)
+
+	var hair_mat := _mat(hair_col, 0.85)
+
+	# ---- SCULPTED LEGS & LEATHER BOOTS ----
+	_left_leg = Node3D.new()
+	_left_leg.position = Vector3(-0.14, 0.78, 0)
+	_body_root.add_child(_left_leg)
+	_add_capsule(_left_leg, 0.105, 0.66, Vector3(0, -0.32, 0), pants_mat)
+	_add_cyl(_left_leg, 0.11, 0.105, 0.24, Vector3(0, -0.64, 0.01), boot_mat)
+	_add_sphere(_left_leg, 0.105, Vector3(0, -0.72, 0.09), boot_mat, Vector3(0.95, 0.65, 1.35))
+
+	_right_leg = Node3D.new()
+	_right_leg.position = Vector3(0.14, 0.78, 0)
+	_body_root.add_child(_right_leg)
+	_add_capsule(_right_leg, 0.105, 0.66, Vector3(0, -0.32, 0), pants_mat)
+	_add_cyl(_right_leg, 0.11, 0.105, 0.24, Vector3(0, -0.64, 0.01), boot_mat)
+	_add_sphere(_right_leg, 0.105, Vector3(0, -0.72, 0.09), boot_mat, Vector3(0.95, 0.65, 1.35))
+
+	# ---- SCULPTED TAPERED TORSO, COAT SKIRT, BELT & LAPELS ----
+	var torso := Node3D.new()
+	torso.position = Vector3(0, 1.12, 0)
+	torso.scale = torso_scale
+	_body_root.add_child(torso)
+
+	# Chest & waist taper
+	_add_cyl(torso, 0.29, 0.24, 0.64, Vector3(0, 0.04, 0), coat_mat)
+	# Rounded shoulders
+	_add_sphere(torso, 0.28, Vector3(0, 0.26, 0), coat_mat, Vector3(1.18, 0.52, 0.95))
+	# Coat tails / flared jacket skirt
+	var skirt_h := 0.34 if (npc_id == "twain" or npc_id == "parson") else 0.18
+	_add_cyl(torso, 0.25, 0.29, skirt_h, Vector3(0, -0.26 - skirt_h * 0.25, 0), coat_mat)
+	# Leather belt & brass buckle
+	_add_cyl(torso, 0.255, 0.255, 0.07, Vector3(0, -0.22, 0), belt_mat)
+	_add_box(torso, Vector3(0.10, 0.08, 0.05), Vector3(0, -0.22, 0.25), brass_mat)
+	# Crisp front shirt V & collar
+	_add_cyl(torso, 0.13, 0.07, 0.34, Vector3(0, 0.22, 0.15), shirt_mat)
+	# Coat lapels & brass buttons
+	_add_box(torso, Vector3(0.08, 0.30, 0.04), Vector3(-0.11, 0.20, 0.24), coat_mat, Vector3(0, 0, -0.24))
+	_add_box(torso, Vector3(0.08, 0.30, 0.04), Vector3(0.11, 0.20, 0.24), coat_mat, Vector3(0, 0, 0.24))
+	for by in [0.02, -0.09]:
+		_add_sphere(torso, 0.022, Vector3(0, by, 0.26), brass_mat)
+
+	# Character-specific clothing details
+	if npc_id == "twain":
+		# Classic black string tie
+		_add_box(torso, Vector3(0.045, 0.22, 0.04), Vector3(0, 0.22, 0.25), _mat(Color(0.12, 0.11, 0.11)))
+		_add_box(torso, Vector3(0.14, 0.035, 0.04), Vector3(0, 0.31, 0.25), _mat(Color(0.12, 0.11, 0.11)))
+	elif npc_id == "wheeler":
+		# Suspenders
+		_add_box(torso, Vector3(0.045, 0.56, 0.04), Vector3(-0.13, 0.06, 0.24), belt_mat)
+		_add_box(torso, Vector3(0.045, 0.56, 0.04), Vector3(0.13, 0.06, 0.24), belt_mat)
+	elif npc_id == "gus":
+		# Barkeeper's white linen apron
+		_add_cyl(torso, 0.26, 0.28, 0.62, Vector3(0, -0.32, 0.06), shirt_mat)
+	elif npc_id == "parson":
+		# White clerical collar
+		_add_cyl(torso, 0.125, 0.13, 0.08, Vector3(0, 0.39, 0.01), _mat(Color(0.97, 0.97, 0.98)))
+	elif npc_id == "smiley":
+		# Gold pocket-watch chain draped across waistcoat!
+		_add_box(torso, Vector3(0.18, 0.02, 0.02), Vector3(0.08, -0.05, 0.26), brass_mat, Vector3(0, 0, -0.25))
+
+	# ---- SCULPTED ARMS & HANDS ----
+	var arm_x := 0.34 * torso_scale.x
+	_left_arm = Node3D.new()
+	_left_arm.position = Vector3(-arm_x, 1.40, 0)
+	_body_root.add_child(_left_arm)
+	_add_capsule(_left_arm, 0.085, 0.54, Vector3(0, -0.24, 0), sleeve_mat)
+	_add_sphere(_left_arm, 0.075, Vector3(0, -0.54, 0.02), skin_mat)
+
+	_right_arm = Node3D.new()
+	_right_arm.position = Vector3(arm_x, 1.40, 0)
+	_body_root.add_child(_right_arm)
+	_add_capsule(_right_arm, 0.085, 0.54, Vector3(0, -0.24, 0), sleeve_mat)
+	_add_sphere(_right_arm, 0.075, Vector3(0, -0.54, 0.02), skin_mat)
+
+	# ---- SCULPTED NECK, HEAD, EXPRESSIVE FACE, HAIR & HATS ----
+	_head_pivot = Node3D.new()
+	_head_pivot.position = Vector3(0, 1.54, 0)
+	_body_root.add_child(_head_pivot)
+
+	# Neck & sculpted oval cranium + ears + nose
+	_add_cyl(_head_pivot, 0.085, 0.095, 0.16, Vector3(0, 0.04, 0), skin_mat)
+	_add_sphere(_head_pivot, 0.20, Vector3(0, 0.24, 0), skin_mat, Vector3(0.92, 1.08, 0.96))
+	_add_sphere(_head_pivot, 0.045, Vector3(-0.185, 0.23, -0.01), skin_mat, Vector3(0.55, 1.15, 0.85))
+	_add_sphere(_head_pivot, 0.045, Vector3(0.185, 0.23, -0.01), skin_mat, Vector3(0.55, 1.15, 0.85))
+	_add_sphere(_head_pivot, 0.036, Vector3(0, 0.22, 0.195), skin_mat, Vector3(0.85, 1.15, 1.10)) # Nose!
+
+	# Expressive Painted Face Decal curved across front of head!
+	var face_tex := TextureFactory.get_face_texture(npc_id, skin_col, eye_col, hair_col, hair_col, has_stache, has_beard, has_glasses)
+	var face_plate := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.28, 0.30)
+	face_plate.mesh = quad
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_texture = face_tex
+	fmat.roughness = 0.78
+	face_plate.material_override = fmat
+	face_plate.position = Vector3(0, 0.23, 0.186)
+	_head_pivot.add_child(face_plate)
+
+	# Distinct Sculpted Hair, Mustaches, Beards & Period Hats
+	match npc_id:
+		"twain":
+			# Billowing wild white hair + bushy walrus mustache + curved CORNCOB PIPE!
+			_add_sphere(_head_pivot, 0.19, Vector3(0, 0.38, -0.05), hair_mat, Vector3(1.25, 0.82, 1.10))
+			_add_sphere(_head_pivot, 0.13, Vector3(-0.17, 0.33, -0.04), hair_mat, Vector3(0.9, 1.15, 1.0))
+			_add_sphere(_head_pivot, 0.13, Vector3(0.17, 0.33, -0.04), hair_mat, Vector3(0.9, 1.15, 1.0))
+			_add_sphere(_head_pivot, 0.14, Vector3(0, 0.28, -0.15), hair_mat, Vector3(1.25, 1.1, 0.8))
+			# 3D Walrus mustache
+			_add_capsule(_head_pivot, 0.042, 0.19, Vector3(0, 0.165, 0.20), hair_mat, Vector3(0, 0, PI * 0.5))
+			# Corncob pipe with glowing ember & curling smoke puffs!
+			_add_cyl(_head_pivot, 0.015, 0.018, 0.24, Vector3(0.09, 0.14, 0.28), _mat(Color(0.45, 0.28, 0.14)), Vector3(PI * 0.45, 0.22, 0))
+			_add_cyl(_head_pivot, 0.055, 0.045, 0.12, Vector3(0.12, 0.19, 0.39), _mat(Color(0.88, 0.74, 0.34)))
+			_add_cyl(_head_pivot, 0.045, 0.045, 0.02, Vector3(0.12, 0.255, 0.39), _mat(Color(1.0, 0.46, 0.14)))
+			var smoke_m := _mat(Color(0.94, 0.94, 0.96), 0.95, 0.0, null, 0.38)
+			for i in range(5):
+				var sm := _add_sphere(_head_pivot, 0.055, Vector3(0.12, 0.32 + float(i) * 0.16, 0.39), smoke_m)
+				_smoke_nodes.append({"node": sm, "phase": float(i) * 0.42})
 
 		"wheeler":
-			# Fat, bald-headed, gentle-faced Simon Wheeler in suspenders
-			_add_sphere(_body_root, 0.44, Vector3(0, 1.08, 0.04), _mat(Color(0.56, 0.48, 0.38))) # Round waistcoat
-			_add_box(_body_root, Vector3(0.06, 0.74, 0.46), Vector3(-0.16, 1.16, 0.02), _mat(Color(0.32, 0.18, 0.10)))
-			_add_box(_body_root, Vector3(0.06, 0.74, 0.46), Vector3(0.16, 1.16, 0.02), _mat(Color(0.32, 0.18, 0.10)))
-			_add_sphere(_body_root, 0.25, Vector3(0, 1.72, 0), skin) # Bald dome
-			_add_sphere(_body_root, 0.10, Vector3(-0.22, 1.72, -0.05), _mat(Color(0.82, 0.82, 0.84)))
-			_add_sphere(_body_root, 0.10, Vector3(0.22, 1.72, -0.05), _mat(Color(0.82, 0.82, 0.84)))
+			# Bald shining crown + soft silver fringe around sides/back
+			_add_sphere(_head_pivot, 0.09, Vector3(-0.17, 0.25, -0.05), hair_mat)
+			_add_sphere(_head_pivot, 0.09, Vector3(0.17, 0.25, -0.05), hair_mat)
+			_add_sphere(_head_pivot, 0.13, Vector3(0, 0.23, -0.14), hair_mat, Vector3(1.25, 0.85, 0.75))
 
 		"smiley":
-			# Jim Smiley: burgundy gambler's waistcoat, rolled sleeves, derby bowler hat
-			_add_box(_body_root, Vector3(0.60, 0.84, 0.34), Vector3(0, 1.12, 0), _mat(Color(0.56, 0.15, 0.17)))
-			_add_box(_body_root, Vector3(0.18, 0.58, 0.22), Vector3(-0.39, 1.16, 0), _mat(Color(0.92, 0.88, 0.80)))
-			_add_box(_body_root, Vector3(0.18, 0.58, 0.22), Vector3(0.39, 1.16, 0), _mat(Color(0.92, 0.88, 0.80)))
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.73, 0), skin)
-			_add_cyl(_body_root, 0.34, 0.36, 0.05, Vector3(0, 1.92, 0), _mat(Color(0.18, 0.14, 0.12)))
-			_add_sphere(_body_root, 0.21, Vector3(0, 2.02, 0), _mat(Color(0.22, 0.18, 0.16)))
-			# Swamp frog carried when returning!
-			_held_frog = _add_sphere(_body_root, 0.16, Vector3(0.0, 1.18, 0.42), _mat(Color(0.26, 0.66, 0.24)))
+			# Jaunty gambler's derby hat with burgundy hatband + sculpted mustache!
+			var hat_m := _mat(Color(0.17, 0.13, 0.11), 0.78)
+			_add_cyl(_head_pivot, 0.32, 0.34, 0.04, Vector3(0, 0.41, 0), hat_m, Vector3(0.05, 0, -0.06))
+			_add_sphere(_head_pivot, 0.20, Vector3(0, 0.46, 0), hat_m, Vector3(1.0, 0.92, 1.05))
+			_add_cyl(_head_pivot, 0.205, 0.205, 0.05, Vector3(0, 0.44, 0), coat_mat)
+			_add_capsule(_head_pivot, 0.032, 0.15, Vector3(0, 0.17, 0.195), hair_mat, Vector3(0, 0, PI * 0.5))
+			# Sculpted 3D green swamp frog held in Smiley's hands when returning!
+			_held_frog = Node3D.new()
+			_held_frog.position = Vector3(0, 1.15, 0.42)
+			_body_root.add_child(_held_frog)
+			var fm := _mat(Color(0.24, 0.62, 0.22), 0.55)
+			_add_sphere(_held_frog, 0.14, Vector3.ZERO, fm, Vector3(1.1, 0.78, 1.25))
+			_add_sphere(_held_frog, 0.045, Vector3(-0.07, 0.08, 0.08), _mat(Color(0.95, 0.92, 0.35)))
+			_add_sphere(_held_frog, 0.045, Vector3(0.07, 0.08, 0.08), _mat(Color(0.95, 0.92, 0.35)))
 			_held_frog.visible = false
 
-		"gus":
-			# Barkeeper in white apron
-			_add_box(_body_root, Vector3(0.62, 0.84, 0.34), Vector3(0, 1.12, 0), _mat(Color(0.34, 0.26, 0.20)))
-			_add_box(_body_root, Vector3(0.46, 0.82, 0.38), Vector3(0, 1.00, 0.02), _mat(Color(0.93, 0.91, 0.85)))
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.73, 0), skin)
-			_add_box(_body_root, Vector3(0.24, 0.07, 0.09), Vector3(0, 1.65, 0.20), _mat(Color(0.36, 0.24, 0.14)))
-
-		"hiram":
-			# Storekeeper in green vest & brass spectacles
-			_add_box(_body_root, Vector3(0.60, 0.84, 0.34), Vector3(0, 1.12, 0), _mat(Color(0.20, 0.40, 0.28)))
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.73, 0), skin)
-			_add_box(_body_root, Vector3(0.26, 0.06, 0.05), Vector3(0, 1.75, 0.22), _mat(Color(0.84, 0.72, 0.30)))
-
 		"parson":
-			# Dignified preacher in black frock coat & white collar
-			_add_box(_body_root, Vector3(0.62, 0.96, 0.36), Vector3(0, 1.08, 0), _mat(Color(0.14, 0.14, 0.16)))
-			_add_box(_body_root, Vector3(0.20, 0.10, 0.38), Vector3(0, 1.50, 0.01), white_hair)
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.74, 0), skin)
-			_add_cyl(_body_root, 0.36, 0.38, 0.05, Vector3(0, 1.94, 0), _mat(Color(0.12, 0.12, 0.14)))
-			_add_cyl(_body_root, 0.20, 0.22, 0.22, Vector3(0, 2.06, 0), _mat(Color(0.12, 0.12, 0.14)))
+			# Tall flat-topped black preacher hat + trimmed gray beard
+			var phat := _mat(Color(0.12, 0.12, 0.14), 0.85)
+			_add_cyl(_head_pivot, 0.36, 0.38, 0.04, Vector3(0, 0.41, 0), phat)
+			_add_cyl(_head_pivot, 0.19, 0.21, 0.24, Vector3(0, 0.53, 0), phat)
+			_add_sphere(_head_pivot, 0.13, Vector3(0, 0.10, 0.12), hair_mat, Vector3(1.05, 0.95, 0.8))
 
 		"pete":
-			# Sluice-Box Pete in red flannel, beard & slouch hat
-			_add_box(_body_root, Vector3(0.62, 0.84, 0.36), Vector3(0, 1.12, 0), _mat(Color(0.68, 0.22, 0.18)))
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.73, 0), skin)
-			_add_sphere(_body_root, 0.19, Vector3(0, 1.60, 0.08), _mat(Color(0.66, 0.64, 0.62))) # Beard
-			_add_cyl(_body_root, 0.40, 0.42, 0.06, Vector3(0, 1.94, 0), _mat(Color(0.45, 0.33, 0.19)))
-			_add_cyl(_body_root, 0.20, 0.24, 0.20, Vector3(0, 2.05, 0), _mat(Color(0.45, 0.33, 0.19)))
+			# Floppy worn slouch prospector hat + full grizzled beard
+			var shat := _mat(Color(0.42, 0.30, 0.17), 0.92)
+			_add_cyl(_head_pivot, 0.38, 0.40, 0.045, Vector3(0, 0.41, 0), shat, Vector3(-0.06, 0, 0.07))
+			_add_cyl(_head_pivot, 0.17, 0.22, 0.20, Vector3(0, 0.51, 0), shat)
+			_add_sphere(_head_pivot, 0.16, Vector3(0, 0.09, 0.13), hair_mat, Vector3(1.1, 1.15, 0.85))
+
+		"jed":
+			# Dusty cowboy/miner hat
+			var mhat := _mat(Color(0.32, 0.22, 0.13), 0.90)
+			_add_cyl(_head_pivot, 0.36, 0.38, 0.04, Vector3(0, 0.41, 0), mhat, Vector3(0.04, 0, 0.04))
+			_add_cyl(_head_pivot, 0.17, 0.21, 0.20, Vector3(0, 0.51, 0), mhat)
+			_add_cyl(_head_pivot, 0.215, 0.215, 0.04, Vector3(0, 0.44, 0), brass_mat)
 
 		_:
-			# Miner Jed
-			_add_box(_body_root, Vector3(0.60, 0.84, 0.34), Vector3(0, 1.12, 0), _mat(Color(0.55, 0.41, 0.24)))
-			_add_sphere(_body_root, 0.22, Vector3(0, 1.73, 0), skin)
-			_add_cyl(_body_root, 0.36, 0.38, 0.05, Vector3(0, 1.93, 0), _mat(Color(0.32, 0.22, 0.14)))
+			# Neat parted hair for Hiram & Old Gus
+			_add_sphere(_head_pivot, 0.20, Vector3(0, 0.33, -0.04), hair_mat, Vector3(1.04, 0.78, 1.04))
+			if npc_id == "gus":
+				_add_capsule(_head_pivot, 0.034, 0.16, Vector3(0, 0.17, 0.195), hair_mat, Vector3(0, 0, PI * 0.5))
 
 	# Floating billboard nameplate (Mark Twain stays understated as "Stranger in White" until discovered!)
 	_name_label = Label3D.new()
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_name_label.position = Vector3(0, 2.48, 0)
-	_name_label.pixel_size = 0.0085
+	_name_label.position = Vector3(0, 2.38, 0)
+	_name_label.pixel_size = 0.008
 	_name_label.font_size = 34
 	_name_label.outline_size = 8
 	_name_label.outline_modulate = Color(0.08, 0.05, 0.03)
@@ -181,7 +358,7 @@ func _refresh_nameplate() -> void:
 		return
 	_name_label.text = get_effective_name()
 	if npc_id == "twain" and not GameState.twain_identity_known:
-		_name_label.modulate = Color(0.86, 0.84, 0.78, 0.72)
+		_name_label.modulate = Color(0.86, 0.84, 0.78, 0.70)
 	else:
 		_name_label.modulate = Color(0.98, 0.90, 0.70, 0.95)
 
@@ -218,25 +395,39 @@ func _process(delta: float) -> void:
 	_time += delta
 	_refresh_nameplate()
 
-	# Subtle idle breathing / walking bob
-	if _fetch_state == "going_out" or _fetch_state == "returning":
-		_body_root.position.y = absf(sin(_time * 10.0)) * 0.12
+	var is_walking := (_fetch_state == "going_out" or _fetch_state == "returning")
+	if is_walking:
+		var swing := sin(_time * 9.5) * 0.45
+		_left_leg.rotation.x = swing
+		_right_leg.rotation.x = -swing
+		_left_arm.rotation.x = -swing * 0.7
+		_right_arm.rotation.x = swing * 0.7
+		_body_root.position.y = absf(sin(_time * 9.5)) * 0.08
 	else:
-		_body_root.position.y = sin(_time * 2.1 + home_pos.x) * 0.03
+		_left_leg.rotation.x = lerpf(_left_leg.rotation.x, 0.0, clampf(delta * 8.0, 0.0, 1.0))
+		_right_leg.rotation.x = lerpf(_right_leg.rotation.x, 0.0, clampf(delta * 8.0, 0.0, 1.0))
+		_left_arm.rotation.x = sin(_time * 1.4 + home_pos.x) * 0.05
+		_right_arm.rotation.x = -sin(_time * 1.4 + home_pos.x) * 0.05
+		_body_root.position.y = sin(_time * 2.0 + home_pos.x) * 0.02
+		# Gentle lifelike head movement
+		_head_pivot.rotation.y = sin(_time * 0.75 + home_pos.z) * 0.14
 
-	# Animated corncob pipe smoke puffs for Mark Twain!
 	if npc_id == "twain":
+		# Relaxed right arm raised slightly toward pipe
+		_right_arm.rotation.x = -0.35 + sin(_time * 1.1) * 0.06
 		for sn in _smoke_nodes:
-			var t := fmod(_time * 0.45 + float(sn["phase"]), 1.0)
+			var t := fmod(_time * 0.42 + float(sn["phase"]), 1.0)
 			var n: MeshInstance3D = sn["node"]
-			n.position = Vector3(0.10 + sin(_time + float(sn["phase"])) * 0.08, 1.78 + t * 0.95, 0.40 + t * 0.15)
-			n.scale = Vector3.ONE * (0.65 + t * 1.4)
+			n.position = Vector3(0.12 + sin(_time * 1.5 + float(sn["phase"])) * 0.08, 0.28 + t * 0.92, 0.39 + t * 0.18)
+			n.scale = Vector3.ONE * (0.65 + t * 1.65)
 
-	# Show frog in Smiley's hands when returning or ready for contest
 	if _held_frog:
-		_held_frog.visible = (_fetch_state == "returning" or GameState.contest_state == GameState.CONTEST_READY)
+		var carrying := (_fetch_state == "returning" or GameState.contest_state == GameState.CONTEST_READY)
+		_held_frog.visible = carrying
+		if carrying:
+			_left_arm.rotation.x = -0.75
+			_right_arm.rotation.x = -0.75
 
-	# Update Smiley's 3D walk to the swamp & back
 	if npc_id == "smiley" and _fetch_state != "home":
 		_update_smiley_fetch(delta)
 
