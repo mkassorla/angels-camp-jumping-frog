@@ -10,6 +10,7 @@ var npcs: Array = [] # Array of NPC3D
 var smiley_npc: NPC3D
 var hotspots: Array = [] # Array of Dictionaries {id, pos, radius, prompt}
 var active_target: Dictionary = {}
+var pending_click_interact: Dictionary = {}
 
 func _ready() -> void:
 	world = CampWorld3D.new()
@@ -28,6 +29,7 @@ func _ready() -> void:
 	player.position = Vector3(-11.5, 0.0, 2.6)
 	add_child(player)
 	player.view_mode_changed.connect(_on_view_mode_changed)
+	player.arrived_at_destination.connect(_on_player_arrived)
 
 	_spawn_npcs()
 	_register_hotspots()
@@ -150,12 +152,15 @@ func _try_click_interact(screen_pos: Vector2) -> void:
 	var cam := player.get_active_camera()
 	if cam == null:
 		return
-	var best_px := 70.0
+	var best_px := 78.0
 	var chosen_npc: NPC3D = null
 	var chosen_hotspot := ""
+	var chosen_hpos := Vector3.ZERO
+	var chosen_hradius := 3.0
 
+	# 1. Check if player clicked on an NPC (can click from up to 24m away to walk over & talk!)
 	for n in npcs:
-		if _flat_dist(player.position, n.position) > n.interact_radius + 3.2:
+		if _flat_dist(player.position, n.position) > 24.0:
 			continue
 		var world_p: Vector3 = n.position + Vector3(0, 1.3, 0)
 		if cam.is_position_behind(world_p):
@@ -167,10 +172,11 @@ func _try_click_interact(screen_pos: Vector2) -> void:
 			chosen_npc = n
 			chosen_hotspot = ""
 
+	# 2. Check if player clicked on an interactive hotspot
 	for h in hotspots:
 		if String(h["id"]) == "bar_teaspoon" and GameState.picked_bar_teaspoon:
 			continue
-		if _flat_dist(player.position, h["pos"]) > float(h["radius"]) + 3.0:
+		if _flat_dist(player.position, h["pos"]) > 22.0:
 			continue
 		var world_hp: Vector3 = h["pos"] + Vector3(0, 1.0, 0)
 		if cam.is_position_behind(world_hp):
@@ -181,13 +187,50 @@ func _try_click_interact(screen_pos: Vector2) -> void:
 			best_px = dist_px2
 			chosen_npc = null
 			chosen_hotspot = String(h["id"])
+			chosen_hpos = h["pos"]
+			chosen_hradius = float(h["radius"])
 
 	if chosen_npc != null:
 		if audio_mgr: audio_mgr.play_ui_click()
-		_open_npc_dialogue(chosen_npc)
-	elif not chosen_hotspot.is_empty():
+		if _flat_dist(player.position, chosen_npc.position) <= chosen_npc.interact_radius + 0.8:
+			pending_click_interact = {}
+			_open_npc_dialogue(chosen_npc)
+		else:
+			pending_click_interact = {"kind": "npc", "npc": chosen_npc}
+			player.set_move_destination(chosen_npc.position, chosen_npc.interact_radius * 0.72)
+		return
+
+	if not chosen_hotspot.is_empty():
 		if audio_mgr: audio_mgr.play_ui_click()
-		_trigger_hotspot(chosen_hotspot)
+		if _flat_dist(player.position, chosen_hpos) <= chosen_hradius + 0.8:
+			pending_click_interact = {}
+			_trigger_hotspot(chosen_hotspot)
+		else:
+			pending_click_interact = {"kind": "hotspot", "id": chosen_hotspot}
+			player.set_move_destination(chosen_hpos, chosen_hradius * 0.65)
+		return
+
+	# 3. Otherwise, Click-to-Walk smoothly to where you clicked on the ground!
+	pending_click_interact = {}
+	var ray_origin := cam.project_ray_origin(screen_pos)
+	var ray_dir := cam.project_ray_normal(screen_pos)
+	var ground := Plane(Vector3.UP, 0.0)
+	var hit: Variant = ground.intersects_ray(ray_origin, ray_dir)
+	if hit is Vector3:
+		player.set_move_destination(hit, 0.55)
+
+func _on_player_arrived() -> void:
+	if pending_click_interact.is_empty() or ui.is_modal_open():
+		pending_click_interact = {}
+		return
+	var target := pending_click_interact
+	pending_click_interact = {}
+	if String(target["kind"]) == "npc":
+		var n: NPC3D = target["npc"]
+		if _flat_dist(player.position, n.position) <= n.interact_radius + 1.4:
+			_open_npc_dialogue(n)
+	else:
+		_trigger_hotspot(String(target["id"]))
 
 func _trigger_active_interactable() -> void:
 	if active_target.is_empty():

@@ -212,9 +212,9 @@ func _build_hud() -> void:
 	hint_lbl.anchor_bottom = 1.0
 	hint_lbl.offset_left = 18
 	hint_lbl.offset_top = -34
-	hint_lbl.offset_right = 620
+	hint_lbl.offset_right = 760
 	hint_lbl.offset_bottom = -10
-	hint_lbl.text = "WASD / ↑↓: Move  •  Drag Mouse or ←/→: Look  •  V: Switch View  •  E or Click: Interact"
+	hint_lbl.text = "Click ground to Walk  •  Click person/object to Interact  •  Drag Mouse to Look  •  V: Switch View  •  WASD also works"
 	hint_lbl.add_theme_font_size_override("font_size", 12)
 	hint_lbl.add_theme_color_override("font_color", Color(0.96, 0.91, 0.78, 0.82))
 	add_child(hint_lbl)

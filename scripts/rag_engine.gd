@@ -45,13 +45,15 @@ const SYNONYMS := {
 	"birdshot": ["quail", "shot"],
 	"pellets": ["quail", "shot"],
 	"lead": ["quail", "shot"],
+	"grocer": ["store", "supplies", "goods", "buy", "sell"],
+	"shop": ["store", "supplies", "goods", "buy", "sell"],
 	"horse": ["mare", "nag", "asthma"],
 	"pup": ["andrew", "jackson", "dog", "bull"],
 	"dog": ["andrew", "jackson", "pup", "bull"],
-	"minister": ["leonidas", "reverend", "parson"],
-	"preacher": ["parson", "walker", "camp"],
+	"minister": ["leonidas", "reverend", "parson", "walker"],
+	"preacher": ["parson", "walker", "camp", "wife"],
 	"rev": ["leonidas", "reverend"],
-	"wager": ["bet", "betting", "forty", "gamble"],
+	"wager": ["bet", "betting", "gamble", "forty"],
 	"gambling": ["bet", "betting", "gamble"],
 	"slang": ["vernacular", "dialect"],
 	"humor": ["satire", "deadpan", "laughter"],
@@ -62,7 +64,13 @@ const SYNONYMS := {
 	"william": ["apess", "douglass", "hypocrisy"],
 	"sleepy": ["irving", "brom", "ichabod"],
 	"hollow": ["irving", "brom", "ichabod"],
-	"swamp": ["pond", "frog", "pines", "aspen"]
+	"swamp": ["pond", "frog", "pines", "aspen"],
+	"clue": ["gossip", "secrets", "rumor", "stranger", "pond"],
+	"clues": ["gossip", "secrets", "rumor", "stranger", "pond"],
+	"news": ["gossip", "rumor", "stranger", "smiley", "town"],
+	"info": ["gossip", "rumor", "stranger", "pond", "store"],
+	"information": ["gossip", "rumor", "stranger", "pond", "store"],
+	"help": ["gossip", "directions", "town", "stranger", "pond"]
 }
 
 const NPC_PERSONAS := {
@@ -87,33 +95,91 @@ const NPC_PERSONAS := {
 	"gus": {
 		"name": "Old Gus",
 		"role": "Weathered barkeeper of Angel's Tavern",
-		"voice": "Warm, gruff Gold Rush bartender who pours sarsaparilla, gossips about camp locals, and points travelers toward sights around town without spoiling puzzles.",
-		"greeting": "Name your poison, traveler—coffee, sarsaparilla, or cider. Pull up a stool. You'll find old Simon Wheeler dozing by the stove, Miner Jed at the cards, and a quiet feller in a white suit nursing his pipe in the back corner."
+		"voice": "Warm, gruff Gold Rush bartender who pours sarsaparilla, shares lively camp gossip about regulars, the mysterious traveler in white, Simon Wheeler, and town landmarks without spoiling puzzles.",
+		"greeting": "Name your poison, traveler—coffee, sarsaparilla, or cider. Pull up a stool and ask me whatever you want to know about Angel's Camp, the folks in here, or what's happening on Main Street."
 	},
 	"hiram": {
 		"name": "Hiram Briggs",
 		"role": "Proprietor of Calaveras General Store & Assayer",
-		"voice": "Practical, polite 1850s storekeeper proud of his stock of mining and camp supplies. Treats all store items equally without hinting at any puzzle.",
-		"greeting": "Step right in, friend! Calaveras General Store & Assayer—finest supplies between Sonora and Mokelumne Hill. Browse the counter or ask me if you're after anything particular."
+		"voice": "Sharp, chatty 1850s storekeeper who knows all the camp gossip, local characters, Gold Rush prices, his store inventory, the white-suited traveler, and directions to the pond—without spoiling the frog puzzle.",
+		"greeting": "Step right in, friend! Calaveras General Store & Assayer—finest supplies between Sonora and Mokelumne Hill. Ask me about my goods, the folks around camp, or click 'Browse Store' to look over the shelves."
 	},
 	"parson": {
 		"name": "Parson Walker",
 		"role": "Earnest camp-meeting preacher south of Main Street",
-		"voice": "Kind, dignified, slightly weary frontier preacher grateful for his wife's recovery and bemused by Jim Smiley's betting mania.",
-		"greeting": "Good day to you, traveler, and welcome to our camp-meeting ground. Peace be upon your journey through this boisterous mining camp."
+		"voice": "Kind, observant frontier preacher who shares stories of his wife's recovery, Smiley's comical wagers, moral reflections on hypocrisy vs. decency, the observant traveler in white at the tavern, and the peaceful frog pond beneath the pines and aspens.",
+		"greeting": "Good day to you, traveler, and welcome to our camp-meeting ground. Ask me anything about Angel's Camp, my congregation, Brother Smiley's antics, or the quieter trails beyond the creek."
 	},
 	"pete": {
 		"name": "Sluice-Box Pete",
 		"role": "Grizzled '49er prospector panning beside the unfinished Big Flume on Angels Creek",
-		"voice": "Salty, philosophical frontier miner who knows the history of the '49 rush, the unfinished flume, and the quiet frog pond across the creek.",
-		"greeting": "Watch your boots on the wet stones, friend! Water's cold coming down from the Sierra snowpack. Look up at that half-built Big Flume—half this camp's chasing fool's gold while the smart ones watch the show."
+		"voice": "Salty, observant frontier miner who knows the history of the '49 rush, the unfinished flume, the Gilded Age illusions, the quiet traveler from Nevada, and the trail to the frog pond.",
+		"greeting": "Watch your boots on the wet stones, friend! Look up at that half-built Big Flume—I've been panning Angels Creek since '49. Ask me about the camp, the creek trail, or the characters down on Main Street."
 	},
 	"jed": {
 		"name": "Miner Jed",
 		"role": "Card-playing prospector in Angel's Tavern",
-		"voice": "Boisterous, friendly Gold Rush miner who has lost plenty of bets to Jim Smiley.",
-		"greeting": "Ha! Fresh face in Angel's Camp! Keep a tight grip on your poke of gold dust—between the card tables and Jim Smiley outside with that box of his, a feller's pockets lighten up mighty quick."
+		"voice": "Boisterous, friendly Gold Rush miner with firsthand tales of losing bets to Jim Smiley's animals and watching the white-suited stranger in the corner.",
+		"greeting": "Ha! Fresh face in Angel's Camp! Pull up a chair—I've lost enough dust to Jim Smiley's horses, dogs, and frogs to tell you every story in Calaveras County!"
 	}
+}
+
+# Rich rotating gossip, lore, and atmospheric clues per NPC so nobody EVER feels repetitive or useless!
+# (Carefully written to reward curiosity & guide exploration without ever giving away the unprompted quail-shot puzzle.)
+const NPC_ROTATING_LORE := {
+	"hiram": [
+		"Want the latest camp talk? Earlier today a sharp-eyed gentleman in a spotless white suit came in buying tobacco for a corncob pipe. Spoke with a Mississippi River drawl and mentioned writing for a newspaper in Virginia City before slipping into the back corner booth of Angel's Tavern!",
+		"If you're exploring Angel's Camp, take the Main Street bridge east across Angels Creek and bear left up the dirt trail—tucked beneath tall pines and golden aspens at the edge of town is a peaceful frog pond most travelers walk right past.",
+		"As for my shelves, I stock everything from cornmeal and gold pans to tallow candles, tin teaspoons ($1), and heavy little pouches of fine lead quail shot ($2)—folks hunt mountain quail up near the pines, and I buy back anything unused at full price.",
+		"Keep your wits about you around Jim Smiley outside! That man's so obsessed with landing a forty-dollar wager on his educated frog Dan'l Webster that if a stranger hasn't got a frog of his own, Smiley's reckless enough to drop everything just to make the bet happen.",
+		"Ever noticed old Simon Wheeler dozing by the stove next door at Angel's Tavern? Folks say if you ask him about a Reverend Leonidas W. Smiley, you'll be sitting there till next Tuesday listening to his deadpan stories about Jim Smiley's horse, bull-pup, and frog.",
+		"Running an assay scale teaches you the difference between solid gold and gilded iron—cheap metal painted shiny to fool Eastern tenderfoots. Half the fortunes chased in this '49 rush are pure confidence games!"
+	],
+	"parson": [
+		"You'd scarcely believe it, friend—when my dear wife was gravely ill and finally began recovering by Providence, Brother Smiley looked me dead in the eye and blurted out, 'Well, I'll risk two-and-a-half that she don't, anyway!' He meant no cruelty—the man simply cannot help betting on everything!",
+		"I spoke earlier with a remarkably keen traveler resting in the back corner of Angel's Tavern—dressed all in white, puffing a corncob pipe, with a wild shock of white hair. He had piercing thoughts about 'civilized' hypocrisy versus genuine human decency. Do go speak with him!",
+		"When you want peace from the racket of Main Street, cross the wooden footbridge east over Angels Creek and follow the trail north-east. Under the tall Sierra pines and trembling golden aspens lies a serene frog pond—a true sanctuary.",
+		"Right beside my meeting ground sits Smiley's corral—you can hear his wheezing 'fifteen-minute nag' coughing in the dust—and just beyond the fence is the wooden marker I carved for his poor little bull-pup, Andrew Jackson, whose heart broke after an unfair fight.",
+		"Out here on the frontier, church clothes and fancy vocabularies don't make a person righteous. Writers like William Apess and Frederick Douglass exposed how polite 'civilization' can hide cruelty—and laughter often pierces hypocrisy faster than a stern sermon.",
+		"If somebody from back East told you to look up a 'Rev. Leonidas W. Smiley,' let me save you the search: no such minister ever preached in Calaveras County! Ask old Simon Wheeler inside the tavern about him anyway—you'll see why your friend sent you!"
+	],
+	"gus": [
+		"See that quiet gentleman in the immaculate white suit back in the dim corner booth? Keeps a little notebook beside his mug, puffs a corncob pipe, and drifted over from Virginia City, Nevada. Ask him about his riverboat days or the stories he's writing!",
+		"Old Simon Wheeler's been dozing by that iron stove since the winter of '49. Mention 'Leonidas Smiley' or 'Jim Smiley' to him and watch a deadpan master take over the whole room without cracking a smile.",
+		"Somebody left a stamped tin teaspoon sitting right on the far right end of my mahogany bar counter—you're welcome to pocket it if you've a use for a spoon!",
+		"Jim Smiley's right outside on Main Street with that wooden lattice box of his. I've seen his frog Dan'l Webster spring right off these tavern floorboards to snatch a fly off my counter! Honest jump for honest jump, nobody beats Dan'l.",
+		"Want to see the rest of Angel's Camp? Hiram Briggs runs the General Store right next door, Sluice-Box Pete pans up by the unfinished Big Flume on Angels Creek, Parson Walker preaches south of the road, and across the creek bridge lies the shaded frog pond under the pines and aspens."
+	],
+	"jed": [
+		"I'll give you one piece of free advice: don't bet straight up against Jim Smiley's animals! His wheezing fifteen-minute nag coughed her way past my bay gelding at the finish line, and his bull-pup Andrew Jackson beat every dog in camp till somebody brought in a dog with no hind legs!",
+		"That quiet feller in the white suit over in the corner booth? Never touches a poker hand—just puffs his corncob pipe and scribbles down every tall tale Simon Wheeler tells. Swear he's going to put half of Calaveras County in a book!",
+		"Smiley's out front on Main Street right now boasting he'll risk forty dollars that Dan'l Webster can outjump any frog in Calaveras County. Trouble is, nobody visiting town happens to have a frog on 'em!",
+		"If you want a quiet walk away from the card tables, head east across the wooden creek bridge and follow the trail under the tall pines and yellow aspens—the frog pond out there is thick with lily pads and bullfrogs."
+	],
+	"pete": [
+		"See that unfinished wooden Big Flume hanging over Angels Creek? That's how old Simon Wheeler dates everything—Jim Smiley showed up in the winter of '49 or spring of '50 afore that flume was finished!",
+		"Just across the Main Street bridge and north-east along the shaded trail sits a hidden frog pond under the Sierra pines and trembling aspens. That's the very marsh where Jim Smiley slops around in the mud whenever he needs a fresh frog!",
+		"Met a strange, spotless gentleman in a white suit wandering near the creek earlier—told me he went bust trying to mine silver in Nevada before taking up journalism in Virginia City. Last I saw, he ducked inside Angel's Tavern.",
+		"Half this Gold Rush is pure gilded fool's gold—bright shine on the outside, plain mud underneath. You'll learn more watching the hustlers on Main Street and talking to Hiram at the Assay Store than panning wet gravel all day!"
+	],
+	"wheeler": [
+		"Now let me tell you about Jim Smiley's mare—the boys called her the fifteen-minute nag only in fun, for all she had the asthma and the distemper. Right at the fag-end of a race she'd scatter her legs limber, coughing and sneezing, and beat 'em all by a neck!",
+		"And he had a little small bull-pup named Andrew Jackson—never let on till money was up, then froze onto the other dog's hind leg till they throwed up the sponge! Only lost once, when they matched him against a dog whose hind legs had been sawed off by a circular saw.",
+		"Smiley spent three months in his backyard edercating a frog named Dan'l Webster—give him a punch behind and he'd whirl like a doughnut, or holler 'Flies, Dan'l, flies!' and he'd snake one right off the bar counter.",
+		"Why, Smiley even bet Parson Walker two-and-a-half dollars when the Parson's sick wife was getting well! Never meant no harm—just couldn't see anything living without offering to take either side of a bet.",
+		"Don't hurry off yet, stranger—I ain't even told you about Smiley's yeller one-eyed cow that didn't have no tail, only jest a short stump like a bannanner!"
+	],
+	"smiley": [
+		"*taps his little wooden lattice box proudly* It might be a parrot, or it might be a canary, maybe—but it ain't; it's only just a frog! And I'll risk forty dollars he can outjump any frog in Calaveras County.",
+		"All a frog wants is education! Three solid months I spent in my backyard teaching Dan'l Webster. Jumping on a dead level is his strong suit—forty dollars on the barrelhead if you think you can beat him!",
+		"You look like a feller who might want to take my forty-dollar wager—course, it takes two frogs to hold a proper jumping match, don't it?"
+	],
+	"twain": [
+		"*puffs his corncob pipe slowly* Folks picture a polite Eastern parlor when they think of American letters, yet the real American voice lives right here in the mud of mining camps and along the banks of the Mississippi River where I grew up.",
+		"*eyes twinkling behind curls of pipe smoke* Before drifting into California, I failed miserably at silver mining in Nevada and became a troublemaking journalist in Virginia City—nothing sharpens satire like dodging angry politicians.",
+		"I've been sketching out a book about a mischievous river-town boy named Tom Sawyer—give him a fence to whitewash and he'll hustle the whole neighborhood into paying him for the privilege.",
+		"And if I ever find the nerve to write the real truth about American 'sivilization' and slavery, I'll tell it through an uneducated outcast boy named Huckleberry Finn floating down the river with a runaway named Jim."
+	]
 }
 
 var chunks: Array = []
@@ -121,6 +187,8 @@ var doc_tokens: Array = []
 var doc_freqs: Dictionary = {}
 var avg_doc_len: float = 1.0
 var conversation_history: Dictionary = {} # npc_id -> Array of {role, text}
+var used_chunks_by_npc: Dictionary = {} # npc_id -> Dictionary of chunk_id -> true
+var rotating_index_by_npc: Dictionary = {} # npc_id -> int
 
 var _http: HTTPRequest
 var _pending_request: Dictionary = {}
@@ -149,7 +217,6 @@ func _load_knowledge_base() -> void:
 
 func _tokenize(text: String, expand_synonyms: bool = false) -> Array:
 	var lower := text.to_lower()
-	# Normalize apostrophes like Dan'l -> danl
 	lower = lower.replace("'", "").replace("’", "")
 	var cleaned := ""
 	for i in range(lower.length()):
@@ -234,14 +301,12 @@ func retrieve(query: String, npc_id: String, top_k: int = 3) -> Array:
 			var idf := log((n_docs - df + 0.5) / (df + 0.5) + 1.0)
 			bm25 += idf * ((tf * (k1 + 1.0)) / (tf + k1 * (1.0 - b + b * (dl / avg_doc_len))))
 
-		# Exact phrase boost on chunk tags
 		var tags: Array = c.get("tags", [])
 		for tag in tags:
 			var tl := String(tag).to_lower()
 			if tl.length() >= 3 and q_lower.find(tl) != -1:
 				bm25 += 2.8
 
-		# Speaker affinity weighting
 		var speakers: Array = c.get("speakers", [])
 		if speakers.has(npc_id):
 			bm25 *= 1.45
@@ -293,7 +358,7 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 			return
 
 	# 2. Retrieve relevant RAG chunks from knowledge_base.json
-	var retrieved := retrieve(trimmed, npc_id, 3)
+	var retrieved := retrieve(trimmed, npc_id, 4)
 
 	# 3. Evaluate Mark Twain Easter Egg & Literary Knowledge triggers
 	var forced_twain_chunk_id := ""
@@ -314,7 +379,6 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 func _check_smiley_gameplay_triggers(user_text: String) -> String:
 	var low := user_text.to_lower()
 
-	# If Smiley is already back with the swamp frog, check if player says ready/jump/race/start
 	if GameState.contest_state == GameState.CONTEST_READY:
 		var start_words := ["ready", "jump", "start", "race", "contest", "go", "begin", "yes", "let's", "lets", "count", "now"]
 		for sw in start_words:
@@ -332,7 +396,6 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 			return "That's the spirit! I've got Dan'l right here in his lattice box again. Tell me what you make of him—and if you've got forty dollars, we've got a bet!"
 		return "Dan'l's undefeated! Say 'rematch' if you'd like to try your luck again for forty dollars."
 
-	# CONTEST_IDLE: Student MUST figure out to ask Smiley for a frog / state they don't have a frog!
 	var mentions_frog := low.find("frog") != -1
 	var asks_for_frog := false
 	if mentions_frog:
@@ -359,15 +422,12 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 		smiley_sent_for_frog.emit()
 		return "That's all right—that's all right! If you'll hold my box a minute and set your forty dollars right here along with mine, I'll go down to the swamp and get you a frog! *sets his forty dollars down, leaves the little lattice box on the crate, and hurries east toward the swamp*"
 
-	# If player asks what's in the box (classic Twain line!)
-	if low.find("box") != -1 or low.find("what") != -1 and (low.find("got") != -1 or low.find("inside") != -1 or low.find("carrying") != -1):
+	if low.find("box") != -1 or (low.find("what") != -1 and (low.find("got") != -1 or low.find("inside") != -1 or low.find("carrying") != -1)):
 		return "*sorter indifferent like* It might be a parrot, or it might be a canary, maybe—but it ain't; it's only just a frog. Good enough for one thing, though: I'll risk forty dollars he can outjump any frog in Calaveras County."
 
-	# If player says "don't see no points" / "looks like any other frog"
 	if low.find("point") != -1 or low.find("p'int") != -1 or low.find("any other frog") != -1 or low.find("better") != -1 or low.find("ordinary") != -1:
 		return "Maybe you don't see no p'ints about him, and maybe you do! Maybe you understand frogs, and maybe you ain't only an amateur, as it were. Anyways, I've got my opinion, and I'll risk forty dollars he can outjump any frog in Calaveras County."
 
-	# If player tries to bet directly without asking for a frog
 	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("40") != -1 or low.find("forty") != -1 or low.find("challenge") != -1:
 		return "Ha! Now you're talking! I'll put up forty dollars right now that Dan'l Webster here can outjump any frog in Calaveras County. Course, it takes two frogs to hold a proper jumping match..."
 
@@ -376,7 +436,6 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 func _select_progressive_twain_chunk(user_text: String, retrieved: Array) -> String:
 	var low := user_text.to_lower()
 
-	# Direct topic checks first
 	if low.find("huck") != -1 or low.find("finn") != -1 or low.find("raft") != -1 or low.find("sivilization") != -1 or low.find("hemingway") != -1:
 		return "bio_huckleberry_finn"
 	if low.find("tom") != -1 or low.find("sawyer") != -1 or low.find("whitewash") != -1 or low.find("fence") != -1:
@@ -386,7 +445,6 @@ func _select_progressive_twain_chunk(user_text: String, retrieved: Array) -> Str
 	if low.find("mississippi") != -1 or low.find("childhood") != -1 or low.find("boyhood") != -1 or low.find("hannibal") != -1 or low.find("missouri") != -1 or low.find("river") != -1 or low.find("steamboat") != -1 or low.find("pilot") != -1 or low.find("fathom") != -1 or low.find("clemens") != -1 or low.find("samuel") != -1 or low.find("pen name") != -1 or low.find("mark twain") != -1:
 		return "bio_mississippi_childhood"
 
-	# Progressive disclosure for broad questions about his works/books
 	var asks_books := false
 	for kw in ["book", "novel", "work", "wrote", "written", "write", "publish", "story", "stories", "author", "else", "other", "another"]:
 		if low.find(kw) != -1:
@@ -400,7 +458,6 @@ func _select_progressive_twain_chunk(user_text: String, retrieved: Array) -> Str
 		else:
 			return "bio_other_works"
 
-	# Progressive disclosure for broad questions about his life/background
 	var asks_bio := false
 	for kw in ["who are you", "your name", "about yourself", "where are you from", "your life", "biography", "past", "background", "career", "before", "travel", "job", "what do you do", "suit", "pipe"]:
 		if low.find(kw) != -1:
@@ -429,26 +486,22 @@ func _find_chunk_by_id(cid: String) -> Dictionary:
 func _evaluate_knowledge_triggers(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> void:
 	var low := user_text.to_lower()
 
-	# Unlock from forced Twain chunk
 	if not forced_id.is_empty():
 		var fc := _find_chunk_by_id(forced_id)
 		if not fc.is_empty():
 			for u in fc.get("unlocks", []):
 				GameState.unlock_achievement(String(u))
 
-	# Unlock from high-confidence retrieved chunks
 	if retrieved.size() > 0 and float(retrieved[0]["score"]) >= 2.2:
 		var top_chunk: Dictionary = retrieved[0]["chunk"]
 		var speakers: Array = top_chunk.get("speakers", [])
 		if speakers.has(npc_id) or float(retrieved[0]["score"]) >= 4.0:
 			for u in top_chunk.get("unlocks", []):
 				var u_str := String(u)
-				# Guard Twain Easter egg points so they ONLY trigger when talking to Twain!
 				if u_str.begins_with("twain_") and npc_id != "twain":
 					continue
 				GameState.unlock_achievement(u_str)
 
-	# Extra direct phrase checks for literary knowledge
 	if npc_id == "wheeler" and (low.find("leonidas") != -1 or low.find("reverend") != -1 or low.find("minister") != -1):
 		GameState.unlock_achievement("know_leonidas")
 	if low.find("andrew jackson") != -1 or (low.find("bull") != -1 and low.find("pup") != -1) or low.find("hind leg") != -1 or low.find("circular saw") != -1:
@@ -468,59 +521,57 @@ func _evaluate_knowledge_triggers(npc_id: String, user_text: String, retrieved: 
 	if low.find("douglass") != -1 or low.find("apess") != -1 or low.find("brom bones") != -1 or low.find("ichabod") != -1 or low.find("sivilization") != -1 or low.find("trojan horse") != -1:
 		GameState.unlock_achievement("know_moral_lineage")
 
+func _next_rotating_lore(npc_id: String) -> String:
+	var deck: Array = NPC_ROTATING_LORE.get(npc_id, [])
+	if deck.is_empty():
+		return "Fine day in Angel's Camp, stranger—plenty of stories if you keep your ears open."
+	var idx: int = int(rotating_index_by_npc.get(npc_id, 0))
+	var line := String(deck[idx % deck.size()])
+	rotating_index_by_npc[npc_id] = idx + 1
+	return line
+
+func _is_broad_ask_for_more(user_text: String) -> bool:
+	var low := user_text.to_lower()
+	for phrase in ["tell me more", "what else", "anything else", "more", "clue", "clues", "gossip", "rumor", "news", "secret", "secrets", "help", "hint", "what's going on", "whats going on", "what is happening", "around town", "who else", "hello", "hi", "howdy"]:
+		if low.find(phrase) != -1:
+			return true
+	return false
+
 func _compose_local_reply(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> String:
-	# 1. If a progressive Twain chunk was chosen, use it directly
+	if not used_chunks_by_npc.has(npc_id):
+		used_chunks_by_npc[npc_id] = {}
+	var used: Dictionary = used_chunks_by_npc[npc_id]
+
+	# 1. If a progressive Twain chunk was explicitly chosen, use it!
 	if not forced_id.is_empty():
 		var fc := _find_chunk_by_id(forced_id)
 		var resps: Dictionary = fc.get("responses", {})
 		if resps.has(npc_id):
+			used[forced_id] = true
 			return String(resps[npc_id])
 
-	# 2. Check top retrieved chunks for an in-character response
+	# 2. If user asked a general "tell me more / any clues / what else?" question, rotate fresh useful lore!
+	if _is_broad_ask_for_more(user_text) and (retrieved.is_empty() or float(retrieved[0]["score"]) < 4.2):
+		return _next_rotating_lore(npc_id)
+
+	# 3. Prefer a strong retrieved chunk that this NPC hasn't already spoken!
 	for item in retrieved:
 		var c: Dictionary = item["chunk"]
+		var cid := String(c.get("id", ""))
 		var resps: Dictionary = c.get("responses", {})
-		if resps.has(npc_id):
+		if resps.has(npc_id) and not used.has(cid):
+			used[cid] = true
 			return String(resps[npc_id])
 
-	# 3. If retrieved chunk exists for another speaker, weave a grounded in-character paraphrase
-	if retrieved.size() > 0:
-		var top: Dictionary = retrieved[0]["chunk"]
-		var title := String(top.get("title", ""))
-		match npc_id:
-			"twain":
-				return "*puffs his corncob pipe thoughtfully* Interesting you bring up %s. Out here in the mining camps, every tall tale carries a grain of truth about human vanity—ask me about my river days, my newspaper work out West, or the books I've got brewing if you're curious." % title.to_lower()
-			"wheeler":
-				return "Now that reminds me—I don't know much about %s, stranger, but there was a feller here once named Jim Smiley who'd bet on anything from a horse-race to a straddle-bug, and he had a bull-pup named Andrew Jackson and a frog named Dan'l Webster..." % title.to_lower()
-			"smiley":
-				return "I ain't much for long talk about %s, stranger—I'm a man of action and fair wagers! Now take a look at my little lattice box here if you've got forty dollars and nerve!" % title.to_lower()
-			"hiram":
-				return "Can't say I know the whole story on %s, friend—I keep my head in the ledger. Need anything from the General Store shelves? Gold pans, cornmeal, teaspoons, quail shot, tobacco, candles, or a compass?" % title.to_lower()
+	# 4. If user specifically re-asked about a chunk they already heard (high match score), answer it again OR share fresh lore!
+	if retrieved.size() > 0 and float(retrieved[0]["score"]) >= 4.5:
+		var c0: Dictionary = retrieved[0]["chunk"]
+		var resps0: Dictionary = c0.get("responses", {})
+		if resps0.has(npc_id):
+			return String(resps0[npc_id])
 
-	# 4. Conversational fallbacks in character (never giving away puzzle answers!)
-	var low := user_text.to_lower()
-	if low.find("hello") != -1 or low.find("hi") != -1 or low.find("howdy") != -1 or low.find("good day") != -1:
-		return get_greeting(npc_id)
-
-	match npc_id:
-		"twain":
-			return "*watches a curl of smoke drift from his corncob pipe* A quiet drink in a dusty saloon is a fine place to study folks. Ask me about where I grew up, what brought me out West, the tales I've written, or why American speech beats stiff British prose any day."
-		"wheeler":
-			return "*blinks gently by the warm bar-room stove without cracking a smile* Well now, stranger, did a friend of yours back East send you to inquire after somebody? Or maybe you'd care to hear about Jim Smiley, his fifteen-minute nag, his bull-pup Andrew Jackson, or his educated frog Dan'l Webster?"
-		"smiley":
-			return "*jingles coins in his waistcoat pocket* I've got Dan'l Webster right here in my lattice box, stranger. Best jumper in Calaveras County—forty dollars says no frog can beat him! What do you think of him?"
-		"gus":
-			return "*wipes a glass with his apron* Pouring drinks and listening to miners brag is my whole trade. Try chatting with old Simon Wheeler by the stove—or that sharp-eyed stranger in the white suit over in the corner booth."
-		"hiram":
-			return "Everything's priced fair and square on the counter! Click 'Browse Store' anytime—or ask me about anything on the shelves."
-		"parson":
-			return "My wife and I give thanks every morning for the Lord's mercy. Even Brother Smiley shows up regular at our camp-meetings—though I do wish he'd stop laying odds during the sermon."
-		"pete":
-			return "*swirls gravel in his tin pan* Nothing but iron pyrites in this scoop! Stick around Angel's Camp long enough and you'll see the whole Gilded Age in miniature. Follow the trail across the bridge if you want a cool spot beneath the pines and aspens."
-		"jed":
-			return "If you're heading out on Main Street, watch out for Jim Smiley. That man's got a bull-pup story, a wheezing mare in the corral, and a frog in a lattice box he swears is worth forty dollars!"
-		_:
-			return "Fine weather in Calaveras County today, stranger."
+	# 5. Otherwise, rotate through this NPC's rich deck of camp gossip, landmarks, and subtle clues—NEVER repeating the same generic sentence!
+	return _next_rotating_lore(npc_id)
 
 func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> Dictionary:
 	var persona: Dictionary = NPC_PERSONAS.get(npc_id, {"name": npc_id, "role": "Townsperson", "voice": "1850s Gold Rush local"})
@@ -545,10 +596,10 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 		"You are roleplaying as %s (%s) in 1850 Gold-Rush Angel's Camp, Calaveras County, California, inside an educational game based on Mark Twain's 'The Celebrated Jumping Frog of Calaveras County'.\n"
 		+ "Voice & style: %s\n"
 		+ "CRITICAL GAMEPLAY RULES:\n"
-		+ "1. Stay strictly in character and keep replies concise (2 to 4 sentences).\n"
+		+ "1. Stay strictly in character, be genuinely helpful and conversational (2 to 4 sentences), and never repeat yourself.\n"
 		+ "2. Ground your facts ONLY in the retrieved context below.\n"
-		+ "3. NEVER give the student puzzle hints! Do NOT tell them to ask Smiley for a frog, do NOT tell them to buy or feed quail shot to Dan'l Webster, and do NOT break the fourth wall.\n"
-		+ "4. If you are the Stranger in White (Mark Twain), only share details about the Mississippi River, Virginia City journalism, Tom Sawyer, or Huckleberry Finn when naturally relevant to what the player asked.\n\n"
+		+ "3. NEVER give away the unprompted story puzzle! Do NOT tell the student to ask Smiley for a frog, and do NOT tell them to feed quail shot to Dan'l Webster.\n"
+		+ "4. You MAY share atmospheric camp gossip about the quiet white-suited stranger in Angel's Tavern, the shaded frog pond east across Angels Creek, Simon Wheeler, and Jim Smiley's animals.\n\n"
 		+ "RETRIEVED KNOWLEDGE CONTEXT:\n%s"
 	) % [String(persona["name"]), String(persona["role"]), String(persona["voice"]), context_block]
 
@@ -656,7 +707,6 @@ func _on_http_completed(result: int, response_code: int, _headers: PackedStringA
 		return
 
 	var npc_id := String(req["npc_id"])
-	# Also scan LLM reply for Twain Easter egg keywords so natural AI answers award points!
 	if npc_id == "twain":
 		_scan_twain_reply_for_milestones(reply_text)
 

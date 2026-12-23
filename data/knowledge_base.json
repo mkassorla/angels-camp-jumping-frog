@@ -2,7 +2,7 @@
   "meta": {
     "title": "Angel's Camp RAG Knowledge Base",
     "story": "The Celebrated Jumping Frog of Calaveras County by Mark Twain",
-    "version": "1.0"
+    "version": "2.0"
   },
   "chunks": [
     {
@@ -10,12 +10,14 @@
       "source": "story",
       "title": "Inquiry After Rev. Leonidas W. Smiley",
       "tags": ["leonidas", "reverend", "minister", "simon wheeler", "friend", "east", "tavern", "stove", "myth", "frame narrative"],
-      "speakers": ["wheeler", "gus", "twain"],
+      "speakers": ["wheeler", "gus", "twain", "parson", "hiram"],
       "text": "In compliance with the request of a friend from the East, the narrator called on good-natured, garrulous old Simon Wheeler dozing comfortably by the bar-room stove of the old dilapidated tavern in Angel's Camp to inquire about Rev. Leonidas W. Smiley, a young minister of the Gospel. The narrator suspects Leonidas W. Smiley is a myth invented by his friend so Wheeler would trap him and reel off an endless deadpan yarn about the infamous Jim Smiley.",
       "responses": {
         "wheeler": "Rev. Leonidas W. Smiley? Hmm... now let me see. I don't recollect no Reverend Leonidas W. Smiley, stranger—set yourself down right here by the stove—but there was a feller here once by the name of Jim Smiley, in the winter of '49 or maybe the spring of '50, afore the big flume was finished. The curiosest man about always betting on anything that turned up you ever see!",
         "twain": "Ah—asking after the mythical Rev. Leonidas W. Smiley, are you? A classic Easterner's errand. You walk in expecting dignified parlor conversation and end up blockaded in a tavern corner by a deadpan local who steals the microphone and never lets go.",
-        "gus": "Old Wheeler's been dozing by that iron stove since '49. Ask him about any Smiley you please and he'll corner you till sundown."
+        "gus": "Old Wheeler's been dozing by that iron stove since '49. Ask him about any 'Reverend Leonidas Smiley' and he'll pin you in a corner till sundown spinning yarns about Jim Smiley instead!",
+        "parson": "Rev. Leonidas W. Smiley? I know nearly every circuit preacher in Calaveras County, friend, and I've never heard tell of a minister by that name! If you mention the name 'Smiley' to old Simon Wheeler over by the tavern stove, though, he'll bend your ear for an hour about our camp's most notorious gambler.",
+        "hiram": "Never sold a plug of tobacco or a hymnbook to any Reverend Leonidas Smiley! Sounds like somebody back East is pulling your leg—though if you ask Simon Wheeler inside Angel's Tavern, the name Smiley will wind him up like a pocket watch."
       },
       "unlocks": ["know_leonidas"]
     },
@@ -23,14 +25,17 @@
       "id": "story_jim_smiley_betting",
       "source": "story",
       "title": "Jim Smiley the Inveterate Gambler",
-      "tags": ["jim smiley", "bet", "betting", "gamble", "wager", "flume", "49", "50", "straddle-bug", "birds", "lucky", "hustler"],
-      "speakers": ["wheeler", "smiley", "gus", "jed", "pete"],
+      "tags": ["jim smiley", "smiley", "bet", "betting", "gamble", "wager", "flume", "49", "50", "straddle-bug", "birds", "lucky", "hustler"],
+      "speakers": ["wheeler", "smiley", "gus", "jed", "pete", "hiram", "parson"],
       "text": "Jim Smiley came to Angel's Camp in the winter of '49 or spring of '50 before the big flume was finished. He would bet on anything that turned up—horse-races, dog-fights, cat-fights, chicken-fights, two birds on a fence, or how long a straddle-bug would take to reach Mexico. If nobody would take the other side, Smiley would change sides just to get a bet, and he was uncommon lucky.",
       "responses": {
         "wheeler": "There couldn't be no solittry thing mentioned but what Jim Smiley'd offer to bet on it, and take any side you please. Why, if he seen a straddle-bug start to go anywheres, he'd bet you how long it'd take and foller that bug clean to Mexico just to settle the wager. And uncommon lucky he was, too.",
         "smiley": "Any way that suits the other man suits me, stranger—just so's there's a fair bet on the table! Horse-race, bird on a fence, straddle-bug headed for Mexico—I'll take either side you please!",
-        "jed": "Smiley? That feller'd wager his last pinch of dust on which raindrop hits the boardwalk first. Lost my shirt to him twice this month.",
-        "pete": "Aye, Jim Smiley rode into Angel's Camp back in '49 or '50 when that big wooden flume up by the creek still warn't finished. Half the camp's been funding his pockets ever since."
+        "jed": "Smiley? That feller'd wager his last pinch of dust on which raindrop hits the boardwalk first. He'll even switch sides if nobody takes him up—just so long as there's a bet on! Lost my shirt to him twice this month.",
+        "pete": "Aye, Jim Smiley rode into Angel's Camp back in '49 or '50 when that big wooden flume up by the creek still warn't finished. He's uncommon lucky—and so proud of his schemes he'll go out of his way to make a wager happen even if the other feller ain't prepared.",
+        "hiram": "Jim Smiley's one of my strangest customers—always bustling down Main Street with forty dollars burning a hole in his waistcoat, looking for a fresh stranger to match him. He's so eager to get a bet going, he'd practically supply the other feller's gear himself just to close the deal!",
+        "parson": "Brother Smiley is a kind-hearted soul underneath, truly, yet the fever of wagering has complete hold of him. He'll bet on two sparrows sitting on my tent rope, or which side of a straddle-bug's trail ends in Mexico. Pride in one's own cleverness is always a gambler's greatest snare.",
+        "gus": "Smiley? Never seen a man so itchy for action. He's standing right outside on Main Street right now with that little wooden lattice box of his, hoping a traveler with forty dollars will stop and look curious."
       },
       "unlocks": ["know_smiley_bets"]
     },
@@ -38,13 +43,16 @@
       "id": "story_parson_walker_wife",
       "source": "story",
       "title": "Parson Walker and His Sick Wife",
-      "tags": ["parson walker", "wife", "sick", "camp-meeting", "two-and-a-half", "bet", "providence", "exhorter"],
-      "speakers": ["wheeler", "parson", "smiley", "jed"],
+      "tags": ["parson walker", "parson", "minister", "wife", "sick", "ill", "camp-meeting", "two-and-a-half", "bet", "providence", "exhorter", "sermon", "church"],
+      "speakers": ["wheeler", "parson", "smiley", "jed", "hiram", "gus"],
       "text": "At camp-meetings Smiley always bet on Parson Walker as the best exhorter. Once when Parson Walker's wife lay very sick and the Parson thankfully announced she was recovering by the blessing of Providence, Smiley spoke before he thought and offered: 'Well, I'll risk two-and-a-half that she don't, anyway.'",
       "responses": {
         "wheeler": "Parson Walker's wife laid mighty sick once, and one morning the Parson said she was coming on smart and with the blessing of Providence she'd get well yet. And Smiley, before he even thought, says, 'Well, I'll risk two-and-a-half that she don't, anyway.' Didn't mean no harm—just couldn't help himself.",
-        "parson": "Bless the Lord, my dear wife recovered fully by His infinite mercy! Though I confess I nearly dropped my hymnbook when Brother Smiley looked me in the eye and offered to risk two-and-a-half dollars that she wouldn't pull through. The man's gambling spirit knows no bounds!",
-        "smiley": "Now don't hold that against me! Parson Walker's the finest exhorter in Calaveras County—I've won plenty backing him at camp-meeting. A feller just speaks out of habit sometimes!"
+        "parson": "Bless the Lord, my dear wife recovered fully by His infinite mercy! Yet I nearly dropped my Bible the morning I told Brother Smiley she was mending smart—and before the man even thought, he offered to risk two-and-a-half dollars that she wouldn't pull through! Still, he sits in the front pew every Sunday and bets the miners I'm the finest exhorter in Calaveras County.",
+        "smiley": "Now don't hold that against me! Parson Walker's the finest exhorter in Calaveras County—I've won plenty backing him at camp-meeting. A feller just speaks out of habit sometimes!",
+        "hiram": "Oh, the whole town heard about that! When Parson Walker's wife was pulling through that fever, Jim Smiley blurted out 'I'll risk two-and-a-half she don't!' Right in front of the Parson! Good thing Parson Walker has the patience of Job.",
+        "gus": "Parson Walker's a decent man—doesn't even preach fire and brimstone at my saloon door. Though I still chuckle thinking about Smiley offering two-and-a-half against the Parson's poor wife getting well!",
+        "jed": "I was standing right there when Smiley bet two-and-a-half on Parson Walker's sick wife! Nobody else in California would dare lay odds on Providence itself."
       },
       "unlocks": ["know_parson_wife"]
     },
@@ -53,12 +61,15 @@
       "source": "story",
       "title": "The Fifteen-Minute Nag",
       "tags": ["mare", "horse", "fifteen-minute nag", "nag", "asthma", "distemper", "consumption", "race", "coughing", "corral"],
-      "speakers": ["wheeler", "smiley", "jed", "hiram"],
+      "speakers": ["wheeler", "smiley", "jed", "hiram", "parson", "pete"],
       "text": "Smiley owned a slow mare the boys jokingly called the fifteen-minute nag because she always had the asthma, distemper, or consumption. Others gave her a two- or three-hundred-yard head start and passed her, yet at the fag-end of the race she would get desperate, cavort and scatter her legs coughing and sneezing, and always finish a neck ahead.",
       "responses": {
         "wheeler": "Ah, the fifteen-minute nag! The boys only called her that in fun, you know—she always had the asthma or the distemper or the consumption. They'd give her two hundred yards' start, pass her easy, and then right at the fag-end she'd get desperate, kick up dust coughing and sneezing, and fetch up at the stand just about a neck ahead.",
         "smiley": "Don't let her wheezing fool you, stranger! Folks laugh at my fifteen-minute nag over in the corral, but at the fag-end of a race she'll scatter her legs limber and beat anything on four hooves by a neck!",
-        "jed": "I bet against that wheezing mare once. Thought she'd keel over halfway down Main Street—then she coughed like a steam-boiler and beat my bay gelding by a nose!"
+        "jed": "I bet against that wheezing mare once. Thought she'd keel over halfway down Main Street—then she coughed like a steam-boiler and beat my bay gelding by a nose!",
+        "hiram": "You can hear Smiley's fifteen-minute nag wheezing clear from my store porch when the wind blows north from the corral! Looks half-dead with the asthma, yet she's won Smiley hundreds of dollars in the final twenty yards.",
+        "parson": "That poor mare in the corral beside my meeting ground coughs so loudly during hymns I sometimes pause to pray for her lungs—yet the Lord grants her a sudden burst of spirit right before every finish line!",
+        "pete": "Never wager against an animal that looks harmless in Angel's Camp. That asthmatic mare in Smiley's corral cleaned out three freight-wagon drivers last autumn."
       },
       "unlocks": ["know_nag"]
     },
@@ -66,13 +77,17 @@
       "id": "story_andrew_jackson",
       "source": "story",
       "title": "Andrew Jackson the Bull-Pup",
-      "tags": ["andrew jackson", "bull-pup", "dog", "pup", "hind leg", "circular saw", "no hind legs", "fight", "heart broke", "politician"],
-      "speakers": ["wheeler", "smiley", "twain", "parson"],
+      "tags": ["andrew jackson", "bull-pup", "dog", "pup", "hind leg", "circular saw", "no hind legs", "fight", "heart broke", "politician", "memorial"],
+      "speakers": ["wheeler", "smiley", "twain", "parson", "hiram", "jed", "gus"],
       "text": "Smiley had a small bull-pup named Andrew Jackson who looked ornery until money was put up; then his underjaw stuck out like a steamboat's forecastle and he gripped the other dog's hind leg joint until they threw up the sponge. He lost only once, when matched against a dog whose hind legs had been sawed off by a circular saw; realizing he had been imposed on, Andrew Jackson looked heartbroken, limped off, and died.",
       "responses": {
         "wheeler": "It always makes me feel sorry to think of Andrew Jackson. Look at him and you'd think he warn't worth a cent, till money was up—then he'd freeze onto the other dog's hind-leg j'int and hold on if it took a year. Till Smiley matched him against a dog whose hind legs had been sawed off by a circular saw. Saw how he'd been imposed on, give Smiley a heartbroken look, limped off a piece, and laid down and died. That pup had genius.",
         "smiley": "Don't speak light of Andrew Jackson—finest bull-pup ever drew breath. Only lost once, and that was plain unfair: a dog with no hind legs left to take hold of! Broke the poor feller's heart.",
-        "twain": "A scruffy, ornery bull-pup named after President Andrew Jackson, whose sole strategy is biting the hind leg until the opponent surrenders—and a sluggish mud-frog named after Senator Daniel Webster! Naming rough frontier critters after grand American politicians is the cleanest way to deflate political grandstanding."
+        "twain": "A scruffy, ornery bull-pup named after President Andrew Jackson, whose sole strategy is biting the hind leg until the opponent surrenders—and a sluggish mud-frog named after Senator Daniel Webster! Naming rough frontier critters after grand American politicians is the cleanest way to deflate political grandstanding.",
+        "parson": "I carved that little wooden marker beside the corral myself when poor Andrew Jackson passed. I never approved of dog-fighting, mind you, yet it was strangely moving how that little beast's heart broke the moment he discovered his rival's hind legs had been lost to a sawmill's circular saw.",
+        "hiram": "Folks still get misty talking about Andrew Jackson—Smiley's little bull-pup. Unbeatable until somebody brought in a dog with no hind legs for him to latch onto. Goes to show even Smiley's surest bets can be undone by a clever twist!",
+        "jed": "Saw Andrew Jackson's last match with my own eyes. Underjaw stuck out like a riverboat prow—then he realized the other dog had no hind legs from a circular saw, gave Smiley one sad look, and walked off brokenhearted.",
+        "gus": "Named a scrappy little bull-pup after Old Hickory himself! You can still see his little wooden marker south of Main Street beside Smiley's corral."
       },
       "unlocks": ["know_andrew_jackson"]
     },
@@ -80,26 +95,80 @@
       "id": "story_danl_webster_education",
       "source": "story",
       "title": "Dan'l Webster's Education and Jumping",
-      "tags": ["dan'l webster", "daniel webster", "frog", "education", "edercate", "three months", "flies", "doughnut", "dead level", "summerset", "modest"],
-      "speakers": ["wheeler", "smiley", "twain", "gus"],
+      "tags": ["dan'l webster", "daniel webster", "frog", "education", "edercate", "three months", "flies", "doughnut", "dead level", "summerset", "modest", "box", "lattice"],
+      "speakers": ["wheeler", "smiley", "twain", "gus", "hiram", "parson", "jed", "pete"],
       "text": "Smiley caught a frog named Dan'l Webster and spent three months in his backyard educating him to jump and catch flies. Given a punch behind, Dan'l whirled in the air like a doughnut turning somersaults and landed flat-footed like a cat. When Smiley called 'Flies, Dan'l, flies!' he could snake a fly off the counter. Jumping on a dead level was his strong suit.",
       "responses": {
         "wheeler": "Smiley spent three solid months in his back yard edercating Dan'l Webster. Give him a little punch behind and he'd whirl in the air like a doughnut and land flat-footed like a cat. Call out 'Flies, Dan'l, flies!' and he'd snake one right off the bar counter, then scratch his head modest as if he hadn't done nothing special. Jumping on a dead level was his strong suit.",
         "smiley": "All a frog wants is education! Three months I spent teaching Dan'l Webster right in my back yard. Call out 'Flies, Dan'l, flies!' and he'll clear the counter. And on a dead level? I'll risk forty dollars he can outjump any frog in Calaveras County!",
-        "twain": "Daniel Webster was the most thunderous orator in the United States Senate—so naturally a mining-camp hustler names his educated mud-frog after him. All a frog needs is 'education,' Smiley says, and America's faith in hustling nature to beat the odds is laid bare in one sentence."
+        "twain": "Daniel Webster was the most thunderous orator in the United States Senate—so naturally a mining-camp hustler names his educated mud-frog after him. All a frog needs is 'education,' Smiley says, and America's faith in hustling nature to beat the odds is laid bare in one sentence.",
+        "hiram": "That frog in Smiley's lattice box? Dan'l Webster! Smiley sat in his backyard for three months teaching that critter to turn somersaults like a doughnut. On a fair jump, no ordinary swamp frog stands a prayer against him—unless something mighty heavy slowed him down, ha!",
+        "parson": "Imagine naming a humble Calaveras bullfrog after Senator Daniel Webster! Yet Brother Smiley spent three patient months educating the creature. If only men spent three months educating their own consciences instead of betting forty dollars on amphibians!",
+        "gus": "I've seen Dan'l Webster leap straight off these floorboards and snatch a horsefly right off my mahogany bar counter! Modest little critter too—sits calm in his lattice box and lets folks handle him gentle as a kitten.",
+        "jed": "Don't bet straight up against Dan'l Webster unless you've got an angle, friend. That frog springs like a coiled watch-spring—jumps clear across a tavern floor on a dead level!",
+        "pete": "Smiley caught Dan'l Webster out in the mud east of Angels Creek, same direction as the shaded frog pond under the pines and aspens. Taught him to jump for three solid months!"
       },
       "unlocks": ["know_danl_webster"]
+    },
+    {
+      "id": "store_goods_and_shot",
+      "source": "town_lore",
+      "title": "Calaveras General Store Goods, Quail Shot, and Gold Rush Trade",
+      "tags": ["store", "buy", "sell", "goods", "supplies", "quail shot", "birdshot", "shot", "lead", "teaspoon", "spoon", "gold pan", "cornmeal", "tobacco", "candle", "compass", "price", "items", "stock", "sell me"],
+      "speakers": ["hiram", "gus", "pete", "parson"],
+      "text": "Hiram Briggs runs the Calaveras General Store & Assayer, selling everyday Gold Rush necessities: bags of cornmeal ($3), tin gold pans ($4), pocket compasses ($5), plugs of Virginia tobacco ($2), pouches of fine lead quail shot ($2), tallow candles ($1), and stamped tin teaspoons ($1). He also buys back unused supplies at full value so miners never go broke.",
+      "responses": {
+        "hiram": "Let's see what I've got on the shelves today: coarse cornmeal ($3), flared gold pans ($4), brass compasses ($5), cured tobacco ($2), tallow candles ($1), stamped tin teaspoons ($1), and fine lead quail shot ($2 a pouch—remarkably heavy for its size, tiny smooth pellets meant for mountain quail). Click 'Browse Store' anytime—and I'll buy back anything you don't use at full price!",
+        "gus": "If you need camp supplies, Hiram Briggs next door keeps a clean ledger—gold pans, cornmeal, tobacco, candles, lead quail shot for hunting, and spoons. Speaking of spoons, somebody left a tin teaspoon sitting right on the far right end of my bar counter earlier!",
+        "pete": "Hiram's prices are fairer than most camp assayers—two dollars for tobacco or quail shot, four for a gold pan. Back in '49 a single egg cost three dollars in dust!",
+        "parson": "Brother Briggs at the General Store is an honest merchant, rare enough in a boomtown. Whether a traveler needs a tallow candle for reading Scripture or hunting shot for supper, Hiram weighs every ounce squarely."
+      },
+      "unlocks": []
+    },
+    {
+      "id": "rumor_stranger_in_white",
+      "source": "town_lore",
+      "title": "Rumors About the Quiet Stranger in White at the Tavern",
+      "tags": ["stranger", "white suit", "pipe", "corncob", "mark twain", "clemens", "corner", "booth", "tavern", "bar", "gossip", "clues", "clue", "secrets", "secret", "easter egg", "interesting", "people", "who is here", "notebook"],
+      "speakers": ["gus", "hiram", "parson", "jed", "pete"],
+      "text": "Locals around Angel's Camp have noticed an unusual traveler sitting quietly in the dim back corner booth of Angel's Tavern—a sharp-eyed gentleman with wild white hair, an immaculate white suit, and a corncob pipe, scribbling notes about frontier speech, riverboats, and human vanity.",
+      "responses": {
+        "gus": "Keep your voice low—see that quiet feller in the white suit back in the corner booth? Came drifting in from Nevada way, puffs a corncob pipe, and writes down every funny phrase the miners say in a little notebook. Ask him about his riverboat days or his newspaper work if you want a real conversation!",
+        "hiram": "Funny thing—earlier today a sharp-eyed gentleman in a spotless white suit came in to buy tobacco for his corncob pipe. Talked with a dry Missouri drawl like a Mississippi river man, and mentioned he used to write for a newspaper up in Virginia City! Last I saw, he ducked into the back booth of Angel's Tavern.",
+        "parson": "There is a remarkably perceptive traveler resting inside Angel's Tavern—dressed all in white, smoking a humble corncob pipe in the dim corner. He spoke to me briefly about the difference between true Christian charity and mere 'civilized' hypocrisy. A writer of some sort, I suspect—he's worth speaking with!",
+        "jed": "That feller in the white suit over in the tavern corner? Doesn't play poker, doesn't pan gold—just puffs his corncob pipe and listens to old Simon Wheeler's yarns with a twinkle in his eye. Bet he's putting half this camp into a book!",
+        "pete": "Saw a gentleman in a white suit strolling past the flume earlier—way too clean for a miner! Told me he tried silver mining in Nevada once and failed miserable, so he took up newspapering instead. Headed back into Angel's Tavern to get out of the dust."
+      },
+      "unlocks": []
+    },
+    {
+      "id": "rumor_frog_pond_trails",
+      "source": "town_lore",
+      "title": "Directions to the Shaded Frog Pond Beneath the Pines and Aspens",
+      "tags": ["pond", "frog pond", "pines", "aspen", "aspens", "trees", "explore", "edge of town", "swamp", "creek", "bridge", "directions", "where", "map", "landmarks", "places", "sights"],
+      "speakers": ["hiram", "parson", "pete", "gus", "jed"],
+      "text": "East across the wooden footbridge over Angels Creek, a pine-needle trail winds past the noisy mining camp to a tranquil frog pond at the northeastern edge of town, shaded by tall Sierra Ponderosa pines and trembling golden-green aspens.",
+      "responses": {
+        "hiram": "If you want to see all of Angel's Camp, walk east down Main Street across the wooden creek bridge and follow the dirt trail north-east—tucked at the edge of town beneath tall pines and shimmering golden aspens is the prettiest little frog pond in Calaveras County.",
+        "parson": "When the clatter of the saloon grows too loud, I walk east across the Angels Creek footbridge and follow the shaded trail up to the frog pond beneath the pines and aspens. It is a cathedral of green and gold—well worth discovering!",
+        "pete": "Right behind me is the unfinished Big Flume, and if you cross the Main Street bridge over Angels Creek and bear left up the trail, you'll hit a cool frog pond hidden under the pines and trembling aspens. That's where Smiley goes slopping through the mud whenever he wants fresh frogs!",
+        "gus": "Plenty to explore around Angel's Camp: my tavern, Hiram's General Store next door, the unfinished Big Flume north along Angels Creek, Parson Walker's camp-meeting and Smiley's corral south of Main Street, and a hidden frog pond under the pines and aspens past the creek bridge!",
+        "jed": "Ever crossed the wooden bridge east of Main Street? Follow the trail up under the tall pines and yellow aspens and you'll find the frog pond—full of lily pads and hopping frogs!"
+      },
+      "unlocks": []
     },
     {
       "id": "story_lattice_box_bet",
       "source": "story",
       "title": "The Lattice Box and the Forty-Dollar Wager",
       "tags": ["lattice box", "box", "parrot", "canary", "forty dollars", "40", "points", "p'ints", "stranger", "no frog", "get me a frog", "need a frog", "bet you"],
-      "speakers": ["smiley", "wheeler"],
+      "speakers": ["smiley", "wheeler", "hiram", "jed"],
       "text": "Smiley carried Dan'l Webster downtown in a little lattice box. When a stranger asked what was in the box, Smiley replied indifferently it might be a parrot or a canary, but it's only just a frog who can outjump any frog in Calaveras County for forty dollars. The stranger said he saw no points about that frog better than any other frog, and sadly remarked he had no frog—'if I had a frog, I'd bet you.' Smiley eagerly left his box with the stranger and went to the swamp to catch him a frog.",
       "responses": {
         "wheeler": "Smiley kept Dan'l in a little lattice box and fetched him downtown laying for a bet. One stranger looked Dan'l over real deliberate and said he didn't see no p'ints about that frog better'n any other frog—and said he'd take that forty-dollar bet if only he had a frog. Well, Smiley told him to hold the box and marched right off to the swamp to catch him one!",
-        "smiley": "It might be a parrot, or it might be a canary, maybe—but it ain't; it's only just a frog. And I've got my opinion: I'll risk forty dollars right now that Dan'l Webster can outjump any frog in Calaveras County!"
+        "smiley": "It might be a parrot, or it might be a canary, maybe—but it ain't; it's only just a frog. And I've got my opinion: I'll risk forty dollars right now that Dan'l Webster can outjump any frog in Calaveras County!",
+        "hiram": "That little slatted lattice box Smiley sets on the crate outside? Holds his prize frog Dan'l Webster. Folks say he guards it like gold dust—except when his betting fever gets the better of him and he runs off to make a wager happen.",
+        "jed": "Smiley's always setting that lattice box on Main Street trying to tempt travelers into a forty-dollar frog match. Course, most travelers don't happen to carry a spare jumping frog in their coat pocket!"
       },
       "unlocks": []
     },
@@ -112,8 +181,8 @@
       "text": "While Smiley slopped around in the swamp for a frog, the stranger prized Dan'l's mouth open and filled him near up to his chin with quail shot using a teaspoon. When Smiley returned and counted 'One, two, three, jump!' the new frog hopped off while Dan'l heaved his shoulders like a Frenchman and stayed planted solid as an anvil. After the stranger left with the forty dollars, Smiley lifted his baggy five-pound frog upside down and out poured a double handful of shot.",
       "responses": {
         "wheeler": "Well now, I'm still spinning that part in my head—when a feller gets too proud of his unbeatable angle, sometimes a quiet stranger finds a way to weigh his pride down solid as an anvil.",
-        "hiram": "Quail shot? Finest fine-grade lead pellets in Calaveras County—right on my hardware shelf for two dollars a pouch. Most fellers use it for mountain quail up by the pines, though I don't ask a paying customer what he plans to do with it.",
-        "twain": "That is the exact moment Twain's universe humbles human vanity: the second a hustler is certain he has fate in a lattice box, a quiet stranger introduces him to the laws of gravity and lead."
+        "hiram": "Quail shot? Finest fine-grade lead pellets in Calaveras County—right on my shelves for two dollars a pouch, and tin teaspoons for a single dollar! Most fellers use quail shot for mountain quail up by the pines, though I don't pry into a paying customer's business.",
+        "twain": "That is the exact moment human vanity gets humbled: the second a hustler is certain he has fate locked in a lattice box, a quiet stranger introduces him to the laws of gravity and lead."
       },
       "unlocks": []
     },
@@ -122,11 +191,12 @@
       "source": "story",
       "title": "The Yeller One-Eyed Cow",
       "tags": ["cow", "yeller", "yellow", "one-eyed", "banana", "bannanner", "tail", "stump", "ending"],
-      "speakers": ["wheeler"],
+      "speakers": ["wheeler", "twain", "parson"],
       "text": "As the narrator tries to escape out the tavern door, Simon Wheeler buttonholes him again and starts right back in: 'Well, thish-yer Smiley had a yeller one-eyed cow that didn't have no tail, only jest a short stump like a bannanner, and—' prompting the narrator to mutter 'Oh! hang Smiley and his afflicted cow!' and flee.",
       "responses": {
         "wheeler": "Hold on, stranger, don't hurry off! I ain't even told you yet about Smiley's yeller one-eyed cow that didn't have no tail, only jest a short stump like a bannanner—why, Smiley used to bet on how many flies she could swat with that stump!",
-        "twain": "You know a storyteller has won completely when you bolt for the door and he catches you by the sleeve with a yeller one-eyed cow whose tail is shaped like a banana."
+        "twain": "You know a storyteller has won completely when you bolt for the door and he catches you by the sleeve with a yeller one-eyed cow whose tail is shaped like a banana.",
+        "parson": "Mercy, don't get Simon Wheeler started on Smiley's yellow one-eyed cow—I missed half an afternoon's sermon prep once after he buttonholed me at the tavern door!"
       },
       "unlocks": ["know_yellow_cow"]
     },
@@ -183,10 +253,12 @@
       "source": "biography",
       "title": "Roughing It, Innocents Abroad, Gilded Age, Pudd'nhead Wilson, War Prayer",
       "tags": ["roughing it", "innocents abroad", "gilded age", "pudd'nhead wilson", "war prayer", "satire", "travel", "gilded", "golden", "greed", "color line", "other books"],
-      "speakers": ["twain"],
+      "speakers": ["twain", "hiram", "pete"],
       "text": "Twain coined 'The Gilded Age' (1873)—cheap rotten wood covered in thin gold paint to fool suckers—to describe post-Civil War greed. In Roughing It and Innocents Abroad he mocked snobby tourists and greenhorns; in Pudd'nhead Wilson he switched a white baby and an enslaved baby to expose the 'color line' as an illusion; and in The War Prayer he satirized churchgoers praying for victory while ignoring the carnage inflicted on others.",
       "responses": {
-        "twain": "*leans back in the corner booth* People call this a Golden Age, but look close and it's only Gilded—rotten iron underneath a paper-thin coat of gold paint to fool the suckers. Between travel yarns like Roughing It and Innocents Abroad, dark riddles like Pudd'nhead Wilson, and biting pieces like The War Prayer, my rule is simple: against the assault of laughter, nothing can stand."
+        "twain": "*leans back in the corner booth* People call this a Golden Age, but look close and it's only Gilded—rotten iron underneath a paper-thin coat of gold paint to fool the suckers. Between travel yarns like Roughing It and Innocents Abroad, dark riddles like Pudd'nhead Wilson, and biting pieces like The War Prayer, my rule is simple: against the assault of laughter, nothing can stand.",
+        "hiram": "You learn fast in a Calaveras assay office the difference between solid gold and gilded fool's gold—cheap iron painted shiny to fool greenhorns! Half of America's get-rich-quick fever works the exact same way.",
+        "pete": "They call it a Gold Rush, friend, but most folks only find a thin gilded shine over plain mud. The real fortune in Angel's Camp goes to the storekeepers and the hustlers!"
       },
       "unlocks": ["know_gilded_satire"]
     },
@@ -195,11 +267,12 @@
       "source": "lecture_notes",
       "title": "Vernacular Speech, Frontier Realism, and Controlling the Microphone",
       "tags": ["vernacular", "dialect", "slang", "american speech", "american literature", "european", "british", "inferiority complex", "hemingway", "deadpan", "microphone", "narrator", "realism", "mud", "outcasts"],
-      "speakers": ["twain", "wheeler"],
+      "speakers": ["twain", "wheeler", "parson"],
       "text": "Before Twain, American writers had an inferiority complex and copied British Latinate prose. Twain proved everyday American speech—dialect, rhythm, slang—is high art; dragged literature into the mud of real frontier life; made outcasts the moral heart; and exposed how storytelling is about power: a refined Eastern narrator thinks he controls the microphone until a deadpan vernacular sage steals it.",
       "responses": {
         "twain": "For a hundred years Boston and New York writers trembled lest London think them backwoods hicks, stuffing their pages with sixty-dollar British words. Foolishness! Real American art lives in the actual rhythm and mud of ordinary folks—miners, river pilots, tavern storytellers. Let a stiff Eastern narrator think he holds the microphone, then watch an unhurried deadpan local quietly take the whole show away from him.",
-        "wheeler": "I don't hold much with sixty-dollar Eastern words myself, stranger. You just tell a thing straight, keep a solemn face, and never laugh at your own yarn—that's the only proper way to tell a story."
+        "wheeler": "I don't hold much with sixty-dollar Eastern words myself, stranger. You just tell a thing straight, keep a solemn face, and never laugh at your own yarn—that's the only proper way to tell a story.",
+        "parson": "The plain speech of honest working folk often rings truer than the high-flown Latinate sermons of Boston seminaries! Out here in the dust and mud of Angel's Camp, folks have zero patience for putting on airs."
       },
       "unlocks": ["know_vernacular_frame"]
     },
@@ -208,11 +281,12 @@
       "source": "lecture_notes",
       "title": "The Four Archetypes of Twain's America",
       "tags": ["archetype", "archetypes", "easterner", "tenderfoot", "city slicker", "vernacular sage", "raconteur", "deadpan", "gambler", "hustler", "pedigree", "politicians", "parody"],
-      "speakers": ["twain", "pete"],
+      "speakers": ["twain", "pete", "hiram"],
       "text": "Twain's America revolves around four archetypes: (1) The Pretentious Easterner / Tenderfoot with fifty-dollar words and zero street sense; (2) The Vernacular Sage / Hometown Raconteur armed with deadpan delivery (Simon Wheeler, Jim); (3) The Inveterate Gambler / Hustler addicted to the angle who always has a blind spot (Jim Smiley, Tom Sawyer); and (4) The Animal with a Pedigree parodying political grandstanding (Andrew Jackson the bull-pup, Dan'l Webster the frog).",
       "responses": {
         "twain": "Look around this camp and you'll spot all four American creatures I keep in my inkwell: the stiff Eastern Tenderfoot drowning in big words, the deadpan Vernacular Sage who traps him by the stove, the restless Gambler who thinks he can out-hustle fate, and scruffy critters bearing the pompous names of great politicians.",
-        "pete": "This whole camp's a theater of types, friend—city tenderfoots with shiny boots, old stove-side yarn-spinners who never crack a smile, and gamblers who can't watch a beetle cross a plank without laying odds."
+        "pete": "This whole camp's a theater of types, friend—city tenderfoots with shiny boots, old stove-side yarn-spinners who never crack a smile, and gamblers who can't watch a beetle cross a plank without laying odds.",
+        "hiram": "I see every American type cross my storefront—Eastern tenderfoots with fifty-dollar vocabularies, quiet deadpan locals like Simon Wheeler, and restless gamblers like Smiley naming mud-frogs after U.S. Senators!"
       },
       "unlocks": ["know_archetypes"]
     },
@@ -220,29 +294,14 @@
       "id": "lecture_moral_backbone_syllabus",
       "source": "lecture_notes",
       "title": "From Merrymount & Irving to Apess, Douglass, and Twain's Moral Scalpel",
-      "tags": ["apess", "douglass", "frederick douglass", "william apess", "hypocrisy", "slavery", "sivilization", "irving", "brom bones", "ichabod crane", "benjamin franklin", "thomas morton", "bradford", "puritans", "mercy otis warren", "yankee doodle", "trojan horse", "laughter", "damned human race", "moral"],
+      "tags": ["apess", "douglass", "frederick douglass", "william apess", "hypocrisy", "slavery", "sivilization", "irving", "brom bones", "ichabod crane", "benjamin franklin", "thomas morton", "bradford", "puritans", "mercy otis warren", "yankee doodle", "trojan horse", "laughter", "damned human race", "moral", "religion", "christian"],
       "speakers": ["twain", "parson"],
       "text": "Twain stands on an American lineage running from Thomas Morton mocking Bradford's Puritans, Franklin's hoaxes and Madam Knight's dialect ear, Mercy Otis Warren and 'Yankee Doodle' reclaiming rustic insults, and Washington Irving's Brom Bones defeating snobby Ichabod Crane, all the way to William Apess ('An Indian's Looking-Glass') and Frederick Douglass exposing 'Christian civilization' as a mask for racism and slavery. Twain uses comedy as a Trojan horse—dropping defenses with laughter before delivering the moral truth: 'Against the assault of laughter, nothing can stand.'",
       "responses": {
         "twain": "Don't mistake a funny yarn for lightweight business. From old Merrymount pranksters and Ben Franklin's hoaxes to Washington Irving pitting rough Brom Bones against snobby Ichabod Crane, American humor has always poked holes in the high-and-mighty. And when you read William Apess or Frederick Douglass holding a mirror up to 'civilized' hypocrisy and slavery—that's the fire underneath my jokes. Preach at folks and they bolt the door; make 'em laugh and their guard drops, and against the assault of laughter, nothing can stand.",
-        "parson": "True Christian charity requires looking honestly in the mirror—without pride or hypocrisy. I fear too many call themselves 'civilized' while forgetting mercy toward their fellow man."
+        "parson": "You speak a hard truth, friend. Men like William Apess and Frederick Douglass held up a fierce looking-glass to 'Christian civilization'—showing how easily church clothes and polite manners can mask greed, cruelty, and slavery. Real morality comes from a humble heart, not from looking respectable. That quiet gentleman in white at the tavern said nearly the same thing!"
       },
       "unlocks": ["know_moral_lineage"]
-    },
-    {
-      "id": "town_angels_camp_ambience",
-      "source": "town_lore",
-      "title": "Gold-Rush Angel's Camp, Big Flume, and the Frog Pond",
-      "tags": ["angels camp", "angel's camp", "calaveras", "gold rush", "gold", "town", "explore", "pond", "frog pond", "swamp", "pines", "aspen", "creek", "general store", "flume", "where", "directions"],
-      "speakers": ["gus", "hiram", "pete", "jed", "parson"],
-      "text": "Angel's Camp in Calaveras County is a bustling Gold Rush mining camp in 1850 along Angels Creek. Main Street hosts the old dilapidated tavern, Hiram's General Store & Assayer, the unfinished wooden Big Flume spanning the creek, Parson Walker's camp-meeting tent and Smiley's corral to the south, and beyond the creek bridge at the eastern edge of town lies a quiet frog pond shaded by Sierra pines and trembling aspens.",
-      "responses": {
-        "gus": "Angel's Camp ain't much to look at—red dust, crooked boardwalks, and miners spending dust faster'n they pan it. We've got Hiram's General Store next door, the unfinished Big Flume up the creek, Parson Walker's meeting tent south of the road, and if you wander past the creek bridge toward the pines and aspens on the far edge of camp, it's mighty quiet out by the frog pond.",
-        "hiram": "Welcome to Calaveras General Store & Assayer! Everything a miner or traveler needs—gold pans, cornmeal, tin teaspoons, quail shot, candles, tobacco, and brass compasses. Just look over the shelves or ask me what you need.",
-        "pete": "Gold fever brought half the world to Angels Creek in '49! Look at that half-built Big Flume overhead—everybody's chasing a fortune, and half of 'em end up poorer than when they left the East. Follow the trail past the bridge under the pines and aspens if you want peace from all the racket.",
-        "jed": "Careful wandering Angel's Camp with forty dollars in your pocket, stranger. Jim Smiley's right outside on Main Street with that little lattice box of his, looking for a fresh bet!"
-      },
-      "unlocks": []
     }
   ]
 }
