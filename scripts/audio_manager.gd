@@ -119,7 +119,7 @@ func _fill_sfx() -> void:
 			if el >= dur:
 				_sfx_queue.remove_at(idx)
 			else:
-				var t := el / max(0.001, dur)
+				var t: float = el / maxf(0.001, dur)
 				var freq: float = lerpf(float(note["freq"]), float(note["end_freq"]), t)
 				var env := (1.0 - t) * minf(1.0, t * 18.0)
 				var ph: float = float(note.get("ph", 0.0)) + dt * freq * TAU

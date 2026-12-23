@@ -271,12 +271,12 @@ func _build_bm25_index() -> void:
 			if not seen.has(tok):
 				seen[tok] = true
 				doc_freqs[tok] = int(doc_freqs.get(tok, 0)) + 1
-	avg_doc_len = max(1.0, float(total_len) / max(1.0, float(chunks.size())))
+	avg_doc_len = maxf(1.0, float(total_len) / maxf(1.0, float(chunks.size())))
 
 func retrieve(query: String, npc_id: String, top_k: int = 3) -> Array:
 	var q_tokens := _tokenize(query, true)
 	var q_lower := query.to_lower()
-	var n_docs := float(max(1, chunks.size()))
+	var n_docs: float = float(maxi(1, chunks.size()))
 	var k1 := 1.4
 	var b := 0.72
 	var scored: Array = []
@@ -321,7 +321,7 @@ func retrieve(query: String, npc_id: String, top_k: int = 3) -> Array:
 
 	scored.sort_custom(func(a, b_item): return a["score"] > b_item["score"])
 	var results: Array = []
-	for i in range(min(top_k, scored.size())):
+	for i in range(mini(top_k, scored.size())):
 		if scored[i]["score"] > 0.15:
 			results.append(scored[i])
 	return results
@@ -632,7 +632,7 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 	) % [String(persona["name"]), String(persona["role"]), String(persona["voice"]), context_block]
 
 	var history: Array = conversation_history.get(npc_id, [])
-	var recent_slice: Array = history.slice(max(0, history.size() - 6), history.size())
+	var recent_slice: Array = history.slice(maxi(0, history.size() - 6), history.size())
 	return {
 		"system": system_prompt,
 		"recent": recent_slice,

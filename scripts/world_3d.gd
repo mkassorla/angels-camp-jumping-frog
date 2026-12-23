@@ -400,7 +400,7 @@ func _build_tavern() -> void:
 	_add_cyl(t, 0.04, 0.04, 10.6, Vector3(-18.5, 0.24, -17.85), _mats["brass"], false, Vector3(0, 0, PI * 0.5))
 	_add_box(t, Vector3(9.8, 2.3, 0.45), Vector3(-18.5, 1.2, -21.5), _mats["wood_dark"])
 	for bx in [-22.4, -21.4, -20.4, -19.4, -18.4, -17.4, -16.4, -15.4, -14.4]:
-		_add_cyl(t, 0.07, 0.10, 0.42, Vector3(bx, 1.80, -21.3), _mats["glass_amber"] if int(abs(bx * 10)) % 2 == 0 else _mats["glass_green"])
+		_add_cyl(t, 0.07, 0.10, 0.42, Vector3(bx, 1.80, -21.3), _mats["glass_amber"] if int(absf(float(bx) * 10.0)) % 2 == 0 else _mats["glass_green"])
 	# Whiskey kegs behind bar
 	_add_cyl(t, 0.38, 0.38, 0.72, Vector3(-24.2, 0.48, -20.5), _mats["wood"], true, Vector3(PI * 0.5, 0, 0))
 	_add_cyl(t, 0.38, 0.38, 0.72, Vector3(-24.2, 1.20, -20.5), _mats["wood"], false, Vector3(PI * 0.5, 0, 0))

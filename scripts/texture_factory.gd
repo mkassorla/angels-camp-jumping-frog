@@ -10,8 +10,8 @@ static func _hash2(x: int, y: int, seed_v: int = 0) -> float:
 	return float(n) / 2147483647.0
 
 static func _smooth_noise(fx: float, fy: float, seed_v: int = 0) -> float:
-	var ix := int(floor(fx))
-	var iy := int(floor(fy))
+	var ix: int = int(floorf(fx))
+	var iy: int = int(floorf(fy))
 	var tx := fx - float(ix)
 	var ty := fy - float(iy)
 	tx = tx * tx * (3.0 - 2.0 * tx)
@@ -48,9 +48,9 @@ static func get_wood_planks(key: String, base: Color, horizontal: bool = true, p
 				col = col.darkened(0.48)
 			# Staggered vertical board joint + subtle nail heads
 			var joint_u := (p_idx * 47 + 23) % sz
-			if abs(u - joint_u) <= 1:
+			if absi(u - joint_u) <= 1:
 				col = col.darkened(0.42)
-			elif abs(u - ((joint_u + 5) % sz)) <= 1 and abs(local_v - plank_w * 0.5) <= 1.5:
+			elif absi(u - ((joint_u + 5) % sz)) <= 1 and absf(local_v - plank_w * 0.5) <= 1.5:
 				col = col.darkened(0.55)
 			img.set_pixel(x, y, col)
 	img.generate_mipmaps()
@@ -216,8 +216,8 @@ static func get_window_glow() -> ImageTexture:
 	var frame := Color(0.24, 0.15, 0.09)
 	for y in range(sz):
 		for x in range(sz):
-			var border := x < 9 or x >= sz - 9 or y < 9 or y >= sz - 9
-			var mullion := abs(x - sz / 2) < 4 or abs(y - sz / 2) < 4
+			var border: bool = x < 9 or x >= sz - 9 or y < 9 or y >= sz - 9
+			var mullion: bool = absi(x - sz / 2) < 4 or absi(y - sz / 2) < 4
 			if border or mullion:
 				img.set_pixel(x, y, frame)
 			else:
@@ -321,7 +321,7 @@ static func get_face_texture(npc_id: String, skin: Color, eye_col: Color, brow_c
 			if ny > 0.35:
 				col = col.darkened((ny - 0.35) * 0.22)
 			# Subtle nose bridge shadow
-			if abs(x - 64) < 4 and y > 54 and y < 74:
+			if absi(x - 64) < 4 and y > 54 and y < 74:
 				col = col.darkened(0.08)
 			img.set_pixel(x, y, col)
 

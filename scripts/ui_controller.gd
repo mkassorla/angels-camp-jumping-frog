@@ -1587,7 +1587,7 @@ class _ContestStage extends Control:
 		# Spilled quail shot pellets after Smiley turns Dan'l upside down!
 		if _shot_spilled:
 			for sx in [-22, -14, -6, 3, 11, 19, -10, 6, 15, 24]:
-				draw_circle(Vector2(_danl_x + float(sx), 126.0 + float(abs(sx) % 5)), 3.0, Color(0.24, 0.26, 0.30))
+				draw_circle(Vector2(_danl_x + float(sx), 126.0 + float(absi(int(sx)) % 5)), 3.0, Color(0.24, 0.26, 0.30))
 
 	func _draw_frog(pos: Vector2, heavy: bool, air: float, shrug: float, spin: float, base_col: Color) -> void:
 		draw_set_transform(pos, spin, Vector2.ONE)
@@ -1876,7 +1876,7 @@ class _FrogCatchStage extends Control:
 	func _update_stats() -> void:
 		if _stats_lbl:
 			var left := maxi(0, TARGET_SLUGGISH - _sluggish_caught)
-			_stats_lbl.text = "Sluggish Left: %d  •  Time: %ds" % [left, int(ceil(_time_left))]
+			_stats_lbl.text = "Sluggish Left: %d  •  Time: %ds" % [left, int(ceilf(_time_left))]
 
 	func _gui_input(event: InputEvent) -> void:
 		if not _active:
