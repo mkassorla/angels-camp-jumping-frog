@@ -1,5 +1,5 @@
 extends Node3D
-class_name World3D
+class_name CampWorld3D
 
 const TAVERN_BOUNDS := Rect2(-26.0, -22.0, 18.0, 18.0) # x, z, w, d
 const STORE_BOUNDS := Rect2(4.0, -21.0, 16.0, 17.0)

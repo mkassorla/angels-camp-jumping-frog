@@ -1,6 +1,6 @@
 extends Node3D
 
-var world: World3D
+var world: CampWorld3D
 var player: Player3D
 var rag: RAGEngine
 var audio_mgr: AudioManager
@@ -12,7 +12,7 @@ var hotspots: Array = [] # Array of Dictionaries {id, pos, radius, prompt}
 var active_target: Dictionary = {}
 
 func _ready() -> void:
-	world = World3D.new()
+	world = CampWorld3D.new()
 	add_child(world)
 
 	audio_mgr = AudioManager.new()
