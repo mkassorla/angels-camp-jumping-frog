@@ -110,69 +110,88 @@ func _build_sculpted_character() -> void:
 	var hair_col := Color(0.32, 0.22, 0.14)
 	var coat_mat: StandardMaterial3D
 	var sleeve_mat: StandardMaterial3D
-	var pants_mat := _mat(Color(0.26, 0.21, 0.16), 0.9, 0.0, TextureFactory.get_fabric("pants_wool", Color(0.26, 0.21, 0.16), Color(0.20, 0.16, 0.12)))
-	var boot_mat := _mat(Color(0.18, 0.11, 0.06), 0.65)
-	var shirt_mat := _mat(Color(0.93, 0.90, 0.82), 0.88)
+	# Authentic Gold-Rush old faded blue denim jeans for mining-camp locals!
+	var denim_tex := TextureFactory.get_denim("denim_" + npc_id, 0.25 if npc_id in ["pete", "jed", "wheeler"] else 0.10)
+	var pants_mat := _mat(Color.WHITE, 0.92, 0.0, denim_tex)
+	var boot_mat := _mat(Color(0.24, 0.15, 0.08), 0.78)
+	var shirt_mat := _mat(Color(0.92, 0.88, 0.78), 0.90)
 	var brass_mat := _mat(Color(0.86, 0.70, 0.26), 0.30, 0.80)
 	var skin_mat := _mat(skin_col, 0.78)
-	var belt_mat := _mat(Color(0.22, 0.13, 0.07), 0.65)
+	var belt_mat := _mat(Color(0.24, 0.14, 0.07), 0.72)
 
 	var has_stache := false
 	var has_beard := false
 	var has_glasses := false
+	var is_formal_coat := false
+	var has_suspenders := false
+	var has_neckerchief := false
 	var torso_scale := Vector3(1.0, 1.0, 0.82)
 
 	match npc_id:
 		"twain":
+			# The ONE guy in a spotless white suit — stands out naturally in a camp of flannel & denim!
 			var linen := TextureFactory.get_fabric("twain_linen", Color(0.96, 0.95, 0.90), Color(0.88, 0.86, 0.80))
 			coat_mat = _mat(Color.WHITE, 0.82, 0.0, linen)
 			sleeve_mat = coat_mat
 			pants_mat = coat_mat
 			hair_col = Color(0.95, 0.95, 0.97)
 			has_stache = true
+			is_formal_coat = true
 		"wheeler":
-			var vest_tex := TextureFactory.get_fabric("wheeler_vest", Color(0.54, 0.44, 0.34), Color(0.42, 0.33, 0.25))
-			coat_mat = _mat(Color.WHITE, 0.88, 0.0, vest_tex)
-			sleeve_mat = shirt_mat
+			# Faded blue-gray & cream flannel work shirt + suspenders + old denim jeans!
+			var flannel_w := TextureFactory.get_fabric("wheeler_flannel", Color(0.46, 0.52, 0.56), Color(0.22, 0.26, 0.30), true)
+			coat_mat = _mat(Color.WHITE, 0.92, 0.0, flannel_w)
+			sleeve_mat = coat_mat
 			hair_col = Color(0.82, 0.82, 0.84)
-			torso_scale = Vector3(1.28, 1.0, 1.15) # Plump, round Simon Wheeler!
+			has_suspenders = true
+			torso_scale = Vector3(1.26, 1.0, 1.14)
 		"smiley":
-			var brocade := TextureFactory.get_fabric("smiley_vest", Color(0.58, 0.14, 0.18), Color(0.42, 0.09, 0.12))
-			coat_mat = _mat(Color.WHITE, 0.72, 0.0, brocade)
-			sleeve_mat = shirt_mat
+			# Rugged gold/burgundy flannel shirt + worn camp gambler vest + dusty denim jeans!
+			var flannel_s := TextureFactory.get_fabric("smiley_flannel", Color(0.56, 0.18, 0.18), Color(0.26, 0.10, 0.09), true)
+			coat_mat = _mat(Color.WHITE, 0.88, 0.0, flannel_s)
+			sleeve_mat = _mat(Color.WHITE, 0.90, 0.0, TextureFactory.get_fabric("smiley_slv", Color(0.84, 0.78, 0.66), Color(0.56, 0.18, 0.18), true))
 			hair_col = Color(0.28, 0.18, 0.11)
 			has_stache = true
 		"hiram":
-			var green_vest := TextureFactory.get_fabric("hiram_vest", Color(0.20, 0.40, 0.27), Color(0.14, 0.30, 0.20))
-			coat_mat = _mat(Color.WHITE, 0.84, 0.0, green_vest)
-			sleeve_mat = shirt_mat
+			# Forest-green plaid flannel shirt + suspenders + worn denim jeans!
+			var flannel_h := TextureFactory.get_fabric("hiram_flannel", Color(0.22, 0.42, 0.28), Color(0.10, 0.20, 0.13), true)
+			coat_mat = _mat(Color.WHITE, 0.90, 0.0, flannel_h)
+			sleeve_mat = coat_mat
 			hair_col = Color(0.45, 0.36, 0.26)
 			has_glasses = true
+			has_suspenders = true
 		"parson":
-			var black_wool := TextureFactory.get_fabric("parson_coat", Color(0.15, 0.15, 0.18), Color(0.10, 0.10, 0.12))
-			coat_mat = _mat(Color.WHITE, 0.86, 0.0, black_wool)
+			# Dusty frontier circuit-preacher black frock coat over dark worn denim!
+			var black_wool := TextureFactory.get_fabric("parson_coat", Color(0.16, 0.16, 0.18), Color(0.10, 0.10, 0.12))
+			coat_mat = _mat(Color.WHITE, 0.88, 0.0, black_wool)
 			sleeve_mat = coat_mat
-			pants_mat = coat_mat
 			hair_col = Color(0.64, 0.62, 0.60)
 			has_beard = true
+			is_formal_coat = true
 		"gus":
-			var brown_vest := TextureFactory.get_fabric("gus_vest", Color(0.36, 0.25, 0.17), Color(0.26, 0.18, 0.12))
-			coat_mat = _mat(Color.WHITE, 0.86, 0.0, brown_vest)
-			sleeve_mat = shirt_mat
+			# Warm tan/brown plaid flannel shirt + canvas bar apron + old denim jeans!
+			var flannel_g := TextureFactory.get_fabric("gus_flannel", Color(0.58, 0.42, 0.28), Color(0.32, 0.20, 0.12), true)
+			coat_mat = _mat(Color.WHITE, 0.90, 0.0, flannel_g)
+			sleeve_mat = coat_mat
 			hair_col = Color(0.34, 0.24, 0.16)
 			has_stache = true
 		"pete":
-			var plaid := TextureFactory.get_fabric("pete_plaid", Color(0.68, 0.20, 0.16), Color(0.18, 0.12, 0.10), true)
-			coat_mat = _mat(Color.WHITE, 0.90, 0.0, plaid)
+			# Classic deep red-and-black lumberjack plaid flannel + suspenders + old faded denim jeans!
+			var plaid := TextureFactory.get_fabric("pete_plaid", Color(0.68, 0.18, 0.14), Color(0.14, 0.10, 0.09), true)
+			coat_mat = _mat(Color.WHITE, 0.92, 0.0, plaid)
 			sleeve_mat = coat_mat
 			hair_col = Color(0.68, 0.66, 0.63)
 			has_stache = true
 			has_beard = true
+			has_suspenders = true
 		_:
-			var tan_vest := TextureFactory.get_fabric("jed_vest", Color(0.55, 0.41, 0.24), Color(0.42, 0.30, 0.17))
-			coat_mat = _mat(Color.WHITE, 0.88, 0.0, tan_vest)
-			sleeve_mat = shirt_mat
+			# Miner Jed: ochre/rust plaid flannel + red bandanna + old faded denim jeans!
+			var flannel_j := TextureFactory.get_fabric("jed_flannel", Color(0.68, 0.44, 0.20), Color(0.34, 0.18, 0.09), true)
+			coat_mat = _mat(Color.WHITE, 0.92, 0.0, flannel_j)
+			sleeve_mat = coat_mat
 			hair_col = Color(0.34, 0.22, 0.13)
+			has_suspenders = true
+			has_neckerchief = true
 
 	var hair_mat := _mat(hair_col, 0.85)
 
@@ -201,38 +220,41 @@ func _build_sculpted_character() -> void:
 	_add_cyl(torso, 0.29, 0.24, 0.64, Vector3(0, 0.04, 0), coat_mat)
 	# Rounded shoulders
 	_add_sphere(torso, 0.28, Vector3(0, 0.26, 0), coat_mat, Vector3(1.18, 0.52, 0.95))
-	# Coat tails / flared jacket skirt
-	var skirt_h := 0.34 if (npc_id == "twain" or npc_id == "parson") else 0.18
-	_add_cyl(torso, 0.25, 0.29, skirt_h, Vector3(0, -0.26 - skirt_h * 0.25, 0), coat_mat)
-	# Leather belt & brass buckle
-	_add_cyl(torso, 0.255, 0.255, 0.07, Vector3(0, -0.22, 0), belt_mat)
-	_add_box(torso, Vector3(0.10, 0.08, 0.05), Vector3(0, -0.22, 0.25), brass_mat)
-	# Crisp front shirt V & collar
-	_add_cyl(torso, 0.13, 0.07, 0.34, Vector3(0, 0.22, 0.15), shirt_mat)
-	# Coat lapels & brass buttons
-	_add_box(torso, Vector3(0.08, 0.30, 0.04), Vector3(-0.11, 0.20, 0.24), coat_mat, Vector3(0, 0, -0.24))
-	_add_box(torso, Vector3(0.08, 0.30, 0.04), Vector3(0.11, 0.20, 0.24), coat_mat, Vector3(0, 0, 0.24))
-	for by in [0.02, -0.09]:
-		_add_sphere(torso, 0.022, Vector3(0, by, 0.26), brass_mat)
+	# Only formal coats (Twain & Parson) get coat tails; flannel shirts tuck cleanly into denim jeans!
+	if is_formal_coat:
+		_add_cyl(torso, 0.25, 0.29, 0.34, Vector3(0, -0.34, 0), coat_mat)
+		_add_cyl(torso, 0.13, 0.07, 0.34, Vector3(0, 0.22, 0.15), shirt_mat)
+		_add_box(torso, Vector3(0.08, 0.30, 0.04), Vector3(-0.11, 0.20, 0.24), coat_mat, Vector3(0, 0, -0.24))
+		_add_box(torso, Vector3(0.08, 0.30, 0.04), Vector3(0.11, 0.20, 0.24), coat_mat, Vector3(0, 0, 0.24))
+	else:
+		# Denim jeans waistband + flannel shirt front placket & wooden buttons!
+		_add_cyl(torso, 0.25, 0.26, 0.14, Vector3(0, -0.30, 0), pants_mat)
+		_add_box(torso, Vector3(0.05, 0.52, 0.03), Vector3(0, 0.06, 0.25), coat_mat)
+		for by in [0.22, 0.08, -0.06]:
+			_add_sphere(torso, 0.018, Vector3(0, by, 0.27), _mat(Color(0.86, 0.80, 0.66)))
+
+	# Worn leather belt & brass buckle
+	_add_cyl(torso, 0.258, 0.258, 0.07, Vector3(0, -0.23, 0), belt_mat)
+	_add_box(torso, Vector3(0.10, 0.08, 0.05), Vector3(0, -0.23, 0.255), brass_mat)
+
+	# Rugged suspenders & miner neckerchief
+	if has_suspenders:
+		_add_box(torso, Vector3(0.045, 0.58, 0.04), Vector3(-0.13, 0.07, 0.245), belt_mat)
+		_add_box(torso, Vector3(0.045, 0.58, 0.04), Vector3(0.13, 0.07, 0.245), belt_mat)
+	if has_neckerchief:
+		_add_cyl(torso, 0.15, 0.18, 0.11, Vector3(0, 0.36, 0.03), _mat(Color(0.72, 0.18, 0.14)))
 
 	# Character-specific clothing details
 	if npc_id == "twain":
-		# Classic black string tie
 		_add_box(torso, Vector3(0.045, 0.22, 0.04), Vector3(0, 0.22, 0.25), _mat(Color(0.12, 0.11, 0.11)))
 		_add_box(torso, Vector3(0.14, 0.035, 0.04), Vector3(0, 0.31, 0.25), _mat(Color(0.12, 0.11, 0.11)))
-	elif npc_id == "wheeler":
-		# Suspenders
-		_add_box(torso, Vector3(0.045, 0.56, 0.04), Vector3(-0.13, 0.06, 0.24), belt_mat)
-		_add_box(torso, Vector3(0.045, 0.56, 0.04), Vector3(0.13, 0.06, 0.24), belt_mat)
 	elif npc_id == "gus":
-		# Barkeeper's white linen apron
+		# Rugged canvas barkeeper apron over flannel & denim
 		_add_cyl(torso, 0.26, 0.28, 0.62, Vector3(0, -0.32, 0.06), shirt_mat)
 	elif npc_id == "parson":
-		# White clerical collar
 		_add_cyl(torso, 0.125, 0.13, 0.08, Vector3(0, 0.39, 0.01), _mat(Color(0.97, 0.97, 0.98)))
 	elif npc_id == "smiley":
-		# Gold pocket-watch chain draped across waistcoat!
-		_add_box(torso, Vector3(0.18, 0.02, 0.02), Vector3(0.08, -0.05, 0.26), brass_mat, Vector3(0, 0, -0.25))
+		_add_box(torso, Vector3(0.18, 0.02, 0.02), Vector3(0.08, -0.05, 0.265), brass_mat, Vector3(0, 0, -0.25))
 
 	# ---- SCULPTED ARMS & HANDS ----
 	var arm_x := 0.34 * torso_scale.x

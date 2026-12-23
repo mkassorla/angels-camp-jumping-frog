@@ -92,7 +92,8 @@ func _build_avatar() -> void:
 	var vest_mat := StandardMaterial3D.new()
 	vest_mat.albedo_texture = TextureFactory.get_fabric("player_vest", Color(0.76, 0.68, 0.54), Color(0.64, 0.55, 0.42))
 	var pants_mat := StandardMaterial3D.new()
-	pants_mat.albedo_color = Color(0.25, 0.20, 0.15)
+	pants_mat.albedo_texture = TextureFactory.get_denim("player_denim", 0.18)
+	pants_mat.roughness = 0.92
 	var skin_mat := StandardMaterial3D.new()
 	skin_mat.albedo_color = Color(0.92, 0.78, 0.64)
 	var hat_mat := StandardMaterial3D.new()

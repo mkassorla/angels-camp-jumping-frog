@@ -238,7 +238,7 @@ static func get_fabric(key: String, base: Color, stripe_col: Color, plaid: bool 
 	var img := Image.create_empty(sz, sz, false, Image.FORMAT_RGBA8)
 	for y in range(sz):
 		for x in range(sz):
-			var weave := ((x + y) % 2) * 0.035 - 0.017
+			var weave := ((x + y) % 2) * 0.04 - 0.02
 			var col := Color(
 				clampf(base.r + weave, 0.02, 1.0),
 				clampf(base.g + weave, 0.02, 1.0),
@@ -246,10 +246,48 @@ static func get_fabric(key: String, base: Color, stripe_col: Color, plaid: bool 
 				1.0
 			)
 			if plaid:
-				if (x % 16) < 4 or (y % 16) < 4:
-					col = col.lerp(stripe_col, 0.55)
+				var vx := (x % 16)
+				var vy := (y % 16)
+				var in_v := vx < 5
+				var in_h := vy < 5
+				if in_v and in_h:
+					col = col.lerp(stripe_col.darkened(0.25), 0.72)
+				elif in_v or in_h:
+					col = col.lerp(stripe_col, 0.50)
+				# Fine accent flannel pinstripe
+				if vx == 10 or vy == 10:
+					col = col.lerp(Color(0.92, 0.88, 0.78), 0.25)
 			elif (x % 8) == 0:
-				col = col.lerp(stripe_col, 0.28)
+				col = col.lerp(stripe_col, 0.24)
+			img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+static func get_denim(key: String = "old_denim", faded: float = 0.0) -> ImageTexture:
+	if _cache.has(key):
+		return _cache[key]
+	var sz := 64
+	var img := Image.create_empty(sz, sz, false, Image.FORMAT_RGBA8)
+	var indigo := Color(0.18, 0.28, 0.44).lerp(Color(0.36, 0.45, 0.56), faded)
+	var thread := Color(0.46, 0.54, 0.64)
+	for y in range(sz):
+		for x in range(sz):
+			# Classic diagonal denim twill + dusty Gold-Rush wear
+			var twill := 1.0 if ((x + y) % 4 == 0) else 0.0
+			var wear := (_smooth_noise(float(x) * 0.14, float(y) * 0.14, key.hash() & 0xff) - 0.5) * 0.16
+			var dust := _hash2(x, y, 49) * 0.05
+			var col := indigo.lerp(thread, twill * 0.24)
+			col = Color(
+				clampf(col.r + wear + dust * 0.9, 0.05, 1.0),
+				clampf(col.g + wear + dust * 0.7, 0.05, 1.0),
+				clampf(col.b + wear * 0.8 + dust * 0.3, 0.08, 1.0),
+				1.0
+			)
+			# Subtle copper-thread vertical outseam
+			if x == 31 or x == 32:
+				col = col.lerp(Color(0.76, 0.52, 0.24), 0.45)
 			img.set_pixel(x, y, col)
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)

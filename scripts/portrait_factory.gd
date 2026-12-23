@@ -45,34 +45,54 @@ static func get_portrait(npc_id: String) -> ImageTexture:
 			hair = Color(0.95, 0.95, 0.97)
 			eye_c = Color(0.28, 0.42, 0.56)
 		"wheeler":
-			coat = Color(0.54, 0.44, 0.34)
+			coat = Color(0.46, 0.52, 0.56)
 			hair = Color(0.82, 0.82, 0.84)
 			eye_c = Color(0.34, 0.42, 0.36)
 		"smiley":
-			coat = Color(0.58, 0.15, 0.18)
+			coat = Color(0.56, 0.18, 0.18)
 			hair = Color(0.28, 0.18, 0.11)
 			eye_c = Color(0.32, 0.24, 0.16)
 		"hiram":
-			coat = Color(0.20, 0.42, 0.28)
+			coat = Color(0.22, 0.42, 0.28)
 			hair = Color(0.45, 0.36, 0.26)
 			eye_c = Color(0.26, 0.38, 0.44)
 		"parson":
-			coat = Color(0.14, 0.14, 0.17)
+			coat = Color(0.15, 0.15, 0.18)
 			hair = Color(0.62, 0.60, 0.58)
 			eye_c = Color(0.26, 0.36, 0.48)
 		"gus":
-			coat = Color(0.36, 0.26, 0.18)
+			coat = Color(0.58, 0.42, 0.28)
 			hair = Color(0.34, 0.24, 0.16)
 		"pete":
-			coat = Color(0.70, 0.20, 0.16)
+			coat = Color(0.68, 0.18, 0.14)
 			hair = Color(0.68, 0.65, 0.62)
 		_:
-			coat = Color(0.56, 0.42, 0.24)
+			coat = Color(0.68, 0.44, 0.20)
 			hair = Color(0.36, 0.24, 0.14)
 
-	# Shoulders & Coat
+	# Shoulders & Flannel / Coat
 	_ellipse(img, 64, 126, 48, 34, coat)
-	_ellipse(img, 64, 124, 18, 28, shirt)
+	# Authentic plaid flannel crisscross lines for the mining-camp locals!
+	if npc_id in ["wheeler", "smiley", "hiram", "gus", "pete", "jed"]:
+		var plaid_dark := coat.darkened(0.48)
+		for py in range(92, 128):
+			for px in range(16, 112):
+				var nx := float(px - 64) / 48.0
+				var ny := float(py - 126) / 34.0
+				if nx * nx + ny * ny <= 1.0:
+					if (px % 14) < 4 or (py % 14) < 4:
+						_blend(img, px, py, Color(plaid_dark.r, plaid_dark.g, plaid_dark.b, 0.55))
+		# Open flannel collar & wooden shirt buttons
+		_ellipse(img, 64, 96, 11, 7, skin.darkened(0.12))
+		_ellipse(img, 64, 108, 2, 2, Color(0.88, 0.82, 0.68))
+		_ellipse(img, 64, 119, 2, 2, Color(0.88, 0.82, 0.68))
+		if npc_id in ["wheeler", "hiram", "pete", "jed"]:
+			_rect(img, 45, 97, 6, 31, Color(0.28, 0.16, 0.08))
+			_rect(img, 77, 97, 6, 31, Color(0.28, 0.16, 0.08))
+		if npc_id == "jed":
+			_ellipse(img, 64, 96, 16, 6, Color(0.74, 0.18, 0.14)) # Red miner bandanna!
+	else:
+		_ellipse(img, 64, 124, 18, 28, shirt)
 	# Lapels / Coat details
 	if npc_id == "twain":
 		# Crisp black string tie & lapels
