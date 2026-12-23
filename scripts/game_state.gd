@@ -80,12 +80,6 @@ const ITEMS: Dictionary = {
 		"desc": "A brass needle compass for keeping your bearings in the Sierra foothills.",
 		"price": 5,
 		"sellable": true
-	},
-	"pond_frog": {
-		"name": "Champion Pond Jumper",
-		"desc": "The single strongest wild bullfrog you kept after frog-catching beneath the pines and aspens.",
-		"price": 0,
-		"sellable": false
 	}
 }
 
@@ -117,8 +111,8 @@ const ACHIEVEMENTS: Dictionary = {
 
 	# Exploration
 	"loc_frog_pond": {"points": 200, "category": "Exploration", "label": "Found the Frog Pond at the edge of town beneath the pines and aspens"},
-	"pond_first_catch": {"points": 75, "category": "Exploration", "label": "Caught your first Calaveras bullfrog off the shaded pond dock"},
-	"pond_master_catcher": {"points": 150, "category": "Exploration", "label": "Bullfrog Wrangler: Caught 8 or more frogs in one round at the Frog Pond"},
+	"pond_first_catch": {"points": 75, "category": "Exploration", "label": "Scooped your first sluggish mud-frog out of the Frog Pond"},
+	"pond_master_catcher": {"points": 150, "category": "Exploration", "label": "Cleared all the sluggish frogs from the pond, leaving only the Champion Jumper for Smiley to catch"},
 	"loc_all_camp": {"points": 100, "category": "Exploration", "label": "Explored every landmark of Gold-Rush Angel's Camp"},
 
 	# Literary & Story Knowledge (RAG Conversations)
@@ -140,6 +134,7 @@ var unlocked_achievements: Dictionary = {}
 var discovered_locations: Dictionary = {"main_street": true}
 var picked_bar_teaspoon: bool = false
 var side_wagers_won: Dictionary = {} # "nag", "bug", "birds"
+var pond_cleared_for_champion: bool = false
 var best_frog_catch: int = 0
 var total_frogs_caught: int = 0
 

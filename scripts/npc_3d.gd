@@ -396,7 +396,8 @@ func start_frog_fetch() -> void:
 		Vector3(41.5, 0.0, -11.5)
 	]
 	_wp_idx = 0
-	_catch_wait = 14.0
+	# If player left only the fast Champion Jumper in the pond, Smiley takes even longer chasing it in the mud!
+	_catch_wait = 24.0 if GameState.pond_cleared_for_champion else 16.0
 
 func hurry_smiley_back() -> void:
 	if npc_id != "smiley" or _fetch_state == "home":

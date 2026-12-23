@@ -331,6 +331,8 @@ func get_greeting(npc_id: String) -> String:
 		if GameState.contest_state == GameState.CONTEST_FETCHING:
 			return "Hold on now—I'm off to the swamp to catch you a frog! Mind my lattice box!"
 		elif GameState.contest_state == GameState.CONTEST_READY:
+			if GameState.pond_cleared_for_champion:
+				return "*steps back wide-eyed cupping a gleaming, spring-loaded bullfrog* Blame my cats, stranger—the whole pond was cleared clean out except for THIS monster jumper! Set him alongside Dan'l with his fore-paws even, and tell me when you're ready for the word!"
 			return "*steps back breathless with a lively green swamp frog cupped in his hands* All right, stranger! Got you a fine swamp frog right here! Set him alongside Dan'l with his fore-paws even, and tell me when you're ready for the word!"
 		elif GameState.contest_state == GameState.CONTEST_WON:
 			return "*still staring in disbelief at Dan'l Webster and the spilled quail shot* Why, blame my cats! Five pound of lead shot! You pulled a slick one on Jim Smiley, stranger—I'll give you that much!"
@@ -396,15 +398,6 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 			GameState.reset_wager_for_retry()
 			return "That's the spirit! I've got Dan'l right here in his lattice box again. Tell me what you make of him—and if you've got forty dollars, we've got a bet!"
 		return "Dan'l's undefeated! Say 'rematch' if you'd like to try your luck again for forty dollars."
-
-	# If player caught the Champion Pond Jumper and challenges Smiley directly with their own frog!
-	if GameState.has_item("pond_frog") and (low.find("my frog") != -1 or low.find("own frog") != -1 or low.find("pond frog") != -1 or low.find("caught a frog") != -1 or low.find("brought a frog") != -1 or low.find("jumper") != -1):
-		if GameState.money < 40:
-			return "Whoa—that's a lively wild jumper you caught! Come back when you've got $40 in your pocket and we'll match him against Dan'l Webster!"
-		GameState.adjust_money(-40)
-		GameState.wager_on_table = 40
-		contest_requested.emit()
-		return "Well now—look at the legs on that pond jumper you caught! Mighty fine wild frog, stranger! Put your forty dollars right alongside mine, set his fore-paws even with Dan'l—One, two, three, JUMP!"
 
 	var mentions_frog := low.find("frog") != -1
 	var asks_for_frog := false

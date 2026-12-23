@@ -984,9 +984,6 @@ func open_dialogue(npc_id: String, npc_name: String, greeting: String) -> void:
 	elif npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
 		_dlg_extra_btn.text = "Start Jumping Contest!"
 		_dlg_extra_btn.visible = true
-	elif npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_IDLE and GameState.has_item("pond_frog"):
-		_dlg_extra_btn.text = "Race My Pond Frog ($40)"
-		_dlg_extra_btn.visible = true
 
 	_dialogue_panel.visible = true
 	_sync_modal_state()
@@ -1041,14 +1038,6 @@ func _on_dlg_extra_pressed() -> void:
 	elif _active_npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
 		close_all_modals()
 		start_contest_requested.emit()
-	elif _active_npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_IDLE and GameState.has_item("pond_frog"):
-		if GameState.money < 40:
-			_dlg_log.append_text("[color=#f2d17b][b]Jim Smiley:[/b][/color] You'll need $40 in your pocket to match that pond frog against Dan'l Webster!\n\n")
-		else:
-			GameState.adjust_money(-40)
-			GameState.wager_on_table = 40
-			close_all_modals()
-			start_contest_requested.emit()
 
 func open_store() -> void:
 	close_all_modals()
@@ -1310,9 +1299,13 @@ func open_frog_catching() -> void:
 	close_all_modals()
 	_frog_catch_panel.visible = true
 	_frog_play_btn.visible = true
-	_frog_play_btn.text = "Dip Net & Catch Frogs! (25s)"
-	_frog_stats_lbl.text = "Best Catch: %d" % GameState.best_frog_catch
-	_frog_caption.text = "Cool shade from Sierra pines and trembling aspens falls over the emerald lily pads. Click popping bullfrogs to scoop them in your dip-net (catch 8+ in 25 seconds for a Bullfrog Wrangler bonus!)."
+	_frog_play_btn.text = "Clear Out Sluggish Frogs! (30s)"
+	if GameState.pond_cleared_for_champion:
+		_frog_stats_lbl.text = "✓ Champion Frog Ready in Pond!"
+		_frog_caption.text = "Only the glistening Champion Jumper remains on the lily pads beneath the pines and aspens—waiting for whoever comes to catch you a frog! (Play again anytime for fun.)"
+	else:
+		_frog_stats_lbl.text = "Sluggish Frogs Remaining: 8"
+		_frog_caption.text = "Scoop up all 8 sluggish mud-frogs—and LEAVE the gleaming Golden Champion Jumper in the pond so only the finest jumper in Calaveras County is left!"
 	_frog_stage.reset_idle()
 	_sync_modal_state()
 
@@ -1511,10 +1504,12 @@ class _ContestStage extends Control:
 		elif _t < 5.2:
 			var p := clampf((_t - 3.1) / 2.1, 0.0, 1.0)
 			if _danl_heavy:
-				# Player's swamp frog hops cheerfully across the boards with kicking hind legs!
-				_player_x = lerpf(110.0, 560.0, p)
+				# Player's swamp frog hops cheerfully across the boards (even farther if you left only the Champion Jumper!)
+				var dest_x := 645.0 if GameState.pond_cleared_for_champion else 560.0
+				var arc_h := 72.0 if GameState.pond_cleared_for_champion else 52.0
+				_player_x = lerpf(110.0, dest_x, p)
 				_player_air = absf(sin(p * PI * 3.0))
-				_player_y = 205.0 - _player_air * 52.0
+				_player_y = 205.0 - _player_air * arc_h
 				# Dan'l Webster gives a heave, hysts up his shoulders like a Frenchman, and sits solid as an anvil!
 				_danl_x = 110.0 + sin(p * PI * 2.0) * 3.0
 				_danl_shrug = maxf(0.0, sin(p * PI))
@@ -1524,7 +1519,10 @@ class _ContestStage extends Control:
 				if _phase == 1 and p > 0.35:
 					_phase = 2
 					if _audio: _audio.play_thud()
-				_caption.text = "Your swamp frog hops right off! Dan'l Webster gives a mighty heave, hysts up his shoulders like a Frenchman—and sits planted solid as an anvil!"
+				if GameState.pond_cleared_for_champion:
+					_caption.text = "Your Champion Pond Jumper rockets clean across the tavern floor while Dan'l Webster hysts up his shoulders like a Frenchman—planted solid as an anvil!"
+				else:
+					_caption.text = "Your swamp frog hops right off! Dan'l Webster gives a mighty heave, hysts up his shoulders like a Frenchman—and sits planted solid as an anvil!"
 			else:
 				# Unweighted Dan'l Webster leaps sky-high whirling like a doughnut!
 				_danl_x = lerpf(110.0, 610.0, p)
@@ -1532,10 +1530,14 @@ class _ContestStage extends Control:
 				_danl_y = 105.0 - _danl_air * 86.0
 				_danl_spin = p * TAU
 				_danl_shrug = 0.0
-				_player_x = lerpf(110.0, 340.0, p)
+				var p_dest := 575.0 if GameState.pond_cleared_for_champion else 340.0
+				_player_x = lerpf(110.0, p_dest, p)
 				_player_air = absf(sin(p * PI * 2.0))
-				_player_y = 205.0 - _player_air * 38.0
-				_caption.text = "Dan'l Webster springs sky-high, whirling through the air like a doughnut, and lands flat-footed far ahead of your swamp frog!"
+				_player_y = 205.0 - _player_air * (62.0 if GameState.pond_cleared_for_champion else 38.0)
+				if GameState.pond_cleared_for_champion:
+					_caption.text = "What a race! Your Champion Pond Jumper nearly catches him, yet unweighted Dan'l Webster whirls like a doughnut and edges it out by a hair!"
+				else:
+					_caption.text = "Dan'l Webster springs sky-high, whirling through the air like a doughnut, and lands flat-footed far ahead of your swamp frog!"
 		elif not _resolved:
 			_danl_air = 0.0
 			_danl_shrug = 0.0
@@ -1551,7 +1553,7 @@ class _ContestStage extends Control:
 				_caption.text = "YOU WON $40! You smile and say, \"Well, I don't see no p'ints about that frog better'n any other frog.\" Behind you, Smiley lifts Dan'l upside down—\"Why, blame my cats, if he don't weigh five pound!\"—and out pours a double handful of quail shot!"
 			else:
 				GameState.set_contest_state(GameState.CONTEST_LOST)
-				var extra := " Even your finest wild pond jumper couldn't beat Dan'l Webster's three months of education!" if GameState.has_item("pond_frog") else ""
+				var extra := " Even the Champion Jumper you left in the pond fell an inch short of Dan'l Webster's three months of education!" if GameState.pond_cleared_for_champion else ""
 				_caption.text = "JIM SMILEY WINS!" + extra + " Dan'l Webster outjumped your frog fair and square. Smiley pockets the $40 with a grin. (Talk to Smiley to try a rematch anytime.)"
 			_close_btn.visible = true
 
@@ -1578,8 +1580,9 @@ class _ContestStage extends Control:
 		draw_circle(Vector2(_player_x, 224), 16.0, Color(0, 0, 0, 0.25))
 
 		# Illustrated animated bullfrogs!
+		var player_col := Color(0.76, 0.72, 0.18) if GameState.pond_cleared_for_champion else Color(0.30, 0.64, 0.26)
 		_draw_frog(Vector2(_danl_x, _danl_y), _danl_heavy, _danl_air, _danl_shrug, _danl_spin, Color(0.24, 0.54, 0.20))
-		_draw_frog(Vector2(_player_x, _player_y), false, _player_air, 0.0, 0.0, Color(0.30, 0.64, 0.26))
+		_draw_frog(Vector2(_player_x, _player_y), false, _player_air, 0.0, 0.0, player_col)
 
 		# Spilled quail shot pellets after Smiley turns Dan'l upside down!
 		if _shot_spilled:
@@ -1820,15 +1823,18 @@ class _SideWagerStage extends Control:
 			draw_line(pos, pos + Vector2(-10, -10 + flap), col.darkened(0.2), 4.0)
 			draw_line(pos, pos + Vector2(6, -12 - flap), col.darkened(0.2), 4.0)
 
-# ---------------- INTERACTIVE FROG-CATCHING MINI-GAME AT THE POND DOCK ----------------
+# ---------------- INTERACTIVE FROG-CATCHING MINI-GAME: CLEAR SLUGGISH FROGS, LEAVE THE CHAMPION! ----------------
 class _FrogCatchStage extends Control:
+	const TARGET_SLUGGISH := 8
 	var _active: bool = false
-	var _time_left: float = 25.0
-	var _catches: int = 0
+	var _time_left: float = 30.0
+	var _sluggish_caught: int = 0
 	var _spawn_cd: float = 0.4
+	var _champ_pad: int = 5
+	var _champ_hop_cd: float = 2.0
 	var _t: float = 0.0
 	var _pads: Array = []
-	var _frogs: Array = [] # {pad_idx, life, max_life, golden}
+	var _frogs: Array = [] # Sluggish frogs: {pad_idx, life}
 	var _ripples: Array = [] # {pos, age, col, label}
 	var _stats_lbl: Label
 	var _caption: Label
@@ -1837,43 +1843,57 @@ class _FrogCatchStage extends Control:
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		# Normalized lily-pad coordinates across the shaded pond
 		_pads = [
 			Vector2(0.16, 0.34), Vector2(0.36, 0.26), Vector2(0.58, 0.30), Vector2(0.80, 0.34),
-			Vector2(0.22, 0.64), Vector2(0.45, 0.56), Vector2(0.68, 0.62), Vector2(0.85, 0.72),
-			Vector2(0.32, 0.82), Vector2(0.56, 0.82)
+			Vector2(0.22, 0.64), Vector2(0.48, 0.54), Vector2(0.68, 0.62), Vector2(0.85, 0.72),
+			Vector2(0.32, 0.82), Vector2(0.58, 0.82)
 		]
 
 	func reset_idle() -> void:
 		_active = false
 		_frogs.clear()
 		_ripples.clear()
+		_champ_pad = 5
 		queue_redraw()
 
 	func start_game(stats: Label, cap: Label, btn: Button, aud: AudioManager) -> void:
 		_active = true
-		_time_left = 25.0
-		_catches = 0
-		_spawn_cd = 0.25
+		_time_left = 30.0
+		_sluggish_caught = 0
+		_spawn_cd = 0.2
+		_champ_pad = 5
+		_champ_hop_cd = 1.8
 		_frogs.clear()
 		_ripples.clear()
 		_stats_lbl = stats
 		_caption = cap
 		_play_btn = btn
 		_audio = aud
-		_caption.text = "Click bullfrogs as they pop onto the lily pads! Rare Golden Hoppers count as +2!"
+		_caption.text = "Scoop up all 8 dull sluggish mud-frogs—DO NOT scoop the gleaming Golden Champion Jumper! Leave the best frog in the pond for Smiley!"
 		_update_stats()
 		queue_redraw()
 
 	func _update_stats() -> void:
 		if _stats_lbl:
-			_stats_lbl.text = "Caught: %d  •  Time: %ds  •  Best: %d" % [_catches, int(ceil(_time_left)), GameState.best_frog_catch]
+			var left := maxi(0, TARGET_SLUGGISH - _sluggish_caught)
+			_stats_lbl.text = "Sluggish Left: %d  •  Time: %ds" % [left, int(ceil(_time_left))]
 
 	func _gui_input(event: InputEvent) -> void:
 		if not _active:
 			return
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			var click_p: Vector2 = event.position
+			# Check if player accidentally clicked the Golden Champion Jumper!
+			var cp := _pad_pos(_champ_pad)
+			if click_p.distance_to(cp) <= 34.0:
+				_time_left = maxf(1.0, _time_left - 2.0)
+				if _audio: _audio.play_thud()
+				_ripples.append({"pos": cp, "age": 0.0, "col": Color(1.0, 0.42, 0.30), "label": "Leave the best!"})
+				_move_champion()
+				_update_stats()
+				return
+
+			# Check if player scooped a sluggish mud-frog!
 			var hit_idx := -1
 			for i in range(_frogs.size()):
 				var f: Dictionary = _frogs[i]
@@ -1884,23 +1904,48 @@ class _FrogCatchStage extends Control:
 			if hit_idx != -1:
 				var caught: Dictionary = _frogs[hit_idx]
 				var fp2 := _pad_pos(int(caught["pad_idx"]))
-				var val := 2 if bool(caught["golden"]) else 1
 				_frogs.remove_at(hit_idx)
-				_catches += val
-				GameState.total_frogs_caught += val
-				if _catches > GameState.best_frog_catch:
-					GameState.best_frog_catch = _catches
+				_sluggish_caught += 1
+				GameState.total_frogs_caught += 1
+				if _sluggish_caught > GameState.best_frog_catch:
+					GameState.best_frog_catch = _sluggish_caught
 				GameState.unlock_achievement("pond_first_catch")
-				if _catches >= 8:
-					GameState.unlock_achievement("pond_master_catcher")
-				if _audio:
-					_audio.play_croak(0.45)
-					if val == 2:
-						_audio.play_coin()
-				_ripples.append({"pos": fp2, "age": 0.0, "col": Color(1.0, 0.90, 0.40), "label": "+%d!" % val})
-				_update_stats()
+				if _audio: _audio.play_croak(0.42)
+				_ripples.append({"pos": fp2, "age": 0.0, "col": Color(0.68, 0.96, 0.64), "label": "Scooped!"})
+				if _sluggish_caught >= TARGET_SLUGGISH:
+					_win_pond_clearing()
+				else:
+					_update_stats()
 			else:
 				_ripples.append({"pos": click_p, "age": 0.0, "col": Color(0.70, 0.92, 0.96), "label": ""})
+
+	func _win_pond_clearing() -> void:
+		_active = false
+		_frogs.clear()
+		_champ_pad = 5
+		GameState.pond_cleared_for_champion = true
+		GameState.unlock_achievement("pond_master_catcher")
+		if _audio: _audio.play_points()
+		if _stats_lbl:
+			_stats_lbl.text = "✓ Champion Frog Left in Pond!"
+		if _play_btn:
+			_play_btn.text = "Play Again (30s)"
+			_play_btn.visible = true
+		if _caption:
+			_caption.text = "WELL DONE! You cleared all 8 sluggish mud-frogs out of the pond—leaving ONLY the mighty Golden Champion Jumper waiting in the lily pads for Jim Smiley to catch for you!"
+
+	func _move_champion() -> void:
+		var occupied := {}
+		for f in _frogs:
+			occupied[int(f["pad_idx"])] = true
+		var free_pads: Array = []
+		for pi in range(_pads.size()):
+			if pi != _champ_pad and not occupied.has(pi):
+				free_pads.append(pi)
+		if not free_pads.is_empty():
+			_ripples.append({"pos": _pad_pos(_champ_pad), "age": 0.0, "col": Color(1.0, 0.88, 0.36), "label": ""})
+			_champ_pad = int(free_pads[randi() % free_pads.size()])
+			_ripples.append({"pos": _pad_pos(_champ_pad), "age": 0.0, "col": Color(1.0, 0.88, 0.36), "label": ""})
 
 	func _pad_pos(idx: int) -> Vector2:
 		var n: Vector2 = _pads[idx]
@@ -1908,11 +1953,10 @@ class _FrogCatchStage extends Control:
 
 	func _process(delta: float) -> void:
 		_t += delta
-		# Update splash ripples
 		var ri := _ripples.size() - 1
 		while ri >= 0:
 			_ripples[ri]["age"] += delta
-			if float(_ripples[ri]["age"]) > 0.75:
+			if float(_ripples[ri]["age"]) > 0.80:
 				_ripples.remove_at(ri)
 			ri -= 1
 
@@ -1927,33 +1971,34 @@ class _FrogCatchStage extends Control:
 			_frogs.clear()
 			_update_stats()
 			if _play_btn:
-				_play_btn.text = "Catch Again! (25s)"
+				_play_btn.text = "Try Again! (30s)"
 				_play_btn.visible = true
 			if _caption:
-				if _catches >= 8:
-					if not GameState.has_item("pond_frog"):
-						GameState.add_item("pond_frog", 1)
-					_caption.text = "Splendid catch! Out of %d bullfrogs, you kept the single strongest jumper (Champion Pond Jumper) in your satchel and released the rest back into the lily pads!" % _catches
-				else:
-					_caption.text = "Time's up! You scooped %d Calaveras bullfrogs (Best: %d) and released them back into the lily pads. Catch 8+ in one round to find a Champion Pond Jumper!" % [_catches, GameState.best_frog_catch]
+				_caption.text = "Time's up! You scooped %d of 8 sluggish frogs—try again to clear out every slow frog so only the Champion Jumper remains!" % _sluggish_caught
 			queue_redraw()
 			return
 
-		# Expire un-caught frogs
+		# Champion hops gracefully between lily pads!
+		_champ_hop_cd -= delta
+		if _champ_hop_cd <= 0.0:
+			_champ_hop_cd = randf_range(2.0, 3.2)
+			_move_champion()
+
+		# Expire un-caught sluggish frogs
 		var fi := _frogs.size() - 1
 		while fi >= 0:
 			_frogs[fi]["life"] -= delta
 			if float(_frogs[fi]["life"]) <= 0.0:
-				var ppos := _pad_pos(int(_frogs[fi]["pad_idx"]))
-				_ripples.append({"pos": ppos, "age": 0.0, "col": Color(0.65, 0.88, 0.90), "label": ""})
+				_ripples.append({"pos": _pad_pos(int(_frogs[fi]["pad_idx"])), "age": 0.0, "col": Color(0.65, 0.88, 0.90), "label": ""})
 				_frogs.remove_at(fi)
 			fi -= 1
 
-		# Spawn lively bullfrogs onto unoccupied lily pads
+		# Spawn sluggish mud-frogs on free pads
 		_spawn_cd -= delta
-		if _spawn_cd <= 0.0 and _frogs.size() < 4:
-			_spawn_cd = randf_range(0.55, 1.05)
-			var occupied := {}
+		var remaining_needed := TARGET_SLUGGISH - _sluggish_caught
+		if _spawn_cd <= 0.0 and _frogs.size() < mini(3, remaining_needed):
+			_spawn_cd = randf_range(0.50, 0.95)
+			var occupied := {_champ_pad: true}
 			for f in _frogs:
 				occupied[int(f["pad_idx"])] = true
 			var free_pads: Array = []
@@ -1962,18 +2007,15 @@ class _FrogCatchStage extends Control:
 					free_pads.append(pi)
 			if not free_pads.is_empty():
 				var chosen := int(free_pads[randi() % free_pads.size()])
-				var is_gold := randf() < 0.16
-				var max_l := 1.45 if is_gold else randf_range(1.9, 2.7)
-				_frogs.append({"pad_idx": chosen, "life": max_l, "max_life": max_l, "golden": is_gold})
+				_frogs.append({"pad_idx": chosen, "life": randf_range(2.2, 3.1)})
 				_ripples.append({"pos": _pad_pos(chosen), "age": 0.0, "col": Color(0.65, 0.92, 0.85), "label": ""})
 
 		_update_stats()
 		queue_redraw()
 
 	func _draw() -> void:
-		# Deep shaded emerald Frog Pond water
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.10, 0.33, 0.36))
-		# Soft overhanging pine & golden aspen foliage shade corners!
+		# Pine & golden aspen shade corners
 		draw_circle(Vector2(28, 24), 78.0, Color(0.08, 0.24, 0.13, 0.85))
 		draw_circle(Vector2(size.x - 30, 20), 74.0, Color(0.76, 0.68, 0.22, 0.72))
 		draw_circle(Vector2(size.x - 85, 12), 54.0, Color(0.42, 0.56, 0.22, 0.72))
@@ -1983,37 +2025,42 @@ class _FrogCatchStage extends Control:
 		for i in range(_pads.size()):
 			var pp := _pad_pos(i) + Vector2(sin(_t * 1.2 + float(i)) * 2.5, cos(_t * 1.1 + float(i)) * 1.8)
 			draw_circle(pp, 26.0, Color(0.18, 0.48, 0.22))
-			draw_circle(pp + Vector2(12, -6), 7.5, Color(0.10, 0.33, 0.36)) # Lily notch
+			draw_circle(pp + Vector2(12, -6), 7.5, Color(0.10, 0.33, 0.36))
 			if i % 3 == 0:
 				draw_circle(pp + Vector2(-9, -7), 6.5, Color(0.98, 0.84, 0.88))
 
-		# Water ripples & "+1!" catch popups
+		# Water ripples & floating feedback labels
 		for rp in _ripples:
-			var a := float(rp["age"]) / 0.75
+			var a := float(rp["age"]) / 0.80
 			var c: Color = rp["col"]
 			draw_arc(rp["pos"], 12.0 + a * 38.0, 0, TAU, 24, Color(c.r, c.g, c.b, (1.0 - a) * 0.75), 2.0)
 			var lbl := String(rp["label"])
 			if not lbl.is_empty():
-				draw_string(ThemeDB.fallback_font, rp["pos"] + Vector2(-12, -16 - a * 26.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.92, 0.42, 1.0 - a))
+				draw_string(ThemeDB.fallback_font, rp["pos"] + Vector2(-34, -18 - a * 24.0), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(c.r, c.g, c.b, 1.0 - a))
 
-		# Popping Calaveras bullfrogs on lily pads!
+		# Always draw the gleaming Golden Champion Jumper (LEAVE HIM IN THE POND!)
+		var champ_p := _pad_pos(_champ_pad)
+		_draw_pond_frog(champ_p, true, absf(sin(_t * 5.0)) * 7.0)
+		draw_string(ThemeDB.fallback_font, champ_p + Vector2(-38, 28), "BEST JUMPER", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.90, 0.42))
+
+		# Draw sluggish mud-frogs (SCOOP THESE!)
 		for f in _frogs:
 			var fp := _pad_pos(int(f["pad_idx"]))
-			var golden := bool(f["golden"])
-			var body_c := Color(0.95, 0.76, 0.18) if golden else Color(0.24, 0.60, 0.22)
-			var dark_c := body_c.darkened(0.38)
-			var hop := absf(sin(_t * 6.0 + float(f["pad_idx"]))) * 4.0
-			var p := fp + Vector2(0, -hop)
-			# Folded hind thighs + webbed feet
-			draw_circle(p + Vector2(-13, 6), 8.5, dark_c)
-			draw_circle(p + Vector2(13, 6), 8.5, dark_c)
-			# Rounded mottled frog torso & pale throat
-			draw_circle(p, 14.0, body_c)
-			draw_circle(p + Vector2(0, 4), 9.0, Color(0.86, 0.88, 0.56))
-			draw_circle(p + Vector2(-4, -3), 3.0, dark_c)
-			draw_circle(p + Vector2(5, -2), 2.5, dark_c)
-			# Bulging golden frog eyes!
-			for ex in [-6.5, 6.5]:
-				draw_circle(p + Vector2(ex, -12), 5.2, body_c)
-				draw_circle(p + Vector2(ex, -12), 3.6, Color(0.98, 0.86, 0.22))
-				draw_circle(p + Vector2(ex, -12), 1.8, Color(0.06, 0.06, 0.08))
+			_draw_pond_frog(fp, false, absf(sin(_t * 3.0 + float(f["pad_idx"]))) * 2.0)
+
+	func _draw_pond_frog(fp: Vector2, is_champion: bool, hop: float) -> void:
+		var body_c := Color(0.92, 0.76, 0.20) if is_champion else Color(0.32, 0.44, 0.24)
+		var dark_c := body_c.darkened(0.40)
+		var p := fp + Vector2(0, -hop)
+		if is_champion:
+			draw_arc(fp, 24.0 + sin(_t * 4.0) * 2.5, 0, TAU, 24, Color(1.0, 0.90, 0.42, 0.65), 2.0)
+		draw_circle(p + Vector2(-13, 6), 8.5, dark_c)
+		draw_circle(p + Vector2(13, 6), 8.5, dark_c)
+		draw_circle(p, 14.0, body_c)
+		draw_circle(p + Vector2(0, 4), 9.0, Color(0.94, 0.92, 0.62) if is_champion else Color(0.68, 0.70, 0.48))
+		draw_circle(p + Vector2(-4, -3), 3.0, dark_c)
+		draw_circle(p + Vector2(5, -2), 2.5, dark_c)
+		for ex in [-6.5, 6.5]:
+			draw_circle(p + Vector2(ex, -12), 5.2, body_c)
+			draw_circle(p + Vector2(ex, -12), 3.6, Color(0.98, 0.88, 0.25))
+			draw_circle(p + Vector2(ex, -12), 1.8, Color(0.06, 0.06, 0.08))
