@@ -24,6 +24,7 @@ func _ready() -> void:
 	rag.response_ready.connect(_on_rag_response)
 	rag.smiley_sent_for_frog.connect(_on_smiley_sent_for_frog)
 	rag.contest_requested.connect(_on_contest_requested)
+	rag.side_wagers_requested.connect(func(): ui.open_side_wagers())
 
 	player = Player3D.new()
 	player.position = Vector3(-11.5, 0.0, 2.6)

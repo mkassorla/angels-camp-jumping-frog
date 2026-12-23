@@ -33,6 +33,7 @@ var _dlg_log: RichTextLabel
 var _dlg_input: LineEdit
 var _dlg_send_btn: Button
 var _dlg_extra_btn: Button
+var _dlg_side_btn: Button
 var _dlg_rag_panel: PanelContainer
 var _dlg_rag_text: RichTextLabel
 var _active_npc_id: String = ""
@@ -72,6 +73,12 @@ var _contest_stage: _ContestStage
 var _contest_caption: Label
 var _contest_close_btn: Button
 
+var _side_wager_panel: PanelContainer
+var _side_money_lbl: Label
+var _side_stage: _SideWagerStage
+var _side_caption: Label
+var _side_choices_box: VBoxContainer
+
 var _any_modal_open: bool = true
 
 func _ready() -> void:
@@ -85,6 +92,7 @@ func _ready() -> void:
 	_build_lattice_box_modal()
 	_build_info_modal()
 	_build_contest_modal()
+	_build_side_wager_modal()
 	_build_intro_modal()
 
 	GameState.score_changed.connect(_on_score_changed)
@@ -345,6 +353,13 @@ func _build_dialogue_modal() -> void:
 	_style_button(_dlg_extra_btn, true)
 	_dlg_extra_btn.pressed.connect(_on_dlg_extra_pressed)
 	header.add_child(_dlg_extra_btn)
+
+	_dlg_side_btn = Button.new()
+	_dlg_side_btn.text = "Side Wagers ($5)"
+	_dlg_side_btn.visible = false
+	_style_button(_dlg_side_btn)
+	_dlg_side_btn.pressed.connect(open_side_wagers)
+	header.add_child(_dlg_side_btn)
 
 	var close_btn := Button.new()
 	close_btn.text = "Leave (Esc)"
@@ -783,6 +798,63 @@ func _build_contest_modal() -> void:
 	_contest_close_btn.pressed.connect(close_all_modals)
 	vbox.add_child(_contest_close_btn)
 
+func _build_side_wager_modal() -> void:
+	_side_wager_panel = PanelContainer.new()
+	_side_wager_panel.anchor_left = 0.5
+	_side_wager_panel.anchor_right = 0.5
+	_side_wager_panel.anchor_top = 0.5
+	_side_wager_panel.anchor_bottom = 0.5
+	_side_wager_panel.offset_left = -410
+	_side_wager_panel.offset_right = 410
+	_side_wager_panel.offset_top = -280
+	_side_wager_panel.offset_bottom = 280
+	_side_wager_panel.visible = false
+	_side_wager_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.15, 0.11, 0.08, 0.99), Color(0.88, 0.68, 0.30), 12))
+	add_child(_side_wager_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	_side_wager_panel.add_child(vbox)
+
+	var top := HBoxContainer.new()
+	vbox.add_child(top)
+	var title := Label.new()
+	title.text = "Jim Smiley's Camp Side-Wagers ($5 Stakes)"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.40))
+	top.add_child(title)
+
+	_side_money_lbl = Label.new()
+	_side_money_lbl.add_theme_color_override("font_color", Color(0.60, 0.92, 0.58))
+	top.add_child(_side_money_lbl)
+
+	var close := Button.new()
+	close.text = "Close"
+	_style_button(close)
+	close.pressed.connect(close_all_modals)
+	top.add_child(close)
+
+	_side_stage = _SideWagerStage.new()
+	_side_stage.custom_minimum_size = Vector2(780, 190)
+	vbox.add_child(_side_stage)
+
+	_side_caption = Label.new()
+	_side_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_side_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_side_caption.custom_minimum_size = Vector2(0, 44)
+	_side_caption.add_theme_font_size_override("font_size", 14)
+	_side_caption.add_theme_color_override("font_color", Color(0.98, 0.93, 0.82))
+	vbox.add_child(_side_caption)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+	_side_choices_box = VBoxContainer.new()
+	_side_choices_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_side_choices_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(_side_choices_box)
+
 # ---------------- PUBLIC API ----------------
 
 func is_modal_open() -> bool:
@@ -810,13 +882,14 @@ func close_all_modals() -> void:
 	_box_panel.visible = false
 	_info_panel.visible = false
 	_contest_panel.visible = false
+	_side_wager_panel.visible = false
 	_active_npc_id = ""
 	_sync_modal_state()
 
 func _sync_modal_state() -> void:
 	var open := _intro_panel.visible or _dialogue_panel.visible or _store_panel.visible \
 		or _inv_panel.visible or _journal_panel.visible or _settings_panel.visible \
-		or _box_panel.visible or _info_panel.visible or _contest_panel.visible
+		or _box_panel.visible or _info_panel.visible or _contest_panel.visible or _side_wager_panel.visible
 	_any_modal_open = open
 	if open:
 		_interact_banner.visible = false
@@ -837,6 +910,7 @@ func open_dialogue(npc_id: String, npc_name: String, greeting: String) -> void:
 	_dlg_rag_text.text = "[i]RAG Context Inspector ready — ask a question to inspect retrieved BM25 chunks.[/i]"
 
 	_dlg_extra_btn.visible = false
+	_dlg_side_btn.visible = (npc_id == "smiley" and GameState.contest_state != GameState.CONTEST_FETCHING)
 	if npc_id == "hiram":
 		_dlg_extra_btn.text = "Browse Store"
 		_dlg_extra_btn.visible = true
@@ -1007,7 +1081,7 @@ func open_journal() -> void:
 		GameState.unlocked_achievements.size(),
 		GameState.ACHIEVEMENTS.size()
 	]
-	var categories := ["The Wager", "The Stranger in White", "Exploration", "Literary Knowledge"]
+	var categories := ["The Wager", "Side Wagers", "The Stranger in White", "Exploration", "Literary Knowledge"]
 	for cat in categories:
 		txt += "[b][color=#f2c96b]— %s —[/color][/b]\n" % cat
 		var found_any := false
@@ -1145,6 +1219,95 @@ func play_contest_sequence() -> void:
 	_contest_close_btn.visible = false
 	_sync_modal_state()
 	_contest_stage.start_race(GameState.danl_fed_quail_shot, _contest_caption, _contest_close_btn, audio_mgr)
+
+func open_side_wagers() -> void:
+	close_all_modals()
+	_side_wager_panel.visible = true
+	_side_stage.set_idle()
+	_side_caption.text = "Jim Smiley: \"Any way that suits the other man suits me—just so's there's a fair $5 bet on the table! Pick your side!\""
+	_refresh_side_wager_choices()
+	_sync_modal_state()
+
+func _refresh_side_wager_choices() -> void:
+	_side_money_lbl.text = "Your Pocket: $%d" % GameState.money
+	for c in _side_choices_box.get_children():
+		c.queue_free()
+
+	var busy := _side_stage.is_running()
+	var can_afford := GameState.money >= 5
+
+	_add_wager_card(
+		"1. The Fifteen-Minute Nag Race ($5)" + ("  ✓ Won" if GameState.side_wagers_won.has("nag") else ""),
+		"Smiley's coughing, asthmatic mare gets a 200-yard head start against Miner Jed's fast bay gelding. Who crosses the finish stand first?",
+		"Bet $5 on the Fifteen-Minute Nag",
+		"Bet $5 on the Fast Bay Gelding",
+		busy or not can_afford,
+		func(): _run_side_wager("nag", "nag"),
+		func(): _run_side_wager("nag", "gelding")
+	)
+	_add_wager_card(
+		"2. The Straddle-Bug Expedition ($5)" + ("  ✓ Won" if GameState.side_wagers_won.has("bug") else ""),
+		"A straddle-bug just started scuttling south. Smiley vows to time where it's bound—will he really follow it all the way to Mexico, or quit halfway?",
+		"Bet $5: Smiley Follows It to Mexico",
+		"Bet $5: Smiley Gives Up Halfway",
+		busy or not can_afford,
+		func(): _run_side_wager("bug", "mexico"),
+		func(): _run_side_wager("bug", "quit")
+	)
+	_add_wager_card(
+		"3. Two Birds Setting on a Fence ($5)" + ("  ✓ Played" if GameState.side_wagers_won.has("birds") else ""),
+		"A Blue Jay (left) and a Brown Sparrow (right) are perched on the corral fence. Which bird flies off first?",
+		"Bet $5 on Left Bird (Blue Jay)",
+		"Bet $5 on Right Bird (Sparrow)",
+		busy or not can_afford,
+		func(): _run_side_wager("birds", "left"),
+		func(): _run_side_wager("birds", "right")
+	)
+
+func _add_wager_card(title_t: String, desc_t: String, btn1_t: String, btn2_t: String, disabled: bool, cb1: Callable, cb2: Callable) -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.21, 0.15, 0.10), Color(0.56, 0.42, 0.22), 6))
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	card.add_child(vb)
+	var t := Label.new()
+	t.text = title_t
+	t.add_theme_font_size_override("font_size", 15)
+	t.add_theme_color_override("font_color", Color(0.98, 0.86, 0.48))
+	vb.add_child(t)
+	var d := Label.new()
+	d.text = desc_t
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.add_theme_font_size_override("font_size", 12)
+	d.add_theme_color_override("font_color", Color(0.88, 0.84, 0.74))
+	vb.add_child(d)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
+	var b1 := Button.new()
+	b1.text = btn1_t
+	b1.disabled = disabled
+	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_button(b1, true)
+	b1.pressed.connect(cb1)
+	row.add_child(b1)
+	var b2 := Button.new()
+	b2.text = btn2_t
+	b2.disabled = disabled
+	b2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_button(b2)
+	b2.pressed.connect(cb2)
+	row.add_child(b2)
+	_side_choices_box.add_child(card)
+
+func _run_side_wager(kind: String, choice: String) -> void:
+	if GameState.money < 5:
+		_side_caption.text = "You need at least $5 to place a side wager!"
+		return
+	if audio_mgr:
+		audio_mgr.play_coin()
+	_side_stage.start_wager(kind, choice, _side_caption, audio_mgr, func(): _refresh_side_wager_choices())
+	_refresh_side_wager_choices()
 
 func _get_mode_label() -> String:
 	match GameState.rag_mode:
@@ -1387,3 +1550,183 @@ class _ContestStage extends Control:
 		draw_circle(eye_p + Vector2(1.2, -1.8), 1.0, Color(1.0, 1.0, 1.0))
 
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+# ---------------- ANIMATED SIDE-WAGERS STAGE (NAG, STRADDLE-BUG, FENCE BIRDS) ----------------
+class _SideWagerStage extends Control:
+	var _kind: String = "idle" # "idle", "nag", "bug", "birds"
+	var _choice: String = ""
+	var _running: bool = false
+	var _resolved: bool = false
+	var _t: float = 0.0
+	var _bird_winner: String = "left"
+	var _caption: Label
+	var _audio: AudioManager
+	var _on_done: Callable
+
+	func is_running() -> bool:
+		return _running
+
+	func set_idle() -> void:
+		_kind = "idle"
+		_running = false
+		_resolved = false
+		queue_redraw()
+
+	func start_wager(kind: String, choice: String, cap: Label, aud: AudioManager, on_done: Callable) -> void:
+		_kind = kind
+		_choice = choice
+		_running = true
+		_resolved = false
+		_t = 0.0
+		_caption = cap
+		_audio = aud
+		_on_done = on_done
+		_bird_winner = "left" if randf() < 0.5 else "right"
+		match kind:
+			"nag":
+				_caption.text = "They're off! Miner Jed's fast bay gelding gives the Fifteen-Minute Nag a head start—and passes her easily mid-track..."
+			"bug":
+				_caption.text = "The little straddle-bug starts scuttling south down the dusty road—and Jim Smiley pulls his hat down and marches right behind it!"
+			"birds":
+				_caption.text = "Two little birds perch silently on the split-rail corral fence. Smiley watches like a hawk—which one will take flight first?"
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		if not _running:
+			return
+		_t += delta
+		var dur := 3.6 if _kind == "nag" else 3.2
+		if _kind == "nag" and _t > 2.0 and _t < dur:
+			_caption.text = "At the fag-end of the race, the Fifteen-Minute Nag gets desperate—coughing, sneezing, scattering her legs limber, and kicking up clouds of dust!"
+		elif _kind == "bug" and _t > 1.7 and _t < dur:
+			_caption.text = "Past Sonora, past the Sierra foothills, past the desert—Smiley refuses to quit until he finds out where that bug is bound!"
+		elif _kind == "birds" and _t > 1.8 and _t < dur:
+			var label := "Blue Jay (Left)" if _bird_winner == "left" else "Brown Sparrow (Right)"
+			_caption.text = "FLAP! The %s shoots off the corral fence into the Sierra sky!" % label
+
+		if _t >= dur and not _resolved:
+			_resolved = true
+			_running = false
+			_resolve_wager()
+			if _on_done.is_valid():
+				_on_done.call()
+		queue_redraw()
+
+	func _resolve_wager() -> void:
+		if _kind == "nag":
+			if _choice == "nag":
+				GameState.adjust_money(5)
+				GameState.side_wagers_won["nag"] = true
+				GameState.unlock_achievement("wager_nag_won")
+				if _audio: _audio.play_coin()
+				_caption.text = "YOU WIN $5! Just as in Twain's story, the Fifteen-Minute Nag sneezed her way across the finish stand a neck ahead!"
+			else:
+				GameState.adjust_money(-5)
+				if _audio: _audio.play_thud()
+				_caption.text = "SMILEY WINS $5! The fast bay gelding led halfway, then the wheezing Fifteen-Minute Nag burst past at the fag-end by a neck!"
+		elif _kind == "bug":
+			if _choice == "mexico":
+				GameState.adjust_money(5)
+				GameState.side_wagers_won["bug"] = true
+				GameState.unlock_achievement("wager_bug_won")
+				if _audio: _audio.play_coin()
+				_caption.text = "YOU WIN $5! Sure enough—Smiley followed that straddle-bug clean to the Mexico border just to settle the wager!"
+			else:
+				GameState.adjust_money(-5)
+				if _audio: _audio.play_thud()
+				_caption.text = "SMILEY WINS $5! Never underestimate Smiley's stubbornness—he marched right behind that straddle-bug all the way to Mexico!"
+		elif _kind == "birds":
+			GameState.side_wagers_won["birds"] = true
+			GameState.unlock_achievement("wager_birds_played")
+			if _choice == _bird_winner:
+				GameState.adjust_money(5)
+				if _audio: _audio.play_coin()
+				_caption.text = "YOU WIN $5! Your bird took flight first! Smiley laughs and slaps his knee—\"Fair and square, stranger!\""
+			else:
+				GameState.adjust_money(-5)
+				if _audio: _audio.play_thud()
+				_caption.text = "SMILEY WINS $5! The other bird beat yours off the fence—Smiley's uncommon lucky, ain't he?"
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		# Warm Gold-Rush Sierra sky & dusty ground backdrop
+		draw_rect(Rect2(0, 0, size.x, size.y * 0.56), Color(0.42, 0.56, 0.72))
+		draw_rect(Rect2(0, size.y * 0.42, size.x, size.y * 0.16), Color(0.88, 0.72, 0.48))
+		draw_rect(Rect2(0, size.y * 0.56, size.x, size.y * 0.44), Color(0.58, 0.45, 0.29))
+
+		if _kind == "idle":
+			draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 190, size.y * 0.5), "Choose one of Jim Smiley's famous $5 camp wagers below!", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.98, 0.94, 0.82))
+			return
+
+		if _kind == "nag":
+			# Race track & finish post
+			var fin_x := size.x - 85.0
+			draw_line(Vector2(fin_x, size.y * 0.48), Vector2(fin_x, size.y - 12), Color(0.96, 0.88, 0.65), 3.0)
+			draw_string(ThemeDB.fallback_font, Vector2(fin_x - 24, size.y * 0.44), "FINISH", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.88, 0.45))
+			var p := clampf(_t / 3.6, 0.0, 1.0)
+			# Gelding starts behind, overtakes mid-race, then Nag surges at the fag-end to win by a neck!
+			var gelding_x := lerpf(60.0, fin_x - 16.0, pow(p, 0.82))
+			var nag_x := lerpf(150.0, fin_x + 4.0, p * 0.55 + pow(p, 3.0) * 0.45)
+			_draw_mini_horse(Vector2(gelding_x, size.y * 0.66), Color(0.32, 0.18, 0.10), p * 18.0, false)
+			_draw_mini_horse(Vector2(nag_x, size.y * 0.84), Color(0.56, 0.34, 0.18), p * 22.0, p > 0.55)
+			draw_string(ThemeDB.fallback_font, Vector2(18, size.y * 0.68), "Bay Gelding", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.96, 0.92, 0.82))
+			draw_string(ThemeDB.fallback_font, Vector2(18, size.y * 0.86), "15-Min Nag", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.88, 0.50))
+
+		elif _kind == "bug":
+			var p := clampf(_t / 3.2, 0.0, 1.0)
+			# Desert cactus & MEXICO border signpost
+			var mx := size.x - 95.0
+			draw_rect(Rect2(mx, size.y * 0.42, 6, 65), Color(0.38, 0.24, 0.12))
+			draw_rect(Rect2(mx - 34, size.y * 0.42, 76, 22), Color(0.86, 0.78, 0.60))
+			draw_string(ThemeDB.fallback_font, Vector2(mx - 24, size.y * 0.42 + 16), "MEXICO", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.24, 0.14, 0.08))
+			# Scuttling black straddle-bug
+			var bx := lerpf(150.0, mx - 12.0, p)
+			var by := size.y * 0.80 + sin(_t * 14.0) * 2.0
+			draw_circle(Vector2(bx, by), 6.0, Color(0.10, 0.10, 0.12))
+			for lx in [-6, 0, 6]:
+				draw_line(Vector2(bx + lx, by), Vector2(bx + lx - 3, by + 7), Color(0.10, 0.10, 0.12), 1.5)
+			# Dogged Jim Smiley marching right behind it!
+			var sx := bx - 68.0
+			var sy := size.y * 0.72 - absf(sin(_t * 10.0)) * 4.0
+			draw_rect(Rect2(sx - 8, sy - 14, 16, 24), Color(0.56, 0.18, 0.18))
+			draw_circle(Vector2(sx, sy - 22), 7.5, Color(0.92, 0.78, 0.64))
+			draw_circle(Vector2(sx, sy - 28), 9.0, Color(0.18, 0.14, 0.12))
+
+		elif _kind == "birds":
+			# Split-rail wooden corral fence
+			draw_rect(Rect2(80, size.y * 0.64, size.x - 160, 10), Color(0.42, 0.28, 0.15))
+			draw_rect(Rect2(80, size.y * 0.80, size.x - 160, 10), Color(0.42, 0.28, 0.15))
+			for px in [110, size.x * 0.5, size.x - 110]:
+				draw_rect(Rect2(px - 6, size.y * 0.58, 12, 65), Color(0.30, 0.19, 0.10))
+			var fly_t := clampf((_t - 1.8) / 1.2, 0.0, 1.0)
+			var b1_pos := Vector2(size.x * 0.34, size.y * 0.64 - 11.0 - absf(sin(_t * 4.0)) * 3.0)
+			var b2_pos := Vector2(size.x * 0.66, size.y * 0.64 - 11.0 - absf(sin(_t * 4.0 + 1.5)) * 3.0)
+			if fly_t > 0.0:
+				if _bird_winner == "left":
+					b1_pos += Vector2(-fly_t * 140.0, -fly_t * 130.0)
+				else:
+					b2_pos += Vector2(fly_t * 140.0, -fly_t * 130.0)
+			_draw_mini_bird(b1_pos, Color(0.24, 0.44, 0.72), fly_t > 0.0 and _bird_winner == "left")
+			_draw_mini_bird(b2_pos, Color(0.62, 0.44, 0.26), fly_t > 0.0 and _bird_winner == "right")
+			draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.34 - 28, size.y * 0.94), "Blue Jay", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.92, 0.82))
+			draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.66 - 26, size.y * 0.94), "Sparrow", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.92, 0.82))
+
+	func _draw_mini_horse(pos: Vector2, col: Color, gallop: float, coughing: bool) -> void:
+		var bob := absf(sin(gallop)) * 4.0
+		var p := pos + Vector2(0, -bob)
+		draw_rect(Rect2(p.x - 16, p.y - 10, 32, 14), col)
+		draw_circle(p + Vector2(18, -12), 6.5, col)
+		draw_line(p + Vector2(-12, 4), p + Vector2(-12 + sin(gallop) * 6.0, 14), col.darkened(0.25), 3.0)
+		draw_line(p + Vector2(12, 4), p + Vector2(12 - sin(gallop) * 6.0, 14), col.darkened(0.25), 3.0)
+		if coughing:
+			draw_circle(p + Vector2(28, -12), 6.0, Color(0.94, 0.92, 0.88, 0.65))
+			draw_circle(p + Vector2(-24, 8), 8.0, Color(0.76, 0.62, 0.42, 0.55))
+
+	func _draw_mini_bird(pos: Vector2, col: Color, flying: bool) -> void:
+		draw_circle(pos, 9.0, col)
+		draw_circle(pos + Vector2(8, -5), 5.5, col.lightened(0.1))
+		draw_line(pos + Vector2(13, -5), pos + Vector2(18, -4), Color(0.95, 0.78, 0.22), 2.5)
+		if flying:
+			var flap := sin(_t * 28.0) * 14.0
+			draw_line(pos, pos + Vector2(-10, -10 + flap), col.darkened(0.2), 4.0)
+			draw_line(pos, pos + Vector2(6, -12 - flap), col.darkened(0.2), 4.0)

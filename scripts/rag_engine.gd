@@ -4,6 +4,7 @@ class_name RAGEngine
 signal response_ready(npc_id: String, reply_text: String, retrieved_chunks: Array, mode_used: String)
 signal smiley_sent_for_frog()
 signal contest_requested()
+signal side_wagers_requested()
 
 const STOPWORDS := {
 	"a": true, "an": true, "the": true, "is": true, "are": true, "was": true,
@@ -428,8 +429,13 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 	if low.find("point") != -1 or low.find("p'int") != -1 or low.find("any other frog") != -1 or low.find("better") != -1 or low.find("ordinary") != -1:
 		return "Maybe you don't see no p'ints about him, and maybe you do! Maybe you understand frogs, and maybe you ain't only an amateur, as it were. Anyways, I've got my opinion, and I'll risk forty dollars he can outjump any frog in Calaveras County."
 
+	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("race") != -1:
+		if low.find("nag") != -1 or low.find("mare") != -1 or low.find("horse") != -1 or low.find("bird") != -1 or low.find("fence") != -1 or low.find("straddle") != -1 or low.find("bug") != -1 or low.find("side") != -1:
+			side_wagers_requested.emit()
+			return "Ha! Now you're speaking my language! Any way that suits the other man suits me—step right up to the wagering board and pick your side!"
+
 	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("40") != -1 or low.find("forty") != -1 or low.find("challenge") != -1:
-		return "Ha! Now you're talking! I'll put up forty dollars right now that Dan'l Webster here can outjump any frog in Calaveras County. Course, it takes two frogs to hold a proper jumping match..."
+		return "Ha! Now you're talking! I'll put up forty dollars right now that Dan'l Webster here can outjump any frog in Calaveras County—or click 'Side Wagers' if you want a $5 warm-up on my mare, the fence birds, or a straddle-bug!"
 
 	return ""
 

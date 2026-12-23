@@ -91,6 +91,11 @@ const ACHIEVEMENTS: Dictionary = {
 	"story_teaspoon": {"points": 50, "category": "The Wager", "label": "Used a proper teaspoon just as in Mark Twain's story"},
 	"story_win_contest": {"points": 300, "category": "The Wager", "label": "Won the Calaveras County Jumping Frog Contest"},
 
+	# Side-Quests: Wagering Against Jim Smiley
+	"wager_nag_won": {"points": 100, "category": "Side Wagers", "label": "Won the $5 Fifteen-Minute Nag race by trusting Twain's story"},
+	"wager_bug_won": {"points": 100, "category": "Side Wagers", "label": "Won the $5 Straddle-Bug bet—Smiley really will follow it to Mexico"},
+	"wager_birds_played": {"points": 75, "category": "Side Wagers", "label": "Took Jim Smiley up on his famous 'Two Birds on a Fence' wager"},
+
 	# Mark Twain Easter Egg (4 required triggers + completion bonus)
 	"twain_mississippi": {"points": 150, "category": "The Stranger in White", "label": "Uncovered the Stranger's childhood along the Mississippi River"},
 	"twain_virginia_city": {"points": 150, "category": "The Stranger in White", "label": "Uncovered his work as a journalist in Virginia City"},
@@ -120,6 +125,7 @@ const ACHIEVEMENTS: Dictionary = {
 var unlocked_achievements: Dictionary = {}
 var discovered_locations: Dictionary = {"main_street": true}
 var picked_bar_teaspoon: bool = false
+var side_wagers_won: Dictionary = {} # "nag", "bug", "birds"
 
 # Hybrid RAG & App Settings (persisted locally to user://settings.cfg)
 var rag_mode: String = "local" # "local", "ollama", "gemini"
