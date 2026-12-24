@@ -136,19 +136,19 @@
     {
       "id": "rumor_stranger_in_white",
       "source": "town_lore",
-      "title": "Rumors About the Elusive Stranger in White in the Woods",
+      "title": "Rumors About the Elusive Stranger in White",
       "tags": ["stranger", "white suit", "pipe", "corncob", "mark twain", "clemens", "cabin", "woods", "porch", "rocking chair", "pines", "behind town", "gossip", "clues", "clue", "secrets", "secret", "easter egg", "interesting", "people", "who is here", "notebook"],
       "speakers": ["gus", "hiram", "parson", "jed", "pete"],
-      "text": "Locals around Angel's Camp occasionally glimpse an unusual traveler dressed in an immaculate white suit with wild white hair and a corncob pipe—too clean for a miner—who grew tired of saloon noise and took a secluded log cabin hidden deep in the pine woods behind town, where he sits rocking on the porch scribbling notes.",
+      "text": "Locals around Angel's Camp occasionally glimpse an unusual traveler dressed in an immaculate white suit with wild white hair and a corncob pipe—too clean for a miner—who disappears mysteriously out of town. Only Sluice-Box Pete panning by the Big Flume knows the secret trail to his hiding spot, and Pete only shares it with someone who helps him honor Andrew Jackson.",
       "responses": {
-        "gus": "Now and then a sharp-eyed feller in a spotless white suit slips in for coffee, listens to Simon Wheeler with a twinkle in his eye, and vanishes again. Too loud in here for his writing, he said—heard he's staying in an old log cabin hidden somewhere in the pines behind town.",
-        "hiram": "Funny thing—earlier this week a gentleman in an immaculate white linen suit bought Virginia tobacco for his corncob pipe. Spoke with a dry Missouri river drawl, then wandered off past the back of the buildings into the pine woods. Folks say there's a quiet cabin tucked back there.",
-        "parson": "I spoke briefly with a remarkably perceptive stranger dressed all in white—smoking a humble corncob pipe. He had piercing thoughts on 'civilized' hypocrisy, then bid me good day and vanished toward the quiet pine woods behind Main Street.",
-        "jed": "Every so often we spot a feller in a white suit strolling past the boardwalk—never touches a poker hand, just puffs a corncob pipe and listens. Bet he's hiding out in some secluded cabin back in the trees scribbling us all into a book!",
-        "pete": "Saw a gentleman in a white suit wandering near the back trail behind the tavern—way too clean for a miner! Told me he went bust mining silver in Nevada before taking up newspapering, and wanted a quiet porch in the pines to write."
+        "gus": "Now and then a sharp-eyed feller in a spotless white suit slips in for coffee, listens to Simon Wheeler with a twinkle in his eye, and vanishes completely. Nobody in my saloon knows where he's staying—try asking Sluice-Box Pete up by the Big Flume!",
+        "hiram": "Funny thing—earlier this week a gentleman in an immaculate white linen suit bought Virginia tobacco for his corncob pipe, spoke with a dry Missouri drawl, and vanished out of camp. Sluice-Box Pete up by the creek flume might know where he went.",
+        "parson": "I spoke briefly with a remarkably perceptive stranger dressed all in white—smoking a humble corncob pipe. He vanished before I could ask where he was lodging, though Sluice-Box Pete by the Big Flume keeps watch over the northern trails.",
+        "jed": "Every so often we spot a feller in a white suit strolling past the boardwalk—never touches a poker hand, just puffs a corncob pipe and disappears! Ask Sluice-Box Pete out by the Big Flume if you want to find him.",
+        "pete": "Saw that white-suited gentleman sneaking past the northern pines! Told me he went bust mining silver in Nevada before newspapering in Virginia City. Help an old '49er post an homage on Andrew Jackson's doghouse, and I'll show you the secret trail to where he's staying!"
       },
       "unlocks": [],
-      "followup": "If you slip between Angel's Tavern and the General Store and follow the faint footpath back into the dense pine woods behind town, you might stumble across a secluded log cabin with a porch rocking chair."
+      "followup": "Nobody on Main Street knows the secret way past the fallen pine thicket behind town—only Sluice-Box Pete out by the Big Flume knows how to reach the white-suited stranger, and he'll gladly show you once you help him honor Andrew Jackson!"
     },
     {
       "id": "rumor_frog_pond_trails",

@@ -99,6 +99,8 @@ func _update_nearest_interactable() -> void:
 	var best: Dictionary = {}
 
 	for n in npcs:
+		if n.npc_id == "twain" and GameState.dog_homage_quest_state != "complete":
+			continue
 		var d := _flat_dist(player.position, n.position)
 		if d <= n.interact_radius and d < best_dist:
 			best_dist = d
@@ -167,6 +169,8 @@ func _try_click_interact(screen_pos: Vector2) -> void:
 
 	# 1. Check if player clicked on an NPC (can click from up to 24m away to walk over & talk!)
 	for n in npcs:
+		if n.npc_id == "twain" and GameState.dog_homage_quest_state != "complete":
+			continue
 		if _flat_dist(player.position, n.position) > 24.0:
 			continue
 		var world_p: Vector3 = n.position + Vector3(0, 1.3, 0)

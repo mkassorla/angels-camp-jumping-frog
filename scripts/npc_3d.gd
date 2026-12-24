@@ -423,6 +423,10 @@ func is_away_fetching() -> bool:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if npc_id == "twain":
+		visible = (GameState.dog_homage_quest_state == "complete")
+		if not visible:
+			return
 	_refresh_nameplate()
 
 	var is_walking := (_fetch_state == "going_out" or _fetch_state == "returning")

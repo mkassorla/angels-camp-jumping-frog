@@ -30,6 +30,8 @@ var _wagon_bug: Node3D
 var _flume_splash: MeshInstance3D
 var _rocking_chair: Node3D
 var _dog_homage_note: Node3D
+var _woods_thicket: Node3D
+var _woods_blocker: StaticBody3D
 var _pond_frogs: Array = []
 var _aspen_crowns: Array = []
 var _chimney_smoke: Array = []
@@ -828,6 +830,25 @@ func _build_woods_cabin() -> void:
 	for wb in [Vector3(-22.8, 0.35, -35.0), Vector3(-8.5, 0.4, -39.0), Vector3(-11.0, 0.35, -30.0)]:
 		_add_sphere(cab, 0.85, wb, _mats["stone"], Vector3(1.3, 0.68, 1.1))
 
+	# Dense fallen-pine thicket & invisible barrier blocking the hidden woods trail until Sluice-Box Pete's homage quest is complete!
+	_woods_thicket = Node3D.new()
+	_woods_thicket.name = "WoodsThicketBarrier"
+	_add_cyl(_woods_thicket, 0.42, 0.48, 11.5, Vector3(-2.0, 0.48, -23.4), _mats["pine_trunk"], false, Vector3(0, 0.08, PI * 0.5))
+	_add_cyl(_woods_thicket, 0.34, 0.38, 9.0, Vector3(-2.4, 0.92, -24.1), _mats["wood_dark"], false, Vector3(0, -0.14, PI * 0.5))
+	for bx in [-6.0, -3.2, -0.4, 2.4]:
+		_add_sphere(_woods_thicket, 1.35, Vector3(bx, 1.1, -23.8), _mats["pine_leaf"], Vector3(1.2, 0.95, 1.1))
+	MeshBatcher.merge_into_single(_woods_thicket, [], "WoodsThicketMesh")
+	add_child(_woods_thicket)
+
+	_woods_blocker = StaticBody3D.new()
+	_woods_blocker.position = Vector3(-8.0, 2.0, -23.6)
+	var wcs := CollisionShape3D.new()
+	var wshape := BoxShape3D.new()
+	wshape.size = Vector3(72.0, 4.0, 1.4)
+	wcs.shape = wshape
+	_woods_blocker.add_child(wcs)
+	add_child(_woods_blocker)
+
 func _build_main_street_props() -> void:
 	# Town Notice Board with small shingled overhang
 	var nb := Vector3(-1.5, 0.0, -3.7)
@@ -945,7 +966,7 @@ func _batch_static_geometry() -> void:
 	for n in [
 		_tavern_roof, _store_roof, _bar_teaspoon_mesh, _danl_root,
 		_nag_root, _cow_root, _rooster_root, _tomcat_root,
-		_straddle_bug, _wagon_bug, _flume_splash, _rocking_chair, _dog_homage_note
+		_straddle_bug, _wagon_bug, _flume_splash, _rocking_chair, _dog_homage_note, _woods_thicket
 	]:
 		if n != null:
 			dynamic_excludes.append(n)
@@ -1001,6 +1022,13 @@ func _process(delta: float) -> void:
 		_bar_teaspoon_mesh.visible = not GameState.picked_bar_teaspoon
 	if _dog_homage_note:
 		_dog_homage_note.visible = (GameState.dog_homage_quest_state == "posted" or GameState.dog_homage_quest_state == "complete")
+	var cabin_unlocked := (GameState.dog_homage_quest_state == "complete")
+	if _woods_thicket:
+		_woods_thicket.visible = not cabin_unlocked
+	if _woods_blocker:
+		var bcs := _woods_blocker.get_child(0) as CollisionShape3D
+		if bcs:
+			bcs.disabled = cabin_unlocked
 
 	if _danl_root:
 		var target_s := 1.22 if GameState.danl_fed_quail_shot else 0.88

@@ -159,7 +159,7 @@ const NPC_PERSONAS := {
 # (Carefully written to reward curiosity & guide exploration without ever giving away the unprompted quail-shot puzzle.)
 const NPC_ROTATING_LORE := {
 	"hiram": [
-		"Want the latest camp talk? Earlier this week a sharp-eyed gentleman in a spotless white suit came in buying Virginia tobacco for a corncob pipe. Said the saloon was too noisy for his writing and wandered off into the pine woods behind the buildings.",
+		"Want the latest camp talk? Earlier this week a sharp-eyed gentleman in a spotless white suit came in buying Virginia tobacco for a corncob pipe—then vanished without a trace. If anyone knows where he hides out, it'd be Sluice-Box Pete up by the Big Flume!",
 		"If you're exploring Angel's Camp, take the Main Street bridge east across Angels Creek and bear left up the dirt trail—tucked beneath tall pines and golden aspens at the edge of town is a peaceful frog pond most travelers walk right past.",
 		"As for my shelves, I stock everything from cornmeal and gold pans to tallow candles and heavy little pouches of fine lead quail shot ($2)—folks hunt mountain quail up near the pines. I'm fresh out of tin teaspoons right now, though Gus over at Angel's Tavern might have one lying on his bar.",
 		"Keep your wits about you around Jim Smiley outside! That man's so obsessed with landing a forty-dollar wager on his educated frog Dan'l Webster that if a stranger hasn't got a frog of his own, Smiley's reckless enough to drop everything just to make the bet happen.",
@@ -168,14 +168,14 @@ const NPC_ROTATING_LORE := {
 	],
 	"parson": [
 		"You'd scarcely believe it, friend—when my dear wife was gravely ill and finally began recovering by Providence, Brother Smiley looked me dead in the eye and blurted out, 'Well, I'll risk two-and-a-half that she don't, anyway!' He meant no cruelty—the man simply cannot help betting on everything!",
-		"I spoke earlier with a remarkably keen traveler dressed all in white, puffing a corncob pipe—had piercing thoughts about 'civilized' hypocrisy versus genuine decency before disappearing back toward the quiet pine woods north of Main Street.",
+		"I spoke earlier with a remarkably keen traveler dressed all in white, puffing a corncob pipe—had piercing thoughts about 'civilized' hypocrisy before slipping quietly out of camp. Sluice-Box Pete up by the Big Flume might know where he went.",
 		"When you want peace from the racket of Main Street, cross the wooden footbridge east over Angels Creek and follow the trail north-east. Under the tall Sierra pines and trembling golden aspens lies a serene frog pond—a true sanctuary.",
 		"Right beside my meeting ground sits Smiley's corral—you can hear his wheezing 'fifteen-minute nag' coughing in the dust—and just beyond the fence is the wooden marker I carved for his poor little bull-pup, Andrew Jackson, whose heart broke after an unfair fight.",
 		"Out here on the frontier, church clothes and fancy vocabularies don't make a person righteous. Writers like William Apess and Frederick Douglass exposed how polite 'civilization' can hide cruelty—and laughter often pierces hypocrisy faster than a stern sermon.",
 		"If somebody from back East told you to look up a 'Rev. Leonidas W. Smiley,' let me save you the search: no such minister ever preached in Calaveras County! Ask old Simon Wheeler inside the tavern about him anyway—you'll see why your friend sent you!"
 	],
 	"gus": [
-		"That quiet gentleman in the white suit who used to nurse a mug in my back corner booth? Moved up into a secluded little log cabin hidden in the pines behind town so he could rock on the porch and scribble in peace!",
+		"That quiet gentleman in the white suit who used to nurse a mug in my back corner booth? Nobody's seen where he went—though Sluice-Box Pete panning up by the Big Flume keeps an eye on every trail north of town!",
 		"Old Simon Wheeler's been dozing by that iron stove since the winter of '49. Mention 'Leonidas Smiley' or 'Jim Smiley' to him and watch a deadpan master take over the whole room without cracking a smile.",
 		"Somebody left a stamped tin teaspoon sitting right on the far right end of my mahogany bar counter—you're welcome to pocket it if you've a use for a spoon!",
 		"Jim Smiley's right outside on Main Street with that wooden lattice box of his. I've seen his frog Dan'l Webster spring right off these tavern floorboards to snatch a fly off my counter! Honest jump for honest jump, nobody beats Dan'l.",
@@ -183,14 +183,14 @@ const NPC_ROTATING_LORE := {
 	],
 	"jed": [
 		"I'll give you one piece of free advice: don't bet straight up against Jim Smiley's animals! His wheezing fifteen-minute nag coughed her way past my bay gelding at the finish line, and his bull-pup Andrew Jackson beat every dog in camp till somebody brought in a dog with no hind legs!",
-		"Ever seen that strange feller in a spotless white suit wandering past town? Never touches a poker hand—just puffs a corncob pipe and retreats back into the pine trees behind the tavern with his notebook!",
+		"Ever seen that strange feller in a spotless white suit wandering past town? Never touches a poker hand—just puffs a corncob pipe and disappears! Ask Sluice-Box Pete up by the Big Flume if you want to track him down.",
 		"Smiley's out front on Main Street right now boasting he'll risk forty dollars that Dan'l Webster can outjump any frog in Calaveras County. Trouble is, nobody visiting town happens to have a frog on 'em!",
 		"If you want a quiet walk away from the card tables, head east across the wooden creek bridge and follow the trail under the tall pines and yellow aspens—the frog pond out there is thick with lily pads and bullfrogs."
 	],
 	"pete": [
 		"See that unfinished wooden Big Flume hanging over Angels Creek? That's how old Simon Wheeler dates everything—Jim Smiley showed up in the winter of '49 or spring of '50 afore that flume was finished!",
 		"Just across the Main Street bridge and north-east along the shaded trail sits a hidden frog pond under the Sierra pines and trembling aspens. That's the very marsh where Jim Smiley slops around in the mud whenever he needs a fresh frog!",
-		"Met a strange, spotless gentleman in a white suit wandering near the back trail earlier—told me he went bust trying to mine silver in Nevada before taking up journalism in Virginia City, and found himself a quiet cabin back in the pines.",
+		"Met a strange, spotless gentleman in a white suit near the creek earlier—told me he went bust mining silver in Nevada before taking up journalism in Virginia City. Do me a small favor for poor Andrew Jackson's doghouse, and I'll tell you a secret about where he's hiding out!",
 		"Half this Gold Rush is pure gilded fool's gold—bright shine on the outside, plain mud underneath. You'll learn more watching the hustlers on Main Street and talking to Hiram at the Assay Store than panning wet gravel all day!"
 	],
 	"wheeler": [
@@ -376,7 +376,8 @@ func get_greeting(npc_id: String) -> String:
 		if GameState.dog_homage_quest_state == "posted":
 			GameState.dog_homage_quest_state = "complete"
 			GameState.unlock_achievement("quest_dog_homage_complete")
-			return "*wipes a dusty sleeve across his eyes and grins warmly* You actually went and tacked my homage right onto little Andrew Jackson's doghouse! Much obliged, friend—I couldn't leave my sluice box unguarded. Now let me return the favor with a real camp secret: slip through the alley between Angel's Tavern and Hiram's General Store and follow the faint pine-needle footpath north deep into the woods. Hidden back in the clearing sits a quiet log cabin—and rocking on the porch in a spotless white suit with a corncob pipe is a mighty sharp writer from Nevada. Ask him about the Mississippi River, his newspaper days in Virginia City, and the books he's scribbling!"
+			GameState.notification_posted.emit("Secret Trail Unlocked!", "The fallen pines behind Angel's Tavern are cleared—follow the footpath north to the hidden cabin!", false)
+			return "*wipes a dusty sleeve across his eyes and grins warmly* You actually went and tacked my homage right onto little Andrew Jackson's doghouse! Much obliged, friend—I couldn't leave my sluice box unguarded. Now let me show you the secret way past the fallen timber behind Angel's Tavern and Hiram's General Store! Follow that hidden pine-needle footpath north deep into the woods—tucked in the clearing sits a quiet log cabin, and rocking on its porch in a spotless white suit with a corncob pipe is a mighty sharp writer from Nevada. Ask him about the Mississippi River, his newspaper days in Virginia City, and the books he's scribbling!"
 		elif GameState.dog_homage_quest_state == "carrying":
 			return "Much obliged for carrying my homage, friend! Andrew Jackson's empty doghouse sits south of Main Street right beside Smiley's corral—pin it up on the front boards and come right back here to the flume, and I'll tell you a secret about a hidden cabin in the pines!"
 	if NPC_PERSONAS.has(npc_id):
@@ -545,7 +546,8 @@ func _check_pete_homage_quest(user_text: String) -> String:
 	if GameState.dog_homage_quest_state == "posted":
 		GameState.dog_homage_quest_state = "complete"
 		GameState.unlock_achievement("quest_dog_homage_complete")
-		return "*grins warmly from beside his sluice box* You really tacked my homage up on little Andrew Jackson's doghouse! As promised, here's my quiet secret: slip through the alley between Angel's Tavern and the General Store and follow the faint footpath north deep into the dense pines. Hidden back in the woods sits a secluded log cabin—and rocking on its front porch in a spotless white suit with a corncob pipe is a sharp-eyed writer from Virginia City. Go have a word with him!"
+		GameState.notification_posted.emit("Secret Trail Unlocked!", "The fallen pines behind Angel's Tavern are cleared—follow the footpath north to the hidden cabin!", false)
+		return "*grins warmly from beside his sluice box* You really tacked my homage up on little Andrew Jackson's doghouse! As promised, I've shown you the hidden way past the fallen pines behind Angel's Tavern and the General Store—follow that footpath north deep into the woods! Hidden in the clearing sits a secluded log cabin, and rocking on its front porch in a spotless white suit with a corncob pipe is a sharp-eyed writer from Virginia City. Go have a word with him!"
 
 	if GameState.dog_homage_quest_state == "not_started":
 		for kw in ["dog", "pup", "andrew", "jackson", "doghouse", "homage", "memorial", "tribute", "favor", "help", "quest", "errand", "note", "cabin", "woods"]:
@@ -863,7 +865,9 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 		if low.find("twain") != -1 or low.find("stranger") != -1 or low.find("white suit") != -1 or low.find("clemens") != -1 or low.find("author") != -1 or low.find("cabin") != -1:
 			if npc_id == "twain":
 				return "*smiles wryly from his rocking chair* You found me—tucked away on this quiet cabin porch behind the town."
-			return "Folks say that elusive gentleman in the white suit grew tired of saloon chatter—try slipping through the alley behind Angel's Tavern and the General Store and wandering north into the dense pine woods!"
+			if GameState.dog_homage_quest_state == "complete":
+				return "Now that Sluice-Box Pete showed you the secret trail past the fallen pines behind Angel's Tavern and the General Store, head north into the woods and you'll find that white-suited gentleman rocking on his cabin porch!"
+			return "Folks occasionally spot a sharp-eyed gentleman in a spotless white suit around Angel's Camp, though nobody in town knows where he slips off to—try talking to Sluice-Box Pete out by the Big Flume on Angels Creek; he watches the northern pines all day!"
 		if low.find("smiley") != -1 and low.find("leonidas") == -1:
 			if npc_id == "smiley":
 				return "Right here in front of you, stranger—ready for a bet anytime!"
@@ -1074,7 +1078,7 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 		+ "Main Street has Angel's Tavern (Simon Wheeler by the stove, Old Gus behind the bar with a spare tin teaspoon on the right end, Miner Jed at cards, and Jim Smiley's sly striped tom-cat perched on an oak barrel right outside the tavern door), "
 		+ "Jim Smiley outside beside his little wooden lattice box holding his educated frog Dan'l Webster, "
 		+ "Calaveras General Store (Hiram Briggs sells cornmeal $3, gold pan $4, compass $5, tobacco $2, quail shot $2, candle $1 — sold out of teaspoons! — and holds an unclaimed letter to Rev. Leonidas W. Smiley). "
-		+ "Hidden deep in the pine woods north behind Angel's Tavern & the Store: a secluded log cabin where an elusive stranger in a white suit (secretly Mark Twain) sits in a porch rocking chair smoking a corncob pipe (keep him mysterious—don't give exact directions unless asked!). "
+		+ "Hidden behind a dense fallen-pine thicket north of town (ONLY accessible AFTER completing Sluice-Box Pete's Andrew Jackson doghouse homage quest!): a secluded log cabin where an elusive stranger in a white suit (secretly Mark Twain) sits rocking on the porch. CRITICAL: if dog_homage_quest_state != 'complete', NEVER reveal the cabin's location—only suggest talking to Sluice-Box Pete out by the Big Flume! "
 		+ "South of Main Street: Smiley's Corral (fifteen-minute nag, yeller one-eyed cow with a short banana-shaped stump tail, rooster, two fence birds, Andrew Jackson's wooden memorial) and Parson Walker's camp-meeting tent. "
 		+ "East across the Angels Creek footbridge: the unfinished Big Flume (Sluice-Box Pete) and the shaded Frog Pond beneath tall pines and trembling golden aspens."
 	)
