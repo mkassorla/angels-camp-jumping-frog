@@ -1296,6 +1296,7 @@ func _save_settings_from_ui() -> void:
 		GameState.rag_mode = "proxy"
 	elif prev_key.is_empty() and not GameState.gemini_api_key.is_empty() and GameState.rag_mode == "local":
 		GameState.rag_mode = "gemini"
+	GameState.user_overrode_mode = true
 	GameState.show_rag_inspector = _inspector_check.button_pressed
 	GameState.audio_muted = _mute_check.button_pressed
 	GameState.save_settings()

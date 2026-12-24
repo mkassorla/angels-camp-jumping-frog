@@ -140,9 +140,10 @@ var total_frogs_caught: int = 0
 
 # Hybrid RAG & App Settings (persisted locally to user://settings.cfg)
 # Set DEFAULT_PROXY_URL once your Cloudflare Worker is deployed so all students get live AI automatically!
-const DEFAULT_PROXY_URL := ""
+const DEFAULT_PROXY_URL := "https://angels-camp-ai.mkassorla.workers.dev"
 var rag_mode: String = "proxy" if not DEFAULT_PROXY_URL.is_empty() else "local" # "proxy", "local", "ollama", "gemini"
 var proxy_url: String = DEFAULT_PROXY_URL
+var user_overrode_mode: bool = false
 var ollama_url: String = "http://localhost:11434/api/chat"
 var ollama_model: String = "llama3.2"
 var gemini_api_key: String = ""
@@ -284,6 +285,7 @@ func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("rag", "mode", rag_mode)
 	cfg.set_value("rag", "proxy_url", proxy_url)
+	cfg.set_value("rag", "user_overrode_mode", user_overrode_mode)
 	cfg.set_value("rag", "ollama_url", ollama_url)
 	cfg.set_value("rag", "ollama_model", ollama_model)
 	cfg.set_value("rag", "gemini_api_key", gemini_api_key)
@@ -296,10 +298,14 @@ func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	var default_mode := "proxy" if not DEFAULT_PROXY_URL.is_empty() else "local"
 	if cfg.load("user://settings.cfg") == OK:
+		user_overrode_mode = bool(cfg.get_value("rag", "user_overrode_mode", false))
 		rag_mode = String(cfg.get_value("rag", "mode", default_mode))
 		proxy_url = String(cfg.get_value("rag", "proxy_url", DEFAULT_PROXY_URL))
 		if proxy_url.is_empty() and not DEFAULT_PROXY_URL.is_empty():
 			proxy_url = DEFAULT_PROXY_URL
+		# Automatically upgrade returning browsers that had old Local default once Class AI Proxy is enabled
+		if not user_overrode_mode and not DEFAULT_PROXY_URL.is_empty() and rag_mode == "local":
+			rag_mode = "proxy"
 		ollama_url = String(cfg.get_value("rag", "ollama_url", "http://localhost:11434/api/chat"))
 		ollama_model = String(cfg.get_value("rag", "ollama_model", "llama3.2"))
 		gemini_api_key = String(cfg.get_value("rag", "gemini_api_key", ""))
