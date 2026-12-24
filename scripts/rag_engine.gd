@@ -351,13 +351,20 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 		conversation_history[npc_id] = []
 	conversation_history[npc_id].append({"role": "user", "text": trimmed})
 
-	# 1. Check critical deterministic story interactions (Jim Smiley wager/frog request & contest start)
+	# 1. Check critical deterministic story interactions (Jim Smiley wager/frog request & Hiram direct chat purchase)
 	if npc_id == "smiley":
 		var smiley_event := _check_smiley_gameplay_triggers(trimmed)
 		if not smiley_event.is_empty():
 			var retrieved_ev := retrieve(trimmed, npc_id, 3)
 			conversation_history[npc_id].append({"role": "npc", "text": smiley_event})
 			response_ready.emit(npc_id, smiley_event, retrieved_ev, "Story Event")
+			return
+	elif npc_id == "hiram":
+		var hiram_event := _check_hiram_chat_purchase(trimmed)
+		if not hiram_event.is_empty():
+			var retrieved_h := retrieve(trimmed, npc_id, 3)
+			conversation_history[npc_id].append({"role": "npc", "text": hiram_event})
+			response_ready.emit(npc_id, hiram_event, retrieved_h, "Store Counter")
 			return
 
 	# 2. Retrieve relevant RAG chunks from knowledge_base.json
@@ -401,17 +408,21 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 
 	var mentions_frog := low.find("frog") != -1
 	var asks_for_frog := false
-	if mentions_frog:
-		var patterns := [
-			"no frog", "dont have", "don't have", "aint got", "ain't got",
-			"havent got", "haven't got", "need a frog", "need one", "get me",
-			"catch me", "fetch me", "find me", "bring me", "had a frog",
-			"have a frog", "without a frog", "got a frog", "give me a",
-			"lend me", "borrow", "for me", "spare frog", "second frog",
-			"another frog", "get a frog", "catch a frog", "where can i get"
-		]
-		for p in patterns:
-			if low.find(p) != -1:
+	var frog_patterns := [
+		"no frog", "dont have", "don't have", "aint got", "ain't got",
+		"havent got", "haven't got", "need a frog", "need one", "get me",
+		"catch me", "fetch me", "find me", "bring me", "had a frog",
+		"have a frog", "without a frog", "got a frog", "give me a",
+		"lend me", "borrow", "for me", "spare frog", "second frog",
+		"another frog", "get a frog", "catch a frog", "fetch a frog",
+		"where can i get", "where do i get", "want a frog", "buy a frog",
+		"go get", "go catch", "go fetch", "catch one", "fetch one",
+		"find one", "bring one", "had one", "get one"
+	]
+	for p in frog_patterns:
+		if low.find(p) != -1:
+			# Allow natural phrasing with "frog" OR direct pronoun "one" (e.g. "I don't have one, can you get me one?")
+			if mentions_frog or low.find("one") != -1 or p in ["get me", "catch me", "fetch me", "find me", "bring me", "go get", "go catch", "go fetch"]:
 				asks_for_frog = true
 				break
 
@@ -441,8 +452,41 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 			return "Ha! Now you're speaking my language! Any way that suits the other man suits me—step right up to the wagering board and pick your side!"
 
 	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("40") != -1 or low.find("forty") != -1 or low.find("challenge") != -1:
-		return "Ha! Now you're talking! I'll put up forty dollars right now that Dan'l Webster here can outjump any frog in Calaveras County—or click 'Side Wagers' if you want a $5 warm-up on my mare, the fence birds, or a straddle-bug!"
+		return "*slaps forty dollars onto the wooden crate beside his lattice box* Ha! Now you're talking! My forty's right here on the barrelhead—set your own frog beside Dan'l Webster whenever you're ready! (Or click 'Side Wagers' if you want a $5 warm-up on my mare, the fence birds, or a straddle-bug.)"
 
+	return ""
+
+func _check_hiram_chat_purchase(user_text: String) -> String:
+	var low := user_text.to_lower()
+	var wants_buy := false
+	for bw in ["buy", "purchase", "i'll take", "ill take", "give me", "sell me", "get some", "get a ", "need some", "want some", "want a "]:
+		if low.find(bw) != -1:
+			wants_buy = true
+			break
+	if not wants_buy:
+		return ""
+
+	var item_keywords := [
+		{"id": "quail_shot", "keys": ["quail shot", "birdshot", "quail", "shot", "pellet", "lead"]},
+		{"id": "teaspoon", "keys": ["teaspoon", "tea-spoon", "spoon"]},
+		{"id": "gold_pan", "keys": ["gold pan", "pan"]},
+		{"id": "cornmeal", "keys": ["cornmeal", "meal"]},
+		{"id": "tobacco", "keys": ["tobacco", "plug"]},
+		{"id": "candle", "keys": ["candle", "tallow"]},
+		{"id": "compass", "keys": ["compass"]}
+	]
+	for entry in item_keywords:
+		var item_id := String(entry["id"])
+		var keys: Array = entry["keys"]
+		for k in keys:
+			if low.find(String(k)) != -1:
+				var info: Dictionary = GameState.ITEMS[item_id]
+				var price: int = int(info["price"])
+				var item_name := String(info["name"])
+				if GameState.buy_item(item_id):
+					GameState.notification_posted.emit("Bought: " + item_name, "Added to your satchel.", false)
+					return "*weighs it squarely on his brass scale and slides it across the counter* There you are—one %s for $%d, tucked right into your satchel! Need anything else, or click 'Browse Store' to look over the rest of my shelves." % [item_name, price]
+				return "That %s runs $%d, friend, and your pocket's a bit light right now (you've got $%d). Click 'Browse Store' if you'd like to sell back any unused goods at full price." % [item_name, price, GameState.money]
 	return ""
 
 func _select_progressive_twain_chunk(user_text: String, retrieved: Array) -> String:

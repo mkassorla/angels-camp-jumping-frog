@@ -1070,11 +1070,7 @@ func _refresh_store_ui() -> void:
 		btn.text = "Buy"
 		btn.disabled = GameState.money < int(info["price"])
 		_style_button(btn)
-		btn.pressed.connect(func():
-			if GameState.buy_item(item_id):
-				if audio_mgr: audio_mgr.play_coin()
-				_refresh_store_ui()
-		)
+		btn.pressed.connect(_on_store_buy_pressed.bind(item_id))
 		row.add_child(btn)
 		_store_buy_list.add_child(row)
 
@@ -1099,11 +1095,7 @@ func _refresh_store_ui() -> void:
 			var sbtn := Button.new()
 			sbtn.text = "Sell $%d" % int(info2["price"])
 			_style_button(sbtn)
-			sbtn.pressed.connect(func():
-				if GameState.sell_item(item_id):
-					if audio_mgr: audio_mgr.play_coin()
-					_refresh_store_ui()
-			)
+			sbtn.pressed.connect(_on_store_sell_pressed.bind(item_id))
 			row2.add_child(sbtn)
 		_store_sell_list.add_child(row2)
 	if not any_sell:
@@ -1111,6 +1103,20 @@ func _refresh_store_ui() -> void:
 		empty_lbl.text = "(No sellable supplies yet)"
 		empty_lbl.add_theme_color_override("font_color", Color(0.70, 0.66, 0.58))
 		_store_sell_list.add_child(empty_lbl)
+
+func _on_store_buy_pressed(item_id: String) -> void:
+	if GameState.buy_item(item_id):
+		if audio_mgr: audio_mgr.play_coin()
+		var item_name := String(GameState.ITEMS[item_id]["name"])
+		GameState.notification_posted.emit("Bought: " + item_name, "Added to your satchel.", false)
+		_refresh_store_ui()
+
+func _on_store_sell_pressed(item_id: String) -> void:
+	if GameState.sell_item(item_id):
+		if audio_mgr: audio_mgr.play_coin()
+		var item_name := String(GameState.ITEMS[item_id]["name"])
+		GameState.notification_posted.emit("Sold: " + item_name, "Full refund returned to your pocket.", false)
+		_refresh_store_ui()
 
 func open_inventory() -> void:
 	close_all_modals()
@@ -1241,7 +1247,7 @@ func _refresh_lattice_box_ui(smiley_is_away: bool) -> void:
 		var ubtn := Button.new()
 		ubtn.text = "Use"
 		_style_button(ubtn)
-		ubtn.pressed.connect(func(): _use_item_on_danl(item_id))
+		ubtn.pressed.connect(_use_item_on_danl.bind(item_id))
 		row.add_child(ubtn)
 		_box_items_vbox.add_child(row)
 
