@@ -16,6 +16,7 @@ var _loc_label: Label
 var _money_label: Label
 var _score_label: Label
 var _view_btn: Button
+var _mute_btn: Button
 var _crosshair: ColorRect
 var _interact_banner: PanelContainer
 var _interact_label: Label
@@ -196,6 +197,12 @@ func _build_hud() -> void:
 	_style_button(set_btn)
 	set_btn.pressed.connect(open_settings)
 	hbox.add_child(set_btn)
+
+	_mute_btn = Button.new()
+	_mute_btn.text = "Muted" if GameState.audio_muted else "Music"
+	_style_button(_mute_btn)
+	_mute_btn.pressed.connect(_toggle_mute_hud)
+	hbox.add_child(_mute_btn)
 
 	# Subtle status pill when Smiley is away at the swamp (factual only, zero hints!)
 	_smiley_status_pill = PanelContainer.new()
@@ -1277,8 +1284,16 @@ func _save_settings_from_ui() -> void:
 	GameState.show_rag_inspector = _inspector_check.button_pressed
 	GameState.audio_muted = _mute_check.button_pressed
 	GameState.save_settings()
+	if _mute_btn:
+		_mute_btn.text = "Muted" if GameState.audio_muted else "Music"
 	_on_notification_posted("Settings Saved", "Active RAG Mode: " + _get_mode_label(), false)
 	close_all_modals()
+
+func _toggle_mute_hud() -> void:
+	GameState.audio_muted = not GameState.audio_muted
+	GameState.save_settings()
+	if _mute_btn:
+		_mute_btn.text = "Muted" if GameState.audio_muted else "Music"
 
 func open_lattice_box(smiley_is_away: bool) -> void:
 	close_all_modals()

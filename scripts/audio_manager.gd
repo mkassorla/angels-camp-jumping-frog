@@ -8,26 +8,52 @@ var _sfx_playback: AudioStreamGeneratorPlayback
 
 var _sample_rate: float = 22050.0
 var _phase: float = 0.0
-var _chord_timer: float = 0.0
-var _chord_index: int = 0
-var _pluck_timer: float = 0.0
-var _pluck_index: int = 0
-var _bird_timer: float = 4.5
-var _croak_timer: float = 2.5
+var _step_timer: float = 0.0
+var _step_index: int = 0
+var _bird_timer: float = 6.5
+var _croak_timer: float = 3.2
 var _sfx_queue: Array = [] # Array of Dictionaries {freq, end_freq, dur, elapsed, vol, wave}
 
-# Warm Gold Rush old-time parlor progression (C, G7, Am, F)
-const SALOON_CHORDS := [
-	[261.63, 329.63, 392.00],
-	[196.00, 246.94, 349.23],
-	[220.00, 261.63, 329.63],
-	[174.61, 220.00, 261.63]
+# 1800s Gold-Rush Nickelodeon Player-Piano Medley (100% Public Domain:
+# "Oh! Susanna" (1848) + "Camptown Races" (1850) — authentic detuned tack-piano stride!)
+const STEP_DUR := 0.24
+
+# Melody frequencies (Hz); 0.0 = rest
+const MELODY := [
+	# --- "Oh! Susanna" (Stephen Foster, 1848) ---
+	261.63, 293.66, 329.63, 392.00, 392.00, 440.00, 392.00, 329.63,
+	261.63, 293.66, 329.63, 329.63, 293.66, 261.63, 293.66, 0.0,
+	261.63, 293.66, 329.63, 392.00, 392.00, 440.00, 392.00, 329.63,
+	261.63, 293.66, 329.63, 329.63, 293.66, 293.66, 261.63, 0.0,
+	349.23, 349.23, 440.00, 440.00, 440.00, 392.00, 392.00, 329.63,
+	261.63, 293.66, 0.0,    0.0,    261.63, 293.66, 329.63, 392.00,
+	392.00, 440.00, 392.00, 329.63, 261.63, 293.66, 329.63, 329.63,
+	293.66, 293.66, 261.63, 0.0,    0.0,    0.0,    0.0,    0.0,
+	# --- "Camptown Races" (Stephen Foster, 1850) ---
+	392.00, 392.00, 329.63, 392.00, 440.00, 392.00, 329.63, 0.0,
+	329.63, 293.66, 0.0,    0.0,    329.63, 293.66, 0.0,    0.0,
+	392.00, 392.00, 329.63, 392.00, 440.00, 392.00, 329.63, 0.0,
+	293.66, 329.66, 293.66, 261.63, 0.0,    0.0,    0.0,    0.0,
+	261.63, 261.63, 329.63, 392.00, 523.25, 0.0,    0.0,    0.0,
+	440.00, 440.00, 523.25, 440.00, 392.00, 0.0,    0.0,    0.0,
+	392.00, 392.00, 329.63, 392.00, 440.00, 392.00, 329.63, 0.0,
+	293.66, 329.66, 293.66, 261.63, 0.0,    0.0,    0.0,    0.0
 ]
 
-# Gentle 1850s Sierra camp acoustic guitar fingerpicking (G major pentatonic)
-const CAMP_GUITAR_NOTES := [
-	196.00, 246.94, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94,
-	220.00, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66
+# Chord ID per 4-step half-bar: 0=C, 1=G7, 2=F (32 half-bars = 128 steps)
+const BAR_CHORDS := [
+	0, 0, 0, 1, 0, 0, 1, 0,
+	2, 2, 0, 1, 0, 0, 1, 0,
+	0, 0, 1, 1, 0, 0, 1, 0,
+	0, 0, 2, 0, 0, 0, 1, 0
+]
+
+const BASS_ROOTS := [130.81, 98.00, 174.61]
+const BASS_FIFTHS := [196.00, 146.83, 130.81]
+const CHORD_VOICINGS := [
+	[261.63, 329.63, 392.00], # C major
+	[246.94, 293.66, 392.00], # G7
+	[261.63, 349.23, 440.00]  # F major
 ]
 
 func _ready() -> void:
@@ -37,7 +63,7 @@ func _ready() -> void:
 	amb_stream.mix_rate = _sample_rate
 	amb_stream.buffer_length = 0.25
 	_ambient_player.stream = amb_stream
-	_ambient_player.volume_db = -14.0
+	_ambient_player.volume_db = -20.5
 	add_child(_ambient_player)
 	_ambient_player.play()
 	_ambient_playback = _ambient_player.get_stream_playback() as AudioStreamGeneratorPlayback
@@ -56,27 +82,18 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if GameState.audio_muted:
 		return
-	_chord_timer += delta
-	if _chord_timer >= 2.6:
-		_chord_timer = 0.0
-		_chord_index = (_chord_index + 1) % SALOON_CHORDS.size()
-
-	_pluck_timer += delta
-	if _pluck_timer >= 0.72:
-		_pluck_timer = 0.0
-		_pluck_index = (_pluck_index + 1) % CAMP_GUITAR_NOTES.size()
 
 	var loc := GameState.current_location_id
 	if loc == "frog_pond":
 		_croak_timer -= delta
 		if _croak_timer <= 0.0:
-			_croak_timer = randf_range(2.6, 5.5)
-			play_croak(0.30)
+			_croak_timer = randf_range(3.0, 6.0)
+			play_croak(0.28)
 
 	if loc != "tavern" and loc != "general_store":
 		_bird_timer -= delta
 		if _bird_timer <= 0.0:
-			_bird_timer = randf_range(5.5, 10.5)
+			_bird_timer = randf_range(6.5, 12.0)
 			_play_mountain_bird()
 
 	_fill_ambient()
@@ -85,10 +102,9 @@ func _process(delta: float) -> void:
 func _play_mountain_bird() -> void:
 	if GameState.audio_muted:
 		return
-	# Gentle distant Sierra Nevada meadowlark two-note whistle
 	var base := randf_range(1480.0, 1850.0)
-	_sfx_queue.append({"freq": base, "end_freq": base * 1.18, "dur": 0.11, "elapsed": 0.0, "vol": 0.045, "wave": "sine"})
-	_sfx_queue.append({"freq": base * 1.22, "end_freq": base * 0.94, "dur": 0.16, "elapsed": -0.14, "vol": 0.040, "wave": "sine"})
+	_sfx_queue.append({"freq": base, "end_freq": base * 1.18, "dur": 0.10, "elapsed": 0.0, "vol": 0.035, "wave": "sine"})
+	_sfx_queue.append({"freq": base * 1.22, "end_freq": base * 0.94, "dur": 0.14, "elapsed": -0.13, "vol": 0.030, "wave": "sine"})
 
 func _fill_ambient() -> void:
 	if _ambient_playback == null:
@@ -98,38 +114,57 @@ func _fill_ambient() -> void:
 		return
 	var loc := GameState.current_location_id
 	var dt := 1.0 / _sample_rate
-	var chord: Array = SALOON_CHORDS[_chord_index]
-	var guitar_freq: float = float(CAMP_GUITAR_NOTES[_pluck_index])
-	var bass_freq: float = 196.00 if _pluck_index < 8 else 146.83
+
+	# Subtle, cozy Nickelodeon player piano inside Angel's Tavern, softly drifting through camp!
+	var music_gain := 0.50
+	if loc == "tavern":
+		music_gain = 0.85
+	elif loc == "frog_pond" or loc == "big_flume":
+		music_gain = 0.25
+	else:
+		music_gain = 0.50
 
 	for _i in range(frames):
 		_phase += dt
+		_step_timer += dt
+		if _step_timer >= STEP_DUR:
+			_step_timer -= STEP_DUR
+			_step_index = (_step_index + 1) % MELODY.size()
+
+		var mel_f: float = float(MELODY[_step_index])
+		var chord_id: int = int(BAR_CHORDS[(_step_index / 4) % BAR_CHORDS.size()])
+		var chord_notes: Array = CHORD_VOICINGS[chord_id]
+		var step_env: float = exp(-_step_timer * 8.2) * minf(1.0, _step_timer * 140.0)
 		var sample := 0.0
 
-		if loc == "tavern":
-			# Warm distant saloon parlor piano chords + tiny iron-stove wood crackle pops (no ocean hiss!)
-			var env := exp(-_chord_timer * 1.35)
-			var piano := 0.0
-			for freq in chord:
-				var f: float = float(freq)
-				piano += (sin(_phase * TAU * f) * 0.026 + sin(_phase * TAU * f * 2.0) * 0.008)
-			sample += piano * env
-			if randf() < 0.0005:
-				sample += (randf() * 2.0 - 1.0) * 0.07
-		elif loc == "big_flume" or loc == "frog_pond":
-			# Quiet Sierra creek trickle (gentle soft guitar harmonics + tiny water drops, zero ocean surf!)
-			var p_env := exp(-_pluck_timer * 4.2)
-			sample += sin(_phase * TAU * guitar_freq) * 0.014 * p_env
-			if randf() < 0.0009:
-				sample += sin(_phase * TAU * randf_range(750.0, 1250.0)) * 0.035
-		else:
-			# Warm, mellow 1850s Sierra mining-camp acoustic guitar fingerpicking
-			var p_env := exp(-_pluck_timer * 4.8)
-			var pluck := sin(_phase * TAU * guitar_freq) * 0.024 + sin(_phase * TAU * guitar_freq * 2.0) * 0.007
-			var bass := sin(_phase * TAU * bass_freq) * 0.012 * exp(-fmod(_pluck_timer, 0.72) * 2.5)
-			sample += pluck * p_env + bass
+		# 1. Right-hand warm detuned 1800s honky-tonk player-piano melody (subtle & cozy!)
+		if mel_f > 1.0:
+			var s1 := sin(_phase * TAU * mel_f)
+			var s2 := sin(_phase * TAU * (mel_f * 1.0045)) # Gentle vintage player-piano chorus detune
+			var h2 := sin(_phase * TAU * (mel_f * 2.0)) * 0.20
+			var h3 := sin(_phase * TAU * (mel_f * 3.0)) * 0.06
+			sample += (s1 + s2 * 0.75 + h2 + h3) * 0.030 * step_env
 
-		sample = clampf(sample, -0.45, 0.45)
+		# 2. Left-hand mechanical player-piano oom-pah stride (even beats = bass, odd beats = upbeat chord!)
+		if _step_index % 2 == 0:
+			var bf: float = float(BASS_ROOTS[chord_id]) if (_step_index % 4 == 0) else float(BASS_FIFTHS[chord_id])
+			var bass_env: float = exp(-_step_timer * 6.5) * minf(1.0, _step_timer * 120.0)
+			sample += (sin(_phase * TAU * bf) + sin(_phase * TAU * bf * 2.0) * 0.30) * 0.038 * bass_env
+		else:
+			var ch_env: float = exp(-_step_timer * 11.5) * minf(1.0, _step_timer * 140.0)
+			var ch_sum := 0.0
+			for nf in chord_notes:
+				var f: float = float(nf)
+				ch_sum += sin(_phase * TAU * f) + sin(_phase * TAU * (f * 1.0045)) * 0.6
+			sample += ch_sum * 0.013 * ch_env
+
+		sample *= music_gain
+
+		# Subtle tavern iron-stove wood crackle (zero ocean hiss!)
+		if loc == "tavern" and randf() < 0.00035:
+			sample += (randf() * 2.0 - 1.0) * 0.055
+
+		sample = clampf(sample, -0.48, 0.48)
 		_ambient_playback.push_frame(Vector2(sample, sample))
 
 func _fill_sfx() -> void:
@@ -177,7 +212,6 @@ func play_points() -> void:
 func play_victory_fanfare() -> void:
 	if GameState.audio_muted:
 		return
-	# Triumphant celebratory Gold-Rush fanfare arpeggio + warm final C-major chord!
 	_sfx_queue.append({"freq": 523.25, "end_freq": 523.25, "dur": 0.15, "elapsed": 0.0, "vol": 0.30, "wave": "sine"})
 	_sfx_queue.append({"freq": 659.25, "end_freq": 659.25, "dur": 0.15, "elapsed": -0.11, "vol": 0.30, "wave": "sine"})
 	_sfx_queue.append({"freq": 783.99, "end_freq": 783.99, "dur": 0.15, "elapsed": -0.22, "vol": 0.32, "wave": "sine"})
