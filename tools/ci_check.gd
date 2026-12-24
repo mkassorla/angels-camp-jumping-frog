@@ -1,5 +1,9 @@
 extends SceneTree
 
+var _main_inst: Node = null
+var _added_gs: Node = null
+var _frame: int = 0
+
 func _count_visuals(node: Node, stats: Dictionary) -> void:
 	if node is VisualInstance3D:
 		stats["visuals"] = int(stats["visuals"]) + 1
@@ -32,65 +36,77 @@ func _initialize() -> void:
 		"res://scripts/main.gd",
 		"res://scenes/Main.tscn"
 	]
-	var failed := false
 	for p in targets:
 		var res := ResourceLoader.load(p)
 		if res == null:
 			printerr("CI CHECK FAILED: Could not load ", p)
-			failed = true
+			quit(1)
+			return
 		elif res is Script and not res.can_instantiate():
 			printerr("CI CHECK FAILED: Script cannot instantiate (parse/compile error): ", p)
-			failed = true
+			quit(1)
+			return
 		else:
 			print("CI OK: ", p)
 
-	if not failed:
-		# Ensure GameState autoload exists before instantiating Main.tscn headless
-		var added_gs: Node = null
+func _process(_delta: float) -> bool:
+	_frame += 1
+	if _frame == 1:
+		# Root is now guaranteed active in SceneTree — instantiate Main.tscn so _ready() runs!
 		if root.get_node_or_null("GameState") == null:
 			var gs_script: Script = ResourceLoader.load("res://scripts/game_state.gd") as Script
 			if gs_script != null:
-				added_gs = gs_script.new()
-				added_gs.name = "GameState"
-				root.add_child(added_gs)
+				_added_gs = gs_script.new()
+				_added_gs.name = "GameState"
+				root.add_child(_added_gs)
 
 		var main_scene: PackedScene = ResourceLoader.load("res://scenes/Main.tscn") as PackedScene
 		if main_scene == null:
 			printerr("CI CHECK FAILED: Main.tscn is not a PackedScene")
-			failed = true
-		else:
-			var main_inst: Node = main_scene.instantiate()
-			root.add_child(main_inst)
-			var stats := {
-				"visuals": 0,
-				"meshes": 0,
-				"labels": 0,
-				"surfaces": 0,
-				"empty_meshes": 0
-			}
-			_count_visuals(main_inst, stats)
-			print(
-				"CI SCENE STATS: MeshInstance3D=", stats["meshes"],
-				" Label3D=", stats["labels"],
-				" TotalVisualInstance3D=", stats["visuals"],
-				" Surfaces=", stats["surfaces"],
-				" EmptyMeshes=", stats["empty_meshes"]
-			)
-			if int(stats["empty_meshes"]) > 0:
-				printerr("CI CHECK FAILED: Found empty MeshInstance3D nodes: ", stats["empty_meshes"])
-				failed = true
-			if int(stats["meshes"]) < 30:
-				printerr("CI CHECK FAILED: Too few MeshInstance3D nodes (expected >= 30): ", stats["meshes"])
-				failed = true
-			if int(stats["visuals"]) >= 500:
-				printerr("CI CHECK FAILED: VisualInstance3D count (", stats["visuals"], ") >= 500 safety limit for Godot 4.3 WebGL (#96968)!")
-				failed = true
+			quit(1)
+			return true
+		_main_inst = main_scene.instantiate()
+		root.add_child(_main_inst)
+		return false
 
-			root.remove_child(main_inst)
-			main_inst.free()
+	var failed := false
+	if _main_inst == null:
+		printerr("CI CHECK FAILED: Main instance was not created")
+		quit(1)
+		return true
 
-		if added_gs != null:
-			root.remove_child(added_gs)
-			added_gs.free()
+	var stats := {
+		"visuals": 0,
+		"meshes": 0,
+		"labels": 0,
+		"surfaces": 0,
+		"empty_meshes": 0
+	}
+	_count_visuals(_main_inst, stats)
+	print(
+		"CI SCENE STATS: MeshInstance3D=", stats["meshes"],
+		" Label3D=", stats["labels"],
+		" TotalVisualInstance3D=", stats["visuals"],
+		" Surfaces=", stats["surfaces"],
+		" EmptyMeshes=", stats["empty_meshes"]
+	)
+	if int(stats["empty_meshes"]) > 0:
+		printerr("CI CHECK FAILED: Found empty MeshInstance3D nodes: ", stats["empty_meshes"])
+		failed = true
+	if int(stats["meshes"]) < 30:
+		printerr("CI CHECK FAILED: Too few MeshInstance3D nodes (expected >= 30): ", stats["meshes"])
+		failed = true
+	if int(stats["visuals"]) >= 500:
+		printerr("CI CHECK FAILED: VisualInstance3D count (", stats["visuals"], ") >= 500 safety limit for Godot 4.3 WebGL (#96968)!")
+		failed = true
+
+	root.remove_child(_main_inst)
+	_main_inst.free()
+	_main_inst = null
+	if _added_gs != null:
+		root.remove_child(_added_gs)
+		_added_gs.free()
+		_added_gs = null
 
 	quit(1 if failed else 0)
+	return true
