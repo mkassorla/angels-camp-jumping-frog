@@ -4,6 +4,8 @@ class_name CampWorld3D
 const TAVERN_BOUNDS := Rect2(-26.0, -22.0, 18.0, 18.0)
 const STORE_BOUNDS := Rect2(4.0, -21.0, 16.0, 17.0)
 const POND_CENTER := Vector3(47.0, 0.0, -16.0)
+const CABIN_CENTER := Vector3(-16.0, 0.0, -40.0)
+const TWAIN_PORCH_POS := Vector3(-15.5, 0.24, -36.8)
 
 var lattice_box_pos: Vector3 = Vector3(-3.2, 0.0, -1.8)
 var bar_teaspoon_pos: Vector3 = Vector3(-13.4, 1.05, -18.5)
@@ -25,6 +27,8 @@ var _tomcat_root: Node3D
 var _fence_birds: Array = []
 var _straddle_bug: Node3D
 var _flume_splash: MeshInstance3D
+var _rocking_chair: Node3D
+var _dog_homage_note: Node3D
 var _pond_frogs: Array = []
 var _aspen_crowns: Array = []
 var _chimney_smoke: Array = []
@@ -46,6 +50,7 @@ func _ready() -> void:
 	_build_general_store()
 	_build_corral_and_camp()
 	_build_frog_pond_grove()
+	_build_woods_cabin()
 	_build_main_street_props()
 	_build_covered_wagon()
 	_build_perimeter_trees()
@@ -289,7 +294,7 @@ func _add_lantern(parent: Node3D, pos: Vector3, add_light: bool = false, light_r
 		parent.add_child(ol)
 
 func _build_ground_and_roads() -> void:
-	_add_box(self, Vector3(170.0, 0.4, 130.0), Vector3(10.0, -0.2, 0.0), _mats["earth"], true)
+	_add_box(self, Vector3(170.0, 0.4, 155.0), Vector3(10.0, -0.2, -10.0), _mats["earth"], true)
 
 	# Textured dusty Main Street with subtle wheel ruts
 	_add_box(self, Vector3(88.0, 0.04, 7.6), Vector3(-2.0, 0.02, 2.2), _mats["road"])
@@ -308,8 +313,8 @@ func _build_ground_and_roads() -> void:
 
 func _build_distant_hills() -> void:
 	var hill_specs := [
-		[Vector3(-68, 8, -45), 24.0, 26.0], [Vector3(-24, 10, -56), 28.0, 32.0],
-		[Vector3(24, 11, -58), 32.0, 30.0], [Vector3(74, 8, -40), 26.0, 28.0],
+		[Vector3(-68, 8, -55), 24.0, 26.0], [Vector3(-24, 10, -70), 28.0, 32.0],
+		[Vector3(24, 11, -70), 32.0, 30.0], [Vector3(74, 8, -45), 26.0, 28.0],
 		[Vector3(82, 7, 6), 24.0, 24.0], [Vector3(68, 9, 46), 28.0, 28.0],
 		[Vector3(12, 10, 58), 32.0, 28.0], [Vector3(-42, 9, 54), 28.0, 28.0],
 		[Vector3(-72, 7, 10), 24.0, 24.0]
@@ -471,12 +476,11 @@ func _build_tavern() -> void:
 	_add_box(t, Vector3(0.24, 0.02, 0.34), Vector3(-14.3, 0.98, -10.4), _mats["paper"], false, 0.3)
 	_add_box(t, Vector3(0.24, 0.02, 0.34), Vector3(-13.7, 0.98, -10.6), _mats["paper"], false, -0.4)
 
-	# Dim Shaded Corner Booth for Mark Twain (Stranger in White!)
+	# Quiet Corner Booth in Angel's Tavern (where the white-suited traveler used to sit before retreating to his pine-woods cabin)
 	_add_box(t, Vector3(3.4, 1.55, 0.25), Vector3(-10.0, 0.82, -15.8), _mats["wood_dark"], true)
 	_add_box(t, Vector3(1.85, 0.10, 1.25), Vector3(-10.2, 0.86, -17.2), _mats["wood_light"], true)
 	_add_cyl(t, 0.12, 0.28, 0.78, Vector3(-10.2, 0.44, -17.2), _mats["wood_dark"])
-	_add_box(t, Vector3(0.44, 0.04, 0.58), Vector3(-10.5, 0.93, -17.2), _mats["paper"]) # Twain's notebook!
-	_add_cyl(t, 0.10, 0.09, 0.22, Vector3(-9.75, 1.02, -17.1), _mats["brass"]) # Mug!
+	_add_cyl(t, 0.10, 0.09, 0.22, Vector3(-9.75, 1.02, -17.1), _mats["brass"]) # Forgotten mug
 	_add_lantern(t, Vector3(-9.0, 2.8, -18.5), false)
 
 func _build_general_store() -> void:
@@ -596,7 +600,7 @@ func _build_corral_and_camp() -> void:
 			_add_box(_straddle_bug, Vector3(0.14, 0.02, 0.02), Vector3(sx * 0.11, -0.02, sz), _mats["iron"])
 	c.add_child(_straddle_bug)
 
-	# Andrew Jackson's doghouse & wooden memorial cross
+	# Andrew Jackson's doghouse, wooden memorial cross & hidden parchment homage note (appears once posted!)
 	var aj := Vector3(-5.5, 0.0, 23.0)
 	_add_box(c, Vector3(1.4, 0.95, 1.5), aj + Vector3(0, 0.48, 0), _mats["wood"], true)
 	_add_box(c, Vector3(1.65, 0.16, 1.0), aj + Vector3(0, 1.12, -0.35), _mats["roof"], false, 0.0, -0.48)
@@ -604,6 +608,13 @@ func _build_corral_and_camp() -> void:
 	_add_box(c, Vector3(0.18, 1.35, 0.14), aj + Vector3(1.5, 0.68, 0), _mats["wood_light"])
 	_add_box(c, Vector3(0.85, 0.16, 0.14), aj + Vector3(1.5, 0.98, 0), _mats["wood_light"])
 	_add_sign(c, "Andrew Jackson", aj + Vector3(1.5, 1.58, 0), 0.0, 0.007)
+	_dog_homage_note = Node3D.new()
+	_dog_homage_note.position = aj + Vector3(0.0, 0.56, 0.78)
+	_add_box(_dog_homage_note, Vector3(0.56, 0.44, 0.04), Vector3.ZERO, _mats["paper"])
+	_add_cyl(_dog_homage_note, 0.04, 0.04, 0.05, Vector3(0.0, 0.18, 0.02), _mats["cloth_red"], false, Vector3(PI * 0.5, 0, 0))
+	MeshBatcher.merge_into_single(_dog_homage_note, [], "DogHomageNoteMesh")
+	_dog_homage_note.visible = false
+	c.add_child(_dog_homage_note)
 
 	# Parson Walker's Peaked Canvas Camp-Meeting Tent!
 	var camp := Node3D.new()
@@ -730,6 +741,88 @@ func _spawn_aspen(parent: Node3D, pos: Vector3) -> void:
 		_add_sphere(crown, float(o[1]), o[0], _mats[String(o[2])], Vector3(1.0, 0.88, 1.0))
 	_aspen_crowns.append({"node": crown, "phase": pos.x * 0.2 + pos.z * 0.1})
 
+func _build_woods_cabin() -> void:
+	# Secluded Jackass-Hill-style Sierra log cabin tucked deep in the pine woods behind Angel's Camp!
+	var cab := Node3D.new()
+	cab.name = "WoodsCabin"
+	add_child(cab)
+
+	# Shaded pine-forest floor clearing & faint narrow woodland footpath winding from behind the alley
+	_add_cyl(cab, 14.5, 15.0, 0.05, CABIN_CENTER + Vector3(0.0, 0.02, 1.5), _mats["grove_grass"])
+	_add_box(cab, Vector3(2.2, 0.03, 12.0), Vector3(-2.4, 0.025, -26.5), _mats["road"], false, 0.25)
+	_add_box(cab, Vector3(2.0, 0.03, 11.5), Vector3(-8.8, 0.025, -33.2), _mats["road"], false, 1.12)
+
+	# Stone foundation & cozy rustic log cabin walls (facing south +Z)
+	var cx := CABIN_CENTER.x
+	var cz := CABIN_CENTER.z - 1.4
+	_add_box(cab, Vector3(8.0, 0.26, 6.0), Vector3(cx, 0.13, cz), _mats["stone"])
+	_add_box(cab, Vector3(7.6, 3.6, 5.6), Vector3(cx, 2.0, cz), _mats["tavern_wall"], true)
+	# Horizontal log trim beams along front cabin wall for authentic log-cabin texture
+	for ly in [0.65, 1.35, 2.05, 2.75, 3.45]:
+		_add_cyl(cab, 0.14, 0.14, 7.9, Vector3(cx, ly, cz + 2.82), _mats["wood_dark"], false, Vector3(0, 0, PI * 0.5))
+	# Rustic plank front door & warm glowing cabin window
+	_add_box(cab, Vector3(1.25, 2.45, 0.16), Vector3(cx - 2.0, 1.48, cz + 2.86), _mats["wood_dark"])
+	_add_sphere(cab, 0.06, Vector3(cx - 1.55, 1.42, cz + 2.98), _mats["brass"])
+	_add_window(cab, Vector3(cx + 1.5, 2.05, cz + 2.92), 0.0, Vector2(1.9, 1.45))
+
+	# Pitched shingled cabin roof & chinked stone chimney on west wall
+	_add_box(cab, Vector3(8.6, 0.26, 4.4), Vector3(cx, 4.35, cz - 1.65), _mats["roof"], false, 0.0, -0.36)
+	_add_box(cab, Vector3(8.6, 0.26, 4.4), Vector3(cx, 4.35, cz + 1.65), _mats["roof"], false, 0.0, 0.36)
+	_add_box(cab, Vector3(1.2, 5.8, 1.3), Vector3(cx - 4.15, 2.9, cz - 0.3), _mats["stone"], true)
+
+	# Covered Front Porch (floor, front step, timber posts, sloped overhang, warm porch lantern!)
+	var pz := cz + 4.25
+	_add_box(cab, Vector3(7.8, 0.24, 3.1), Vector3(cx, 0.12, pz), _mats["wood"], false)
+	_add_box(cab, Vector3(2.8, 0.12, 0.55), Vector3(cx, 0.06, pz + 1.78), _mats["wood_dark"], false)
+	_add_box(cab, Vector3(8.2, 0.18, 3.4), Vector3(cx, 3.22, pz + 0.15), _mats["roof"], false, 0.0, 0.16)
+	for px in [cx - 3.6, cx - 1.2, cx + 1.2, cx + 3.6]:
+		_add_box(cab, Vector3(0.20, 3.05, 0.20), Vector3(px, 1.68, pz + 1.38), _mats["wood_dark"], true)
+	# Porch side railings (leaving center entry open!)
+	_add_box(cab, Vector3(2.4, 0.10, 0.12), Vector3(cx - 2.4, 0.95, pz + 1.38), _mats["wood"])
+	_add_box(cab, Vector3(2.4, 0.10, 0.12), Vector3(cx + 2.4, 0.95, pz + 1.38), _mats["wood"])
+	_add_lantern(cab, Vector3(cx + 1.2, 2.75, pz + 1.15), false)
+
+	# Little wooden porch side table holding Mark Twain's notebook & brass coffee mug!
+	var tbl := Vector3(TWAIN_PORCH_POS.x + 1.15, 0.24, TWAIN_PORCH_POS.z + 0.15)
+	_add_cyl(cab, 0.36, 0.36, 0.06, tbl + Vector3(0, 0.66, 0), _mats["wood_light"])
+	_add_cyl(cab, 0.07, 0.16, 0.64, tbl + Vector3(0, 0.32, 0), _mats["wood_dark"])
+	_add_box(cab, Vector3(0.38, 0.04, 0.48), tbl + Vector3(-0.08, 0.72, 0.0), _mats["paper"], false, 0.22)
+	_add_cyl(cab, 0.09, 0.08, 0.18, tbl + Vector3(0.18, 0.78, 0.12), _mats["brass"])
+
+	# Sculpted Wooden ROCKING CHAIR on the cabin porch (animates in sync with Mark Twain!)
+	_rocking_chair = Node3D.new()
+	_rocking_chair.name = "RockingChair"
+	_rocking_chair.position = TWAIN_PORCH_POS
+	cab.add_child(_rocking_chair)
+	# Curved wooden rocker runners (left & right)
+	for rx in [-0.34, 0.34]:
+		_add_box(_rocking_chair, Vector3(0.06, 0.055, 1.05), Vector3(rx, 0.04, 0.02), _mats["wood_dark"])
+		_add_box(_rocking_chair, Vector3(0.06, 0.05, 0.28), Vector3(rx, 0.09, 0.56), _mats["wood_dark"], false, 0.0, -0.38)
+		_add_box(_rocking_chair, Vector3(0.06, 0.05, 0.28), Vector3(rx, 0.09, -0.52), _mats["wood_dark"], false, 0.0, 0.38)
+		# Front & back legs + armrests
+		_add_cyl(_rocking_chair, 0.032, 0.035, 0.44, Vector3(rx, 0.26, 0.26), _mats["wood_dark"])
+		_add_cyl(_rocking_chair, 0.032, 0.035, 0.44, Vector3(rx, 0.26, -0.24), _mats["wood_dark"])
+		_add_cyl(_rocking_chair, 0.028, 0.028, 0.32, Vector3(rx, 0.64, 0.24), _mats["wood_dark"])
+		_add_box(_rocking_chair, Vector3(0.08, 0.05, 0.64), Vector3(rx, 0.78, 0.0), _mats["wood_light"])
+	# Plank chair seat + tall slatted spindle backrest
+	_add_box(_rocking_chair, Vector3(0.76, 0.07, 0.62), Vector3(0, 0.48, 0.02), _mats["wood_light"])
+	for bx in [-0.32, -0.16, 0.0, 0.16, 0.32]:
+		_add_cyl(_rocking_chair, 0.025, 0.028, 0.88, Vector3(bx, 0.92, -0.26), _mats["wood_dark"], false, Vector3(-0.14, 0, 0))
+	_add_box(_rocking_chair, Vector3(0.76, 0.12, 0.07), Vector3(0, 1.32, -0.32), _mats["wood_light"], false, 0.0, -0.14)
+	MeshBatcher.merge_into_single(_rocking_chair, [], "RockingChairMesh")
+
+	# Dense Sierra Ponderosa pine woods & boulders screening the cabin so it's a genuine hidden Easter egg!
+	var woods_pines := [
+		Vector3(-25.0, 0, -26.5), Vector3(-16.5, 0, -26.5), Vector3(-9.5, 0, -27.5),
+		Vector3(-27.5, 0, -33.5), Vector3(-26.5, 0, -42.5), Vector3(-21.5, 0, -47.5),
+		Vector3(-12.5, 0, -47.8), Vector3(-5.5, 0, -43.0), Vector3(-4.5, 0, -34.5),
+		Vector3(3.0, 0, -29.0), Vector3(11.0, 0, -32.0)
+	]
+	for wp in woods_pines:
+		_spawn_pine(cab, wp, 1.15)
+	for wb in [Vector3(-22.8, 0.35, -35.0), Vector3(-8.5, 0.4, -39.0), Vector3(-11.0, 0.35, -30.0)]:
+		_add_sphere(cab, 0.85, wb, _mats["stone"], Vector3(1.3, 0.68, 1.1))
+
 func _build_main_street_props() -> void:
 	# Town Notice Board with small shingled overhang
 	var nb := Vector3(-1.5, 0.0, -3.7)
@@ -791,7 +884,7 @@ func _build_covered_wagon() -> void:
 func _build_perimeter_trees() -> void:
 	var perimeter := [
 		Vector3(-34, 0, -20), Vector3(-36, 0, -6), Vector3(-34, 0, 14), Vector3(-32, 0, 28),
-		Vector3(-2, 0, -27), Vector3(16, 0, -27), Vector3(20, 0, 18), Vector3(22, 0, 28),
+		Vector3(16, 0, -27), Vector3(20, 0, 18), Vector3(22, 0, 28),
 		Vector3(38, 0, 12), Vector3(48, 0, 10), Vector3(54, 0, 20)
 	]
 	for pt in perimeter:
@@ -807,10 +900,10 @@ func _build_ambient_dust() -> void:
 		_dust_motes.append({"node": m, "base": p, "phase": rng.randf_range(0, TAU)})
 
 func _build_world_bounds() -> void:
-	_add_blocker_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, -34.0))
+	_add_blocker_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, -51.5))
 	_add_blocker_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, 34.0))
-	_add_blocker_box(self, Vector3(1.0, 6.0, 72.0), Vector3(-42.0, 3.0, 0.0))
-	_add_blocker_box(self, Vector3(1.0, 6.0, 72.0), Vector3(64.0, 3.0, 0.0))
+	_add_blocker_box(self, Vector3(1.0, 6.0, 92.0), Vector3(-42.0, 3.0, -8.0))
+	_add_blocker_box(self, Vector3(1.0, 6.0, 92.0), Vector3(64.0, 3.0, -8.0))
 
 func _batch_static_geometry() -> void:
 	# Merge animated/toggled sub-props cleanly first
@@ -833,7 +926,7 @@ func _batch_static_geometry() -> void:
 	for n in [
 		_tavern_roof, _store_roof, _bar_teaspoon_mesh, _danl_root,
 		_nag_root, _cow_root, _rooster_root, _tomcat_root,
-		_straddle_bug, _flume_splash
+		_straddle_bug, _flume_splash, _rocking_chair, _dog_homage_note
 	]:
 		if n != null:
 			dynamic_excludes.append(n)
@@ -865,6 +958,8 @@ func get_zone_at(pos: Vector3) -> Dictionary:
 		return {"id": "tavern", "name": "Angel's Tavern — Bar-Room"}
 	if STORE_BOUNDS.has_point(p2):
 		return {"id": "general_store", "name": "Calaveras General Store & Assayer"}
+	if Vector2(pos.x, pos.z).distance_to(Vector2(CABIN_CENTER.x, CABIN_CENTER.z + 2.0)) < 12.5:
+		return {"id": "woods_cabin", "name": "Secluded Cabin in the Pines"}
 	if Vector2(pos.x, pos.z).distance_to(Vector2(POND_CENTER.x, POND_CENTER.z)) < 14.5:
 		return {"id": "frog_pond", "name": "The Frog Pond — Beneath the Pines & Aspens"}
 	if pos.x >= 19.0 and pos.x <= 34.0 and pos.z >= -24.0 and pos.z <= -4.0:
@@ -885,6 +980,8 @@ func _process(delta: float) -> void:
 
 	if _bar_teaspoon_mesh:
 		_bar_teaspoon_mesh.visible = not GameState.picked_bar_teaspoon
+	if _dog_homage_note:
+		_dog_homage_note.visible = (GameState.dog_homage_quest_state == "posted" or GameState.dog_homage_quest_state == "complete")
 
 	if _danl_root:
 		var target_s := 1.22 if GameState.danl_fed_quail_shot else 0.88
@@ -918,6 +1015,9 @@ func _process(delta: float) -> void:
 	if _flume_splash:
 		var s := 1.0 + sin(_time * 11.0) * 0.14
 		_flume_splash.scale = Vector3(s, 1.0, s)
+
+	if _rocking_chair:
+		_rocking_chair.rotation.x = sin(_time * 1.65) * 0.065
 
 	if _nag_root and _nag_puff:
 		_nag_root.position.x = -18.5 + sin(_time * 0.45) * 1.4

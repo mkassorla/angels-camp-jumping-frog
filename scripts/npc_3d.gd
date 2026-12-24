@@ -443,8 +443,13 @@ func _process(delta: float) -> void:
 		_head_pivot.rotation.y = sin(_time * 0.75 + home_pos.z) * 0.14
 
 	if npc_id == "twain":
-		# Relaxed right arm raised slightly toward pipe
-		_right_arm.rotation.x = -0.35 + sin(_time * 1.1) * 0.06
+		# Seated comfortably in his cabin porch rocking chair, rocking gently while puffing his corncob pipe!
+		_body_root.position = Vector3(0.0, -0.26, 0.03)
+		_body_root.rotation.x = sin(_time * 1.65) * 0.065
+		_left_leg.rotation.x = -1.28
+		_right_leg.rotation.x = -1.28
+		_left_arm.rotation.x = -0.58 + sin(_time * 1.65) * 0.04
+		_right_arm.rotation.x = -0.45 + sin(_time * 1.1) * 0.06
 		for sn in _smoke_nodes:
 			var t := fmod(_time * 0.42 + float(sn["phase"]), 1.0)
 			var n: MeshInstance3D = sn["node"]

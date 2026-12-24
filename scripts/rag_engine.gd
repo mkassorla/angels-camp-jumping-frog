@@ -119,9 +119,9 @@ const NPC_PERSONAS := {
 	},
 	"twain": {
 		"name": "Stranger in White",
-		"role": "A sharp-eyed traveler in an immaculate white suit smoking a corncob pipe in the tavern's dim corner booth (secretly Mark Twain / Samuel Clemens)",
-		"voice": "Dry, witty, observant, gently satirical, puffing his corncob pipe. Speaks naturally about his life along the Mississippi River, his Virginia City journalism, his books (Tom Sawyer, Huckleberry Finn, etc.), and American literature ONLY when conversation turns toward those subjects. Never breaks character to give puzzle hints.",
-		"greeting": "*exhales a slow ring of pipe smoke from the dim corner booth* Evening. Pull up a chair if you're looking for a quieter corner of Angel's Camp. A man can learn more about the human race in one hour inside a mining-camp saloon than in ten years of polite parlor society."
+		"role": "A sharp-eyed traveler in an immaculate white suit rocking gently in a wooden rocking chair on the porch of a secluded log cabin hidden in the pine woods behind Angel's Camp, smoking a corncob pipe (secretly Mark Twain / Samuel Clemens)",
+		"voice": "Dry, witty, observant, gently satirical, puffing his corncob pipe from his porch rocking chair. Speaks naturally about his life along the Mississippi River, his Virginia City journalism, his books (Tom Sawyer, Huckleberry Finn, etc.), and American literature ONLY when conversation turns toward those subjects. Never breaks character to give puzzle hints.",
+		"greeting": "*rocks gently back and forth on the cabin porch, exhaling a slow ring of corncob pipe smoke into the pines* Well now—not many visitors wander this far back into the pines. Pull up a spot on the porch railing if you'd like some peace from the saloon racket. A man can see the whole human race clearer from a quiet rocking chair."
 	},
 	"gus": {
 		"name": "Old Gus",
@@ -159,7 +159,7 @@ const NPC_PERSONAS := {
 # (Carefully written to reward curiosity & guide exploration without ever giving away the unprompted quail-shot puzzle.)
 const NPC_ROTATING_LORE := {
 	"hiram": [
-		"Want the latest camp talk? Earlier today a sharp-eyed gentleman in a spotless white suit came in buying tobacco for a corncob pipe. Spoke with a Mississippi River drawl and mentioned writing for a newspaper in Virginia City before slipping into the back corner booth of Angel's Tavern!",
+		"Want the latest camp talk? Earlier this week a sharp-eyed gentleman in a spotless white suit came in buying Virginia tobacco for a corncob pipe. Said the saloon was too noisy for his writing and wandered off into the pine woods behind the buildings.",
 		"If you're exploring Angel's Camp, take the Main Street bridge east across Angels Creek and bear left up the dirt trail—tucked beneath tall pines and golden aspens at the edge of town is a peaceful frog pond most travelers walk right past.",
 		"As for my shelves, I stock everything from cornmeal and gold pans to tallow candles, tin teaspoons ($1), and heavy little pouches of fine lead quail shot ($2)—folks hunt mountain quail up near the pines, and I buy back anything unused at full price.",
 		"Keep your wits about you around Jim Smiley outside! That man's so obsessed with landing a forty-dollar wager on his educated frog Dan'l Webster that if a stranger hasn't got a frog of his own, Smiley's reckless enough to drop everything just to make the bet happen.",
@@ -168,14 +168,14 @@ const NPC_ROTATING_LORE := {
 	],
 	"parson": [
 		"You'd scarcely believe it, friend—when my dear wife was gravely ill and finally began recovering by Providence, Brother Smiley looked me dead in the eye and blurted out, 'Well, I'll risk two-and-a-half that she don't, anyway!' He meant no cruelty—the man simply cannot help betting on everything!",
-		"I spoke earlier with a remarkably keen traveler resting in the back corner of Angel's Tavern—dressed all in white, puffing a corncob pipe, with a wild shock of white hair. He had piercing thoughts about 'civilized' hypocrisy versus genuine human decency. Do go speak with him!",
+		"I spoke earlier with a remarkably keen traveler dressed all in white, puffing a corncob pipe—had piercing thoughts about 'civilized' hypocrisy versus genuine decency before disappearing back toward the quiet pine woods north of Main Street.",
 		"When you want peace from the racket of Main Street, cross the wooden footbridge east over Angels Creek and follow the trail north-east. Under the tall Sierra pines and trembling golden aspens lies a serene frog pond—a true sanctuary.",
 		"Right beside my meeting ground sits Smiley's corral—you can hear his wheezing 'fifteen-minute nag' coughing in the dust—and just beyond the fence is the wooden marker I carved for his poor little bull-pup, Andrew Jackson, whose heart broke after an unfair fight.",
 		"Out here on the frontier, church clothes and fancy vocabularies don't make a person righteous. Writers like William Apess and Frederick Douglass exposed how polite 'civilization' can hide cruelty—and laughter often pierces hypocrisy faster than a stern sermon.",
 		"If somebody from back East told you to look up a 'Rev. Leonidas W. Smiley,' let me save you the search: no such minister ever preached in Calaveras County! Ask old Simon Wheeler inside the tavern about him anyway—you'll see why your friend sent you!"
 	],
 	"gus": [
-		"See that quiet gentleman in the immaculate white suit back in the dim corner booth? Keeps a little notebook beside his mug, puffs a corncob pipe, and drifted over from Virginia City, Nevada. Ask him about his riverboat days or the stories he's writing!",
+		"That quiet gentleman in the white suit who used to nurse a mug in my back corner booth? Moved up into a secluded little log cabin hidden in the pines behind town so he could rock on the porch and scribble in peace!",
 		"Old Simon Wheeler's been dozing by that iron stove since the winter of '49. Mention 'Leonidas Smiley' or 'Jim Smiley' to him and watch a deadpan master take over the whole room without cracking a smile.",
 		"Somebody left a stamped tin teaspoon sitting right on the far right end of my mahogany bar counter—you're welcome to pocket it if you've a use for a spoon!",
 		"Jim Smiley's right outside on Main Street with that wooden lattice box of his. I've seen his frog Dan'l Webster spring right off these tavern floorboards to snatch a fly off my counter! Honest jump for honest jump, nobody beats Dan'l.",
@@ -183,14 +183,14 @@ const NPC_ROTATING_LORE := {
 	],
 	"jed": [
 		"I'll give you one piece of free advice: don't bet straight up against Jim Smiley's animals! His wheezing fifteen-minute nag coughed her way past my bay gelding at the finish line, and his bull-pup Andrew Jackson beat every dog in camp till somebody brought in a dog with no hind legs!",
-		"That quiet feller in the white suit over in the corner booth? Never touches a poker hand—just puffs his corncob pipe and scribbles down every tall tale Simon Wheeler tells. Swear he's going to put half of Calaveras County in a book!",
+		"Ever seen that strange feller in a spotless white suit wandering past town? Never touches a poker hand—just puffs a corncob pipe and retreats back into the pine trees behind the tavern with his notebook!",
 		"Smiley's out front on Main Street right now boasting he'll risk forty dollars that Dan'l Webster can outjump any frog in Calaveras County. Trouble is, nobody visiting town happens to have a frog on 'em!",
 		"If you want a quiet walk away from the card tables, head east across the wooden creek bridge and follow the trail under the tall pines and yellow aspens—the frog pond out there is thick with lily pads and bullfrogs."
 	],
 	"pete": [
 		"See that unfinished wooden Big Flume hanging over Angels Creek? That's how old Simon Wheeler dates everything—Jim Smiley showed up in the winter of '49 or spring of '50 afore that flume was finished!",
 		"Just across the Main Street bridge and north-east along the shaded trail sits a hidden frog pond under the Sierra pines and trembling aspens. That's the very marsh where Jim Smiley slops around in the mud whenever he needs a fresh frog!",
-		"Met a strange, spotless gentleman in a white suit wandering near the creek earlier—told me he went bust trying to mine silver in Nevada before taking up journalism in Virginia City. Last I saw, he ducked inside Angel's Tavern.",
+		"Met a strange, spotless gentleman in a white suit wandering near the back trail earlier—told me he went bust trying to mine silver in Nevada before taking up journalism in Virginia City, and found himself a quiet cabin back in the pines.",
 		"Half this Gold Rush is pure gilded fool's gold—bright shine on the outside, plain mud underneath. You'll learn more watching the hustlers on Main Street and talking to Hiram at the Assay Store than panning wet gravel all day!"
 	],
 	"wheeler": [
@@ -372,6 +372,13 @@ func get_greeting(npc_id: String) -> String:
 			return "*still staring in disbelief at Dan'l Webster and the spilled quail shot* Why, blame my cats! Five pound of lead shot! You pulled a slick one on Jim Smiley, stranger—I'll give you that much!"
 		elif GameState.contest_state == GameState.CONTEST_LOST:
 			return "*grins proudly, pocketing the wager* Told you Dan'l Webster could outjump any frog in Calaveras County! Want to set up another forty-dollar match?"
+	if npc_id == "pete":
+		if GameState.dog_homage_quest_state == "posted":
+			GameState.dog_homage_quest_state = "complete"
+			GameState.unlock_achievement("quest_dog_homage_complete")
+			return "*wipes a dusty sleeve across his eyes and grins warmly* You actually went and tacked my homage right onto little Andrew Jackson's doghouse! Much obliged, friend—I couldn't leave my sluice box unguarded. Now let me return the favor with a real camp secret: slip through the alley between Angel's Tavern and Hiram's General Store and follow the faint pine-needle footpath north deep into the woods. Hidden back in the clearing sits a quiet log cabin—and rocking on the porch in a spotless white suit with a corncob pipe is a mighty sharp writer from Nevada. Ask him about the Mississippi River, his newspaper days in Virginia City, and the books he's scribbling!"
+		elif GameState.dog_homage_quest_state == "carrying":
+			return "Much obliged for carrying my homage, friend! Andrew Jackson's empty doghouse sits south of Main Street right beside Smiley's corral—pin it up on the front boards and come right back here to the flume, and I'll tell you a secret about a hidden cabin in the pines!"
 	if NPC_PERSONAS.has(npc_id):
 		return String(NPC_PERSONAS[npc_id]["greeting"])
 	return "Good day, stranger."
@@ -399,6 +406,13 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 			var retrieved_h := retrieve(trimmed, npc_id, 3)
 			conversation_history[npc_id].append({"role": "npc", "text": hiram_event})
 			response_ready.emit(npc_id, hiram_event, retrieved_h, "Store Counter")
+			return
+	elif npc_id == "pete":
+		var pete_event := _check_pete_homage_quest(trimmed)
+		if not pete_event.is_empty():
+			var retrieved_p := retrieve(trimmed, npc_id, 3)
+			conversation_history[npc_id].append({"role": "npc", "text": pete_event})
+			response_ready.emit(npc_id, pete_event, retrieved_p, "Side-Quest")
 			return
 
 	# 2. Retrieve relevant RAG chunks from knowledge_base.json
@@ -505,6 +519,22 @@ func _is_llm_active() -> bool:
 	if GameState.rag_mode == "gemini" and not GameState.gemini_api_key.strip_edges().is_empty():
 		return true
 	return false
+
+func _check_pete_homage_quest(user_text: String) -> String:
+	var low := user_text.to_lower()
+	if GameState.dog_homage_quest_state == "posted":
+		GameState.dog_homage_quest_state = "complete"
+		GameState.unlock_achievement("quest_dog_homage_complete")
+		return "*grins warmly from beside his sluice box* You really tacked my homage up on little Andrew Jackson's doghouse! As promised, here's my quiet secret: slip through the alley between Angel's Tavern and the General Store and follow the faint footpath north deep into the dense pines. Hidden back in the woods sits a secluded log cabin—and rocking on its front porch in a spotless white suit with a corncob pipe is a sharp-eyed writer from Virginia City. Go have a word with him!"
+
+	if GameState.dog_homage_quest_state == "not_started":
+		for kw in ["dog", "pup", "andrew", "jackson", "doghouse", "homage", "memorial", "tribute", "favor", "help", "quest", "errand", "note", "cabin", "woods"]:
+			if low.find(kw) != -1:
+				GameState.dog_homage_quest_state = "carrying"
+				GameState.add_item("dog_homage", 1)
+				GameState.notification_posted.emit("Received: Hand-Written Homage", "Post Pete's homage on Andrew Jackson's empty doghouse beside Smiley's corral!", false)
+				return "*pulls a folded scrap of brown camp paper and a brass tack from his flannel pocket* Say, friend—I can't leave my sluice box unguarded here by the Big Flume, or claim-jumpers'll clean me out. Would you do an old '49er a kindness? Take this hand-written homage I scribbled for poor little Andrew Jackson and tack it up on his empty doghouse south of Main Street beside Smiley's corral. Come back once it's posted, and I'll let you in on a secret about a hidden cabin back in the pines!"
+	return ""
 
 func _check_hiram_chat_purchase(user_text: String) -> String:
 	var low := user_text.to_lower()
@@ -654,6 +684,8 @@ func _evaluate_knowledge_triggers(npc_id: String, user_text: String, retrieved: 
 		GameState.unlock_achievement("know_nag")
 	if (low.find("parson") != -1 or npc_id == "parson") and (low.find("wife") != -1 or low.find("sick") != -1 or low.find("two-and-a-half") != -1 or low.find("2.50") != -1):
 		GameState.unlock_achievement("know_parson_wife")
+	if npc_id == "smiley" and (low.find("cat") != -1 or low.find("kitty") != -1 or low.find("kitten") != -1 or low.find("feline") != -1 or low.find("barrel") != -1):
+		GameState.unlock_achievement("know_smiley_cat")
 	if low.find("one-eyed cow") != -1 or low.find("yeller") != -1 or low.find("banana") != -1 or low.find("bannanner") != -1:
 		GameState.unlock_achievement("know_yellow_cow")
 	if low.find("gilded age") != -1 or low.find("war prayer") != -1 or low.find("pudd'nhead") != -1 or low.find("puddnhead") != -1:
@@ -734,7 +766,7 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 			if GameState.contest_state == GameState.CONTEST_WON and npc_id != "smiley":
 				return "Well howdy, Champion of Calaveras County! Word already flew down Main Street that you bested Jim Smiley and Dan'l Webster for forty dollars! What can I do for you?"
 			match npc_id:
-				"twain": return "*nods warmly from the dim corner booth* Evening. Care to ask about the river, my newspapering days, or the folks in this saloon?"
+				"twain": return "*nods warmly from his porch rocking chair* Evening, explorer. Not many folks find this quiet cabin in the pines. Care to chat about the river, my newspapering days, or the folks down in camp?"
 				"wheeler": return "Howdy, stranger! Pull that chair close to the stove—was you inquiring after somebody here in Angel's Camp?"
 				"smiley": return "Howdy, stranger! Step right up and look over my little lattice box—or say the word if you're itching for a wager!"
 				"hiram": return "Howdy, friend! Welcome to Calaveras General Store. Looking to buy supplies, check prices, or hear the latest camp talk?"
@@ -748,7 +780,7 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 		if GameState.contest_state == GameState.CONTEST_WON and npc_id == "smiley":
 			return "Still steaming over five pound of lead quail shot, if you must know! Can't believe you pulled that off right under my nose."
 		match npc_id:
-			"twain": return "*taps his pen against his open notebook* Doing splendidly—just puffing my corncob pipe, listening to Simon Wheeler hold court by the stove, and jotting down how real Americans talk."
+			"twain": return "*rocks slowly and taps his pen against his notebook* Doing splendidly—just rocking on this quiet porch under the pines, puffing my corncob pipe, and jotting down how real Americans talk."
 			"wheeler": return "Doing mighty fine and peaceful, stranger—just dozing nice and warm beside this iron stove, remembering old times from the winter of '49."
 			"smiley": return "Couldn't be livelier! Standing right here with Dan'l Webster in his lattice box, hoping a sport with forty dollars strolls past."
 			"hiram": return "Busy keeping my ledger straight and weighing gold dust on the assay scale! Always got time to chat or fetch something off the shelves."
@@ -789,6 +821,9 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 		if low.find("notebook") != -1 or low.find("writing") != -1 or low.find("scribbling") != -1:
 			return "*glances down at his ink-stained pages* Jotting down the exact cadence of Simon Wheeler's voice by the stove—plus sketches of a couple of river-town boys I knew back along the Mississippi. Ask me about my stories if you're curious!"
 
+	if npc_id == "smiley" and (low.find("cat") != -1 or low.find("kitty") != -1 or low.find("kitten") != -1 or low.find("feline") != -1):
+		return "*chuckles and jerks a thumb toward the oak barrel outside Angel's Tavern* Ha! Sharp eyes, stranger—that sly striped tom-cat perched on Gus's barrel is one of mine! Ain't a rat in Calaveras County dares cross Main Street when he's watching, and if there's ever a cat-fight in camp, you know good and well I'll match any wager on him!"
+
 	# 6. Old Gus serving drinks!
 	if npc_id == "gus" and (low.find("drink") != -1 or low.find("whiskey") != -1 or low.find("beer") != -1 or low.find("coffee") != -1 or low.find("sarsaparilla") != -1 or low.find("cider") != -1 or low.find("water") != -1 or low.find("pour") != -1):
 		return "*slides a cold foaming mug of sarsaparilla and a hot tin cup of camp coffee across the mahogany bar* On the house for a curious traveler! Drink up and ask me whatever you want to know about the folks in here or around Angel's Camp."
@@ -801,13 +836,13 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 				return "You're standing right inside Calaveras General Store! Click 'Browse Store' above—or just tell me what you'd like to buy."
 			return "Calaveras General Store is right on the north side of Main Street, just east of Angel's Tavern—look for the big signboard and Hiram Briggs behind the counter."
 		if low.find("tavern") != -1 or low.find("saloon") != -1 or low.find("bar") != -1 or low.find("wheeler") != -1 or low.find("simon") != -1 or low.find("gus") != -1:
-			if npc_id in ["wheeler", "gus", "jed", "twain"]:
-				return "You're right inside Angel's Tavern! Simon Wheeler sits dozing by the iron stove on the left, Old Gus tends the bar straight ahead, and there's a quiet gentleman in white over in the dim back-right corner booth."
+			if npc_id in ["wheeler", "gus", "jed"]:
+				return "You're right inside Angel's Tavern! Simon Wheeler sits dozing by the iron stove on the left, Old Gus tends the bar straight ahead, and Miner Jed holds court at the poker table."
 			return "Angel's Tavern is the big false-front saloon on the north side of Main Street—step right through the swinging batwing doors. Old Simon Wheeler is always dozing by the bar-room stove inside."
-		if low.find("twain") != -1 or low.find("stranger") != -1 or low.find("white suit") != -1 or low.find("clemens") != -1 or low.find("author") != -1:
+		if low.find("twain") != -1 or low.find("stranger") != -1 or low.find("white suit") != -1 or low.find("clemens") != -1 or low.find("author") != -1 or low.find("cabin") != -1:
 			if npc_id == "twain":
-				return "*smiles wryly* Sitting right across from you in the quietest corner of Angel's Tavern."
-			return "Look inside Angel's Tavern, past the poker table in the dim back-right corner booth—you'll spot a sharp-eyed gentleman in a spotless white suit smoking a corncob pipe."
+				return "*smiles wryly from his rocking chair* You found me—tucked away on this quiet cabin porch behind the town."
+			return "Folks say that elusive gentleman in the white suit grew tired of saloon chatter—try slipping through the alley behind Angel's Tavern and the General Store and wandering north into the dense pine woods!"
 		if low.find("smiley") != -1 and low.find("leonidas") == -1:
 			if npc_id == "smiley":
 				return "Right here in front of you, stranger—ready for a bet anytime!"
@@ -976,7 +1011,7 @@ func _compose_local_reply(npc_id: String, user_text: String, retrieved: Array, f
 	return _contextual_offtopic_reply(npc_id, user_text)
 
 const NPC_APPEARANCE := {
-	"twain": "Wearing an immaculate white linen suit, black string tie, wild white hair, bushy walrus mustache, smoking a corncob pipe with an ink notebook beside you in Angel's Tavern's dim corner booth.",
+	"twain": "Wearing an immaculate white linen suit, black string tie, wild white hair, bushy walrus mustache, sitting in a wooden rocking chair on the porch of a secluded log cabin hidden in the pine woods behind Angel's Camp, smoking a corncob pipe with your ink notebook and brass mug on the little side table.",
 	"wheeler": "Bald-headed, stout, gentle-faced old man wearing a faded blue-gray flannel work shirt, suspenders, and old blue denim jeans, dozing by Angel's Tavern's iron stove.",
 	"smiley": "Wearing a burgundy plaid flannel shirt, faded blue denim jeans, brass watch chain, leather boots, and a jaunty black derby hat, standing on Main Street beside Dan'l Webster's little wooden lattice box.",
 	"hiram": "Wearing a forest-green plaid flannel shirt, suspenders, worn denim jeans, and spectacles behind the Calaveras General Store counter (where an unclaimed letter to Rev. L. W. Smiley sits).",
@@ -1009,15 +1044,16 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 	if context_block.is_empty():
 		context_block = "- [Setting]: Spring of 1850 in Angel's Camp, Calaveras County, California (Gold Rush mining camp). Locations: Angel's Tavern, Calaveras General Store, Smiley's Corral, Parson Walker's Camp-Meeting, the unfinished Big Flume on Angels Creek, and the shaded Frog Pond east across the bridge under pines and aspens.\n"
 
-	var live_state := "Player has $%d. Contest status: %s. Pond cleared for champion jumper: %s." % [
-		GameState.money, GameState.contest_state, str(GameState.pond_cleared_for_champion)
+	var live_state := "Player has $%d. Contest status: %s. Pond cleared for champion jumper: %s. Andrew Jackson doghouse homage quest: %s." % [
+		GameState.money, GameState.contest_state, str(GameState.pond_cleared_for_champion), GameState.dog_homage_quest_state
 	]
 
 	var world_overview := (
 		"ANGEL'S CAMP (Spring 1850, Calaveras County, CA — Sierra Nevada Gold Rush): "
-		+ "Main Street has Angel's Tavern (Simon Wheeler by the stove, Old Gus behind the bar with a spare tin teaspoon on the right end, Miner Jed at cards, and a quiet white-suited stranger smoking a corncob pipe in the dim corner booth), "
+		+ "Main Street has Angel's Tavern (Simon Wheeler by the stove, Old Gus behind the bar with a spare tin teaspoon on the right end, Miner Jed at cards, and Jim Smiley's sly striped tom-cat perched on an oak barrel right outside the tavern door), "
 		+ "Jim Smiley outside beside his little wooden lattice box holding his educated frog Dan'l Webster, "
 		+ "Calaveras General Store (Hiram Briggs sells cornmeal $3, gold pan $4, compass $5, tobacco $2, quail shot $2, candle $1, teaspoon $1, and holds an unclaimed letter to Rev. Leonidas W. Smiley). "
+		+ "Hidden deep in the pine woods north behind Angel's Tavern & the Store: a secluded log cabin where an elusive stranger in a white suit (secretly Mark Twain) sits in a porch rocking chair smoking a corncob pipe (keep him mysterious—don't give exact directions unless asked!). "
 		+ "South of Main Street: Smiley's Corral (fifteen-minute nag, yeller one-eyed cow with a short banana-shaped stump tail, rooster, two fence birds, Andrew Jackson's wooden memorial) and Parson Walker's camp-meeting tent. "
 		+ "East across the Angels Creek footbridge: the unfinished Big Flume (Sluice-Box Pete) and the shaded Frog Pond beneath tall pines and trembling golden aspens."
 	)

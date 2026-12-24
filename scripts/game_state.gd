@@ -80,6 +80,12 @@ const ITEMS: Dictionary = {
 		"desc": "A brass needle compass for keeping your bearings in the Sierra foothills.",
 		"price": 5,
 		"sellable": true
+	},
+	"dog_homage": {
+		"name": "Hand-Written Homage to Andrew Jackson",
+		"desc": "A heartfelt eulogy scribbled in rough pencil on brown camp paper by Sluice-Box Pete honoring Jim Smiley's brave little bull-pup—ready to post on Andrew Jackson's doghouse.",
+		"price": 0,
+		"sellable": false
 	}
 }
 
@@ -102,6 +108,10 @@ const ACHIEVEMENTS: Dictionary = {
 	"mystery_leonidas_smiley": {"points": 75, "category": "The Leonidas Mystery", "label": "Confronted Jim Smiley about whether he is Rev. Leonidas W. Smiley"},
 	"mystery_leonidas_solved": {"points": 150, "category": "The Leonidas Mystery", "label": "Solved the Leonidas W. Smiley mystery: an Eastern hoax to trap you with Simon Wheeler"},
 
+	# Side-Quest: Homage to Andrew Jackson
+	"quest_dog_homage_posted": {"points": 100, "category": "Camp Side-Quests", "label": "Posted Sluice-Box Pete's hand-written homage on Andrew Jackson's doghouse"},
+	"quest_dog_homage_complete": {"points": 150, "category": "Camp Side-Quests", "label": "Returned to Sluice-Box Pete by the Big Flume and learned the secret of the hidden cabin in the pines"},
+
 	# Mark Twain Easter Egg (4 required triggers + completion bonus)
 	"twain_mississippi": {"points": 150, "category": "The Stranger in White", "label": "Uncovered the Stranger's childhood along the Mississippi River"},
 	"twain_virginia_city": {"points": 150, "category": "The Stranger in White", "label": "Uncovered his work as a journalist in Virginia City"},
@@ -123,6 +133,7 @@ const ACHIEVEMENTS: Dictionary = {
 	"know_andrew_jackson": {"points": 75, "category": "Literary Knowledge", "label": "Recalled Andrew Jackson the bull-pup and his tragic final fight"},
 	"know_danl_webster": {"points": 75, "category": "Literary Knowledge", "label": "Discussed Dan'l Webster's education and political namesake"},
 	"know_yellow_cow": {"points": 50, "category": "Literary Knowledge", "label": "Heard Simon Wheeler's yarn about the yeller one-eyed cow"},
+	"know_smiley_cat": {"points": 75, "category": "Literary Knowledge", "label": "Asked Jim Smiley about his sly striped tom-cat perched outside Angel's Tavern"},
 	"know_pen_name": {"points": 75, "category": "Literary Knowledge", "label": "Discussed Samuel Clemens and the 'two fathoms' meaning of Mark Twain"},
 	"know_gilded_satire": {"points": 75, "category": "Literary Knowledge", "label": "Discussed 'The Gilded Age' and Twain's biting social satire"},
 	"know_vernacular_frame": {"points": 100, "category": "Literary Knowledge", "label": "Discussed vernacular dialect, deadpan delivery, and frame narrative power"},
@@ -133,6 +144,7 @@ const ACHIEVEMENTS: Dictionary = {
 var unlocked_achievements: Dictionary = {}
 var discovered_locations: Dictionary = {"main_street": true}
 var picked_bar_teaspoon: bool = false
+var dog_homage_quest_state: String = "not_started" # "not_started", "carrying", "posted", "complete"
 var side_wagers_won: Dictionary = {} # "nag", "bug", "birds"
 var pond_cleared_for_champion: bool = false
 var best_frog_catch: int = 0

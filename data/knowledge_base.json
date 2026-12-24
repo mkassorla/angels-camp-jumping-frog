@@ -136,19 +136,19 @@
     {
       "id": "rumor_stranger_in_white",
       "source": "town_lore",
-      "title": "Rumors About the Quiet Stranger in White at the Tavern",
-      "tags": ["stranger", "white suit", "pipe", "corncob", "mark twain", "clemens", "corner", "booth", "tavern", "bar", "gossip", "clues", "clue", "secrets", "secret", "easter egg", "interesting", "people", "who is here", "notebook"],
+      "title": "Rumors About the Elusive Stranger in White in the Woods",
+      "tags": ["stranger", "white suit", "pipe", "corncob", "mark twain", "clemens", "cabin", "woods", "porch", "rocking chair", "pines", "behind town", "gossip", "clues", "clue", "secrets", "secret", "easter egg", "interesting", "people", "who is here", "notebook"],
       "speakers": ["gus", "hiram", "parson", "jed", "pete"],
-      "text": "Locals around Angel's Camp have noticed an unusual traveler sitting quietly in the dim back corner booth of Angel's Tavern—a sharp-eyed gentleman with wild white hair, an immaculate white suit, and a corncob pipe, scribbling notes about frontier speech, riverboats, and human vanity.",
+      "text": "Locals around Angel's Camp occasionally glimpse an unusual traveler dressed in an immaculate white suit with wild white hair and a corncob pipe—too clean for a miner—who grew tired of saloon noise and took a secluded log cabin hidden deep in the pine woods behind town, where he sits rocking on the porch scribbling notes.",
       "responses": {
-        "gus": "Keep your voice low—see that quiet feller in the white suit back in the corner booth? Came drifting in from Nevada way, puffs a corncob pipe, and writes down every funny phrase the miners say in a little notebook. Ask him about his riverboat days or his newspaper work if you want a real conversation!",
-        "hiram": "Funny thing—earlier today a sharp-eyed gentleman in a spotless white suit came in to buy tobacco for his corncob pipe. Talked with a dry Missouri drawl like a Mississippi river man, and mentioned he used to write for a newspaper up in Virginia City! Last I saw, he ducked into the back booth of Angel's Tavern.",
-        "parson": "There is a remarkably perceptive traveler resting inside Angel's Tavern—dressed all in white, smoking a humble corncob pipe in the dim corner. He spoke to me briefly about the difference between true Christian charity and mere 'civilized' hypocrisy. A writer of some sort, I suspect—he's worth speaking with!",
-        "jed": "That feller in the white suit over in the tavern corner? Doesn't play poker, doesn't pan gold—just puffs his corncob pipe and listens to old Simon Wheeler's yarns with a twinkle in his eye. Bet he's putting half this camp into a book!",
-        "pete": "Saw a gentleman in a white suit strolling past the flume earlier—way too clean for a miner! Told me he tried silver mining in Nevada once and failed miserable, so he took up newspapering instead. Headed back into Angel's Tavern to get out of the dust."
+        "gus": "Now and then a sharp-eyed feller in a spotless white suit slips in for coffee, listens to Simon Wheeler with a twinkle in his eye, and vanishes again. Too loud in here for his writing, he said—heard he's staying in an old log cabin hidden somewhere in the pines behind town.",
+        "hiram": "Funny thing—earlier this week a gentleman in an immaculate white linen suit bought Virginia tobacco for his corncob pipe. Spoke with a dry Missouri river drawl, then wandered off past the back of the buildings into the pine woods. Folks say there's a quiet cabin tucked back there.",
+        "parson": "I spoke briefly with a remarkably perceptive stranger dressed all in white—smoking a humble corncob pipe. He had piercing thoughts on 'civilized' hypocrisy, then bid me good day and vanished toward the quiet pine woods behind Main Street.",
+        "jed": "Every so often we spot a feller in a white suit strolling past the boardwalk—never touches a poker hand, just puffs a corncob pipe and listens. Bet he's hiding out in some secluded cabin back in the trees scribbling us all into a book!",
+        "pete": "Saw a gentleman in a white suit wandering near the back trail behind the tavern—way too clean for a miner! Told me he went bust mining silver in Nevada before taking up newspapering, and wanted a quiet porch in the pines to write."
       },
       "unlocks": [],
-      "followup": "Step inside Angel's Tavern and look past the poker table toward the dim back-right corner booth—that's where the gentleman in the spotless white suit sits puffing his corncob pipe and taking notes on everyone in camp."
+      "followup": "If you slip between Angel's Tavern and the General Store and follow the faint footpath back into the dense pine woods behind town, you might stumble across a secluded log cabin with a porch rocking chair."
     },
     {
       "id": "rumor_frog_pond_trails",

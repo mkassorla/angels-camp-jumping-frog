@@ -181,7 +181,7 @@ func set_move_destination(world_pos: Vector3, stop_dist: float = 0.55) -> void:
 	_move_target = Vector3(
 		clampf(world_pos.x, -40.0, 62.0),
 		0.0,
-		clampf(world_pos.z, -32.0, 32.0)
+		clampf(world_pos.z, -49.5, 32.0)
 	)
 	_stop_radius = maxf(0.45, stop_dist)
 	_has_move_target = true

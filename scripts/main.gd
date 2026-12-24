@@ -51,7 +51,7 @@ func _ready() -> void:
 func _spawn_npcs() -> void:
 	var defs := [
 		{"id": "wheeler", "name": "Simon Wheeler", "sub": "By the bar-room stove", "pos": Vector3(-20.2, 0.0, -11.0), "yaw": PI * 0.5},
-		{"id": "twain", "name": "Stranger in White", "sub": "Quiet corner booth", "pos": Vector3(-10.2, 0.0, -18.6), "yaw": 0.0},
+		{"id": "twain", "name": "Stranger in White", "sub": "Porch rocking chair in the pines", "pos": CampWorld3D.TWAIN_PORCH_POS, "yaw": 0.0},
 		{"id": "gus", "name": "Old Gus", "sub": "Tavern Barkeeper", "pos": Vector3(-18.5, 0.0, -20.0), "yaw": 0.0},
 		{"id": "jed", "name": "Miner Jed", "sub": "Card table regular", "pos": Vector3(-14.0, 0.0, -8.8), "yaw": PI},
 		{"id": "smiley", "name": "Jim Smiley", "sub": "Angel's Camp Gambler", "pos": Vector3(-5.2, 0.0, -1.8), "yaw": 0.0},
@@ -77,7 +77,7 @@ func _register_hotspots() -> void:
 		{"id": "bar_teaspoon", "pos": Vector3(-13.4, 0.0, -17.3), "radius": 3.2, "prompt": "[E] Pick up Tin Teaspoon"},
 		{"id": "nag_corral", "pos": Vector3(-17.0, 0.0, 11.4), "radius": 4.2, "prompt": "[E] Look into Smiley's Corral"},
 		{"id": "yellow_cow", "pos": Vector3(-8.2, 0.0, 21.5), "radius": 4.2, "prompt": "[E] Inspect Yeller One-Eyed Cow"},
-		{"id": "pup_memorial", "pos": Vector3(-4.0, 0.0, 23.0), "radius": 3.8, "prompt": "[E] Read Small Wooden Marker"},
+		{"id": "pup_memorial", "pos": Vector3(-5.0, 0.0, 23.0), "radius": 4.2, "prompt": "[E] Inspect Andrew Jackson's Doghouse"},
 		{"id": "pond_view", "pos": Vector3(39.4, 0.0, -15.6), "radius": 4.5, "prompt": "[E] Go Frog-Catching at the Pond Dock"}
 	]
 
@@ -113,10 +113,13 @@ func _update_nearest_interactable() -> void:
 		var d2 := _flat_dist(player.position, h["pos"])
 		if d2 <= float(h["radius"]) and d2 < best_dist:
 			best_dist = d2
+			var h_prompt := String(h["prompt"])
+			if String(h["id"]) == "pup_memorial" and GameState.dog_homage_quest_state == "carrying":
+				h_prompt = "[E] Post Hand-Written Homage on Andrew Jackson's Doghouse"
 			best = {
 				"kind": "hotspot",
 				"id": String(h["id"]),
-				"prompt": String(h["prompt"])
+				"prompt": h_prompt
 			}
 
 	active_target = best
@@ -293,10 +296,30 @@ func _trigger_hotspot(hid: String) -> void:
 				"Sure enough—just as Simon Wheeler tried to tell you at the tavern door! Standing lazily in the corral is Jim Smiley's [b]yeller one-eyed cow[/b], swatting flies with nothing for a tail but [i]\"a short stump like a bannanner.\"[/i]"
 			)
 		"pup_memorial":
-			ui.open_info(
-				"A Small Wooden Marker Beside the Corral",
-				"Carved neatly into a pine plank beside an empty doghouse:\n\n[i]\"Here lies Andrew Jackson — a little small bull-pup with genius, who never let go of a hind-leg holt till fate dealt him an unfair hand.\"[/i]"
-			)
+			if GameState.dog_homage_quest_state == "carrying" and GameState.has_item("dog_homage"):
+				GameState.remove_item("dog_homage", 1)
+				GameState.dog_homage_quest_state = "posted"
+				GameState.unlock_achievement("quest_dog_homage_posted")
+				if audio_mgr: audio_mgr.play_points()
+				ui.open_info(
+					"Homage Posted on Andrew Jackson's Doghouse!",
+					"With a brass tack, you pin Sluice-Box Pete's hand-written homage squarely onto the weathered pine boards of Andrew Jackson's empty doghouse:\n\n"
+					+ "[i][color=#f2d17b]\"Here's to Andrew Jackson — the gamest little bull-pup in Calaveras County. Never barked, never bragged, and never quit till fate dealt him an unfair fight. Sleep easy, old boy. — Sluice-Box Pete\"[/color][/i]\n\n"
+					+ "[b]Return to Sluice-Box Pete[/b] up by the Big Flume on Angels Creek to let him know his homage is posted!"
+				)
+			elif GameState.dog_homage_quest_state == "posted" or GameState.dog_homage_quest_state == "complete":
+				ui.open_info(
+					"Andrew Jackson's Doghouse & Hand-Written Homage",
+					"Pinned neatly to the front of the weathered doghouse beside the wooden cross is Sluice-Box Pete's hand-written tribute:\n\n"
+					+ "[i][color=#f2d17b]\"Here's to Andrew Jackson — the gamest little bull-pup in Calaveras County. Never barked, never bragged, and never quit till fate dealt him an unfair fight. Sleep easy, old boy. — Sluice-Box Pete\"[/color][/i]"
+				)
+			else:
+				ui.open_info(
+					"Andrew Jackson's Empty Doghouse & Wooden Marker",
+					"An empty weathered pine doghouse stands quietly beside Smiley's corral, next to a small hand-carved marker:\n\n"
+					+ "[i]\"Here lies Andrew Jackson — a little small bull-pup with genius, who never let go of a hind-leg holt till fate dealt him an unfair hand.\"[/i]\n\n"
+					+ "Old camp hands say Sluice-Box Pete up by the Big Flume was mighty fond of that little pup."
+				)
 		"pond_view":
 			if audio_mgr: audio_mgr.play_croak(0.45)
 			ui.open_frog_catching()
