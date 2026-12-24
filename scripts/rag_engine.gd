@@ -1107,9 +1107,9 @@ func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id
 		})
 	var gen_cfg: Dictionary = {
 		"temperature": 0.78,
-		"maxOutputTokens": 450
+		"maxOutputTokens": 500
 	}
-	if GameState.gemini_model.find("2.5") != -1 or not proxy_override.is_empty():
+	if GameState.gemini_model.find("2.5") != -1 and proxy_override.is_empty():
 		gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
 	var payload := {
 		"system_instruction": {

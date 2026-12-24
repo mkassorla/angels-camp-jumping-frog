@@ -148,7 +148,7 @@ var user_overrode_mode: bool = false
 var ollama_url: String = "http://localhost:11434/api/chat"
 var ollama_model: String = "llama3.2"
 var gemini_api_key: String = ""
-var gemini_model: String = "gemini-2.5-flash"
+var gemini_model: String = "gemini-3.5-flash-lite"
 var show_rag_inspector: bool = false
 var audio_muted: bool = false
 
@@ -313,7 +313,9 @@ func load_settings() -> void:
 		ollama_url = String(cfg.get_value("rag", "ollama_url", "http://localhost:11434/api/chat"))
 		ollama_model = String(cfg.get_value("rag", "ollama_model", "llama3.2"))
 		gemini_api_key = String(cfg.get_value("rag", "gemini_api_key", ""))
-		gemini_model = String(cfg.get_value("rag", "gemini_model", "gemini-2.5-flash"))
+		gemini_model = String(cfg.get_value("rag", "gemini_model", "gemini-3.5-flash-lite"))
+		if saved_ver < SETTINGS_VERSION and gemini_model == "gemini-2.5-flash":
+			gemini_model = "gemini-3.5-flash-lite"
 		show_rag_inspector = bool(cfg.get_value("rag", "show_inspector", false))
 		audio_muted = bool(cfg.get_value("audio", "muted", false))
 	else:

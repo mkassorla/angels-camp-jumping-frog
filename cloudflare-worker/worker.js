@@ -15,7 +15,7 @@ const ALLOWED_ORIGINS = [
   "http://127.0.0.1:8000",
 ];
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 
 function corsHeaders(origin) {
   const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
@@ -97,8 +97,7 @@ export default {
       contents: Array.isArray(body.contents) ? body.contents.slice(-10) : [],
       generationConfig: {
         temperature: 0.78,
-        maxOutputTokens: 450,
-        thinkingConfig: { thinkingBudget: 0 },
+        maxOutputTokens: 500,
       },
     };
 
