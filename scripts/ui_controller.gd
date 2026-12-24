@@ -1262,6 +1262,7 @@ func open_settings() -> void:
 	_sync_modal_state()
 
 func _save_settings_from_ui() -> void:
+	var prev_key := GameState.gemini_api_key.strip_edges()
 	match _mode_option.selected:
 		0: GameState.rag_mode = "local"
 		1: GameState.rag_mode = "ollama"
@@ -1270,6 +1271,9 @@ func _save_settings_from_ui() -> void:
 	GameState.ollama_model = _ollama_model_edit.text.strip_edges()
 	GameState.gemini_api_key = _gemini_key_edit.text.strip_edges()
 	GameState.gemini_model = _gemini_model_edit.text.strip_edges()
+	# If the user just pasted a brand-new Gemini API key and forgot to change the dropdown from Local, switch to Gemini automatically!
+	if prev_key.is_empty() and not GameState.gemini_api_key.is_empty() and GameState.rag_mode == "local":
+		GameState.rag_mode = "gemini"
 	GameState.show_rag_inspector = _inspector_check.button_pressed
 	GameState.audio_muted = _mute_check.button_pressed
 	GameState.save_settings()

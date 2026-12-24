@@ -469,25 +469,37 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 		smiley_sent_for_frog.emit()
 		return "That's all right—that's all right! If you'll hold my box a minute and set your forty dollars right here along with mine, I'll go down to the swamp and get you a frog! *sets his forty dollars down, leaves the little lattice box on the crate, and hurries east toward the swamp*"
 
-	if low.find("box") != -1 or (low.find("what") != -1 and (low.find("got") != -1 or low.find("inside") != -1 or low.find("carrying") != -1)):
-		return "*sorter indifferent like* It might be a parrot, or it might be a canary, maybe—but it ain't; it's only just a frog. Good enough for one thing, though: I'll risk forty dollars he can outjump any frog in Calaveras County."
-
-	if low.find("point") != -1 or low.find("p'int") != -1 or low.find("any other frog") != -1 or low.find("better") != -1 or low.find("ordinary") != -1:
-		return "Maybe you don't see no p'ints about him, and maybe you do! Maybe you understand frogs, and maybe you ain't only an amateur, as it were. Anyways, I've got my opinion, and I'll risk forty dollars he can outjump any frog in Calaveras County."
-
 	if low.find("leonidas") != -1 or (low.find("same") != -1 and low.find("smiley") != -1) or (low.find("reverend") != -1 and low.find("smiley") != -1):
 		GameState.unlock_achievement("mystery_leonidas_smiley")
-		return "*bursts out laughing* Me?! Reverend Leonidas W. Smiley?! Do I look like a young minister of the Gospel to you, stranger? Ain't no Leonidas ever lived in Angel's Camp—just plain Jim Smiley! Though I'll bet you two-and-a-half whoever sent you looking for him knew good and well you'd get cornered by Simon Wheeler over in the tavern!"
+		if not _is_llm_active():
+			return "*bursts out laughing* Me?! Reverend Leonidas W. Smiley?! Do I look like a young minister of the Gospel to you, stranger? Ain't no Leonidas ever lived in Angel's Camp—just plain Jim Smiley! Though I'll bet you two-and-a-half whoever sent you looking for him knew good and well you'd get cornered by Simon Wheeler over in the tavern!"
 
 	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("race") != -1:
 		if low.find("nag") != -1 or low.find("mare") != -1 or low.find("horse") != -1 or low.find("bird") != -1 or low.find("fence") != -1 or low.find("straddle") != -1 or low.find("bug") != -1 or low.find("side") != -1:
 			side_wagers_requested.emit()
 			return "Ha! Now you're speaking my language! Any way that suits the other man suits me—step right up to the wagering board and pick your side!"
 
+	# When live LLM (Gemini/Ollama) is active, let the AI handle all non-state-changing conversation naturally!
+	if _is_llm_active():
+		return ""
+
+	if low.find("box") != -1 or (low.find("what") != -1 and (low.find("got") != -1 or low.find("inside") != -1 or low.find("carrying") != -1)):
+		return "*sorter indifferent like* It might be a parrot, or it might be a canary, maybe—but it ain't; it's only just a frog. Good enough for one thing, though: I'll risk forty dollars he can outjump any frog in Calaveras County."
+
+	if low.find("point") != -1 or low.find("p'int") != -1 or low.find("any other frog") != -1 or low.find("better") != -1 or low.find("ordinary") != -1:
+		return "Maybe you don't see no p'ints about him, and maybe you do! Maybe you understand frogs, and maybe you ain't only an amateur, as it were. Anyways, I've got my opinion, and I'll risk forty dollars he can outjump any frog in Calaveras County."
+
 	if low.find("bet") != -1 or low.find("wager") != -1 or low.find("40") != -1 or low.find("forty") != -1 or low.find("challenge") != -1:
 		return "*slaps forty dollars onto the wooden crate beside his lattice box* Ha! Now you're talking! My forty's right here on the barrelhead—set your own frog beside Dan'l Webster whenever you're ready! (Or click 'Side Wagers' if you want a $5 warm-up on my mare, the fence birds, or a straddle-bug.)"
 
 	return ""
+
+func _is_llm_active() -> bool:
+	if GameState.rag_mode == "ollama":
+		return true
+	if GameState.rag_mode == "gemini" and not GameState.gemini_api_key.strip_edges().is_empty():
+		return true
+	return false
 
 func _check_hiram_chat_purchase(user_text: String) -> String:
 	var low := user_text.to_lower()
@@ -751,7 +763,19 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 			"pete": return "Folks call me Sluice-Box Pete. Been working this bend of Angels Creek since before they started building the Big Flume overhead."
 			_: return "Miner Jed—panning paydirt by day, losing poker hands and horse-bets to Jim Smiley by evening!"
 
-	# 5. Direct Twain-specific conversational questions (pipe, white suit, notebook)
+	# 5. Outfit / "What are you wearing?" questions (works for EVERY NPC!)
+	if low.find("wearing") != -1 or low.find("clothes") != -1 or low.find("outfit") != -1 or low.find("shirt") != -1 or low.find("jeans") != -1 or low.find("hat") != -1:
+		match npc_id:
+			"twain": return "*brushes a speck of dust off his lapel* An immaculate white linen suit, black string tie, and a humble Missouri corncob pipe—stands out nicely against all this mining-camp flannel and faded denim."
+			"smiley": return "*tips his jaunty gambler's derby hat* My lucky burgundy plaid flannel shirt, faded blue denim jeans, brass watch chain, and leather boots—built for standing on Main Street looking for a forty-dollar bet!"
+			"wheeler": return "Just my old faded blue-gray flannel work shirt, sturdy leather suspenders, and worn denim jeans—comfortable for dozing beside this warm bar-room stove."
+			"hiram": return "My forest-green plaid flannel shirt, leather suspenders, worn denim jeans, and reading spectacles so I don't misread a single figure on my assay ledger."
+			"parson": return "A dusty black frontier preacher's frock coat, white clerical collar, dark denim trousers, and my flat-topped black preacher's hat."
+			"gus": return "A warm tan plaid flannel shirt, old denim jeans, and my stout canvas barkeeper's apron to keep sarsaparilla foam off my britches."
+			"pete": return "Classic red-and-black lumberjack plaid flannel, faded denim jeans, suspenders, and a floppy old slouch hat to keep the Sierra sun off my neck!"
+			_: return "My dusty ochre plaid flannel shirt, red bandanna neckerchief, faded denim jeans, and a wide-brimmed miner's hat!"
+
+	# 5b. Direct Twain-specific conversational questions (pipe, white suit, notebook)
 	if npc_id == "twain":
 		if low.find("white suit") != -1 or (low.find("why") != -1 and low.find("white") != -1):
 			return "*brushes a speck of Calaveras dust off his lapel* Every miner in camp wears flannel and faded denim—wearing spotless white is my little joke on respectability. Besides, it keeps a writer from blending into the furniture."
@@ -946,8 +970,20 @@ func _compose_local_reply(npc_id: String, user_text: String, retrieved: Array, f
 	# 7. Otherwise, genuinely acknowledge the player's specific topic in character instead of dumping an unrelated script!
 	return _contextual_offtopic_reply(npc_id, user_text)
 
+const NPC_APPEARANCE := {
+	"twain": "Wearing an immaculate white linen suit, black string tie, wild white hair, bushy walrus mustache, smoking a corncob pipe with an ink notebook beside you in Angel's Tavern's dim corner booth.",
+	"wheeler": "Bald-headed, stout, gentle-faced old man wearing a faded blue-gray flannel work shirt, suspenders, and old blue denim jeans, dozing by Angel's Tavern's iron stove.",
+	"smiley": "Wearing a burgundy plaid flannel shirt, faded blue denim jeans, brass watch chain, leather boots, and a jaunty black derby hat, standing on Main Street beside Dan'l Webster's little wooden lattice box.",
+	"hiram": "Wearing a forest-green plaid flannel shirt, suspenders, worn denim jeans, and spectacles behind the Calaveras General Store counter (where an unclaimed letter to Rev. L. W. Smiley sits).",
+	"parson": "Wearing a dusty black circuit-preacher frock coat, white collar, dark denim trousers, and a tall flat-topped black hat beneath the canvas camp-meeting tent south of Main Street.",
+	"gus": "Wearing a tan plaid flannel shirt, old denim jeans, and a canvas barkeeper's apron behind the mahogany bar of Angel's Tavern.",
+	"pete": "Wearing a red-and-black lumberjack plaid flannel shirt, suspenders, old faded denim jeans, and a floppy slouch prospector hat beside Angels Creek and the unfinished Big Flume.",
+	"jed": "Wearing an ochre plaid flannel shirt, red neckerchief bandanna, faded denim jeans, and a dusty miner's hat at the poker table inside Angel's Tavern."
+}
+
 func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> Dictionary:
 	var persona: Dictionary = NPC_PERSONAS.get(npc_id, {"name": npc_id, "role": "Townsperson", "voice": "1850s Gold Rush local"})
+	var appearance := String(NPC_APPEARANCE.get(npc_id, "1850s Gold Rush flannel shirt and denim jeans."))
 	var context_block := ""
 	var added_ids: Dictionary = {}
 
@@ -965,19 +1001,28 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 		added_ids[cid] = true
 		context_block += "- [%s]: %s\n" % [String(c.get("title", "")), String(c.get("text", ""))]
 
+	if context_block.is_empty():
+		context_block = "- [Setting]: Spring of 1850 in Angel's Camp, Calaveras County, California (Gold Rush mining camp). Locations: Angel's Tavern, Calaveras General Store, Smiley's Corral, Parson Walker's Camp-Meeting, the unfinished Big Flume on Angels Creek, and the shaded Frog Pond east across the bridge under pines and aspens.\n"
+
+	var live_state := "Player has $%d. Contest status: %s. Pond cleared for champion jumper: %s." % [
+		GameState.money, GameState.contest_state, str(GameState.pond_cleared_for_champion)
+	]
+
 	var system_prompt := (
 		"You are roleplaying as %s (%s) in 1850 Gold-Rush Angel's Camp, Calaveras County, California, inside an educational game based on Mark Twain's 'The Celebrated Jumping Frog of Calaveras County'.\n"
+		+ "Your appearance & surroundings: %s\n"
 		+ "Voice & style: %s\n"
+		+ "Live game state: %s\n"
 		+ "CRITICAL GAMEPLAY RULES:\n"
-		+ "1. Stay strictly in character, be genuinely helpful and conversational (2 to 4 sentences), and never repeat yourself.\n"
-		+ "2. Ground your facts ONLY in the retrieved context below.\n"
+		+ "1. Directly and naturally answer whatever the player actually asked (in 2 to 4 vivid, in-character sentences). Never ignore their question.\n"
+		+ "2. Ground story and historical facts in the retrieved context below.\n"
 		+ "3. NEVER give away the unprompted story puzzle! Do NOT tell the student to ask Smiley for a frog, and do NOT tell them to feed quail shot to Dan'l Webster.\n"
 		+ "4. You MAY share atmospheric camp gossip about the quiet white-suited stranger in Angel's Tavern, the shaded frog pond east across Angels Creek, Simon Wheeler, and Jim Smiley's animals.\n\n"
 		+ "RETRIEVED KNOWLEDGE CONTEXT:\n%s"
-	) % [String(persona["name"]), String(persona["role"]), String(persona["voice"]), context_block]
+	) % [String(persona["name"]), String(persona["role"]), appearance, String(persona["voice"]), live_state, context_block]
 
 	var history: Array = conversation_history.get(npc_id, [])
-	var recent_slice: Array = history.slice(maxi(0, history.size() - 6), history.size())
+	var recent_slice: Array = history.slice(maxi(0, history.size() - 8), history.size())
 	return {
 		"system": system_prompt,
 		"recent": recent_slice,
@@ -1020,18 +1065,21 @@ func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id
 			"role": "user" if msg["role"] == "user" else "model",
 			"parts": [{"text": msg["text"]}]
 		})
+	var gen_cfg: Dictionary = {
+		"temperature": 0.75,
+		"maxOutputTokens": 500
+	}
+	if GameState.gemini_model.find("2.5") != -1:
+		gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
 	var payload := {
 		"system_instruction": {
 			"parts": [{"text": prompt_data["system"]}]
 		},
 		"contents": contents,
-		"generationConfig": {
-			"temperature": 0.7,
-			"maxOutputTokens": 220
-		}
+		"generationConfig": gen_cfg
 	}
 	var url := "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s" % [
-		GameState.gemini_model,
+		GameState.gemini_model.strip_edges(),
 		GameState.gemini_api_key.strip_edges()
 	]
 	_pending_request = {
@@ -1051,11 +1099,17 @@ func _on_http_completed(result: int, response_code: int, _headers: PackedStringA
 	var req := _pending_request
 	_pending_request = {}
 
+	var text_body := body.get_string_from_utf8()
 	if result != HTTPRequest.RESULT_SUCCESS or response_code < 200 or response_code >= 300:
-		_fallback_to_local("%s offline (HTTP %d) — Local RAG" % [String(req["provider"]).capitalize(), response_code], req)
+		var err_detail := ""
+		var err_parsed: Variant = JSON.parse_string(text_body)
+		if err_parsed is Dictionary and err_parsed.has("error"):
+			var err_obj: Variant = err_parsed["error"]
+			if err_obj is Dictionary:
+				err_detail = " (" + String(err_obj.get("status", err_obj.get("message", ""))).left(42) + ")"
+		_fallback_to_local("%s error HTTP %d%s — Local RAG" % [String(req["provider"]).capitalize(), response_code, err_detail], req)
 		return
 
-	var text_body := body.get_string_from_utf8()
 	var parsed: Variant = JSON.parse_string(text_body)
 	if not (parsed is Dictionary):
 		_fallback_to_local("Invalid LLM JSON — Local RAG", req)
@@ -1072,8 +1126,12 @@ func _on_http_completed(result: int, response_code: int, _headers: PackedStringA
 			var content: Variant = cands[0].get("content", {})
 			if content is Dictionary:
 				var parts: Variant = content.get("parts", [])
-				if parts is Array and parts.size() > 0:
-					reply_text = String(parts[0].get("text", "")).strip_edges()
+				if parts is Array:
+					for pt in parts:
+						if pt is Dictionary and not bool(pt.get("thought", false)):
+							var piece := String(pt.get("text", "")).strip_edges()
+							if not piece.is_empty():
+								reply_text += (("\n" if not reply_text.is_empty() else "") + piece)
 
 	if reply_text.is_empty():
 		_fallback_to_local("Empty LLM reply — Local RAG", req)
