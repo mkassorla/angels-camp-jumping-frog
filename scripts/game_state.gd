@@ -98,8 +98,8 @@ const ACHIEVEMENTS: Dictionary = {
 	"story_win_contest": {"points": 300, "category": "The Wager", "label": "Won the Calaveras County Jumping Frog Contest"},
 
 	# Side-Quests: Wagering Against Jim Smiley
-	"wager_nag_won": {"points": 100, "category": "Side Wagers", "label": "Won the $5 Fifteen-Minute Nag race by trusting Twain's story"},
-	"wager_bug_won": {"points": 100, "category": "Side Wagers", "label": "Won the $5 Straddle-Bug bet—Smiley really will follow it to Mexico"},
+	"wager_nag_won": {"points": 100, "category": "Side Wagers", "label": "Won a $5 chance wager against Smiley on the Fifteen-Minute Nag race"},
+	"wager_bug_won": {"points": 100, "category": "Side Wagers", "label": "Won a $5 chance wager against Smiley on the Straddle-Bug expedition"},
 	"wager_birds_played": {"points": 75, "category": "Side Wagers", "label": "Took Jim Smiley up on his famous 'Two Birds on a Fence' wager"},
 
 	# Side-Mystery: Where Did Rev. Leonidas W. Smiley Go?

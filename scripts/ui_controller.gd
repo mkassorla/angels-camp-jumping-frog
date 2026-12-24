@@ -1884,7 +1884,7 @@ class _SideWagerStage extends Control:
 	var _running: bool = false
 	var _resolved: bool = false
 	var _t: float = 0.0
-	var _bird_winner: String = "left"
+	var _outcome: String = ""
 	var _caption: Label
 	var _audio: AudioManager
 	var _on_done: Callable
@@ -1907,13 +1907,15 @@ class _SideWagerStage extends Control:
 		_caption = cap
 		_audio = aud
 		_on_done = on_done
-		_bird_winner = "left" if randf() < 0.5 else "right"
 		match kind:
 			"nag":
-				_caption.text = "They're off! Miner Jed's fast bay gelding gives the Fifteen-Minute Nag a head start—and passes her easily mid-track..."
+				_outcome = "nag" if randf() < 0.5 else "gelding"
+				_caption.text = "They're off! Miner Jed's fast bay gelding gives the Fifteen-Minute Nag a head start—and pulls even mid-track..."
 			"bug":
+				_outcome = "mexico" if randf() < 0.5 else "quit"
 				_caption.text = "The little straddle-bug starts scuttling south down the dusty road—and Jim Smiley pulls his hat down and marches right behind it!"
 			"birds":
+				_outcome = "left" if randf() < 0.5 else "right"
 				_caption.text = "Two little birds perch silently on the split-rail corral fence. Smiley watches like a hawk—which one will take flight first?"
 		queue_redraw()
 
@@ -1923,11 +1925,17 @@ class _SideWagerStage extends Control:
 		_t += delta
 		var dur := 3.6 if _kind == "nag" else 3.2
 		if _kind == "nag" and _t > 2.0 and _t < dur:
-			_caption.text = "At the fag-end of the race, the Fifteen-Minute Nag gets desperate—coughing, sneezing, scattering her legs limber, and kicking up clouds of dust!"
+			if _outcome == "nag":
+				_caption.text = "At the fag-end of the race, the Fifteen-Minute Nag gets desperate—coughing, sneezing, scattering her legs limber, and surging forward!"
+			else:
+				_caption.text = "Oh! The Fifteen-Minute Nag hits a terrible wheezing fit near the finish while Miner Jed's fast Bay Gelding thunders ahead!"
 		elif _kind == "bug" and _t > 1.7 and _t < dur:
-			_caption.text = "Past Sonora, past the Sierra foothills, past the desert—Smiley refuses to quit until he finds out where that bug is bound!"
+			if _outcome == "mexico":
+				_caption.text = "Past Sonora, past the foothills, past the desert—Smiley refuses to quit until he follows that bug clean to Mexico!"
+			else:
+				_caption.text = "Wait—halfway down the dusty trail, that sneaky straddle-bug dives straight under a granite boulder and disappears! Smiley stops dead in his tracks!"
 		elif _kind == "birds" and _t > 1.8 and _t < dur:
-			var label := "Blue Jay (Left)" if _bird_winner == "left" else "Brown Sparrow (Right)"
+			var label := "Blue Jay (Left)" if _outcome == "left" else "Brown Sparrow (Right)"
 			_caption.text = "FLAP! The %s shoots off the corral fence into the Sierra sky!" % label
 
 		if _t >= dur and not _resolved:
@@ -1939,32 +1947,45 @@ class _SideWagerStage extends Control:
 		queue_redraw()
 
 	func _resolve_wager() -> void:
+		var won := (_choice == _outcome)
 		if _kind == "nag":
-			if _choice == "nag":
+			if won:
 				GameState.adjust_money(5)
 				GameState.side_wagers_won["nag"] = true
 				GameState.unlock_achievement("wager_nag_won")
 				if _audio: _audio.play_coin()
-				_caption.text = "YOU WIN $5! Just as in Twain's story, the Fifteen-Minute Nag sneezed her way across the finish stand a neck ahead!"
+				if _outcome == "nag":
+					_caption.text = "YOU WIN $5! The Fifteen-Minute Nag pulled off her legendary asthmatic comeback and crossed the finish a neck ahead!"
+				else:
+					_caption.text = "YOU WIN $5! Miner Jed's fast Bay Gelding beat the coughing Fifteen-Minute Nag clean to the finish post!"
 			else:
 				GameState.adjust_money(-5)
 				if _audio: _audio.play_thud()
-				_caption.text = "SMILEY WINS $5! The fast bay gelding led halfway, then the wheezing Fifteen-Minute Nag burst past at the fag-end by a neck!"
+				if _outcome == "nag":
+					_caption.text = "SMILEY WINS $5! Just when your gelding looked unstoppable, the wheezing Fifteen-Minute Nag burst past at the fag-end by a neck!"
+				else:
+					_caption.text = "SMILEY WINS $5! The Nag's asthma got the best of her this time—the Bay Gelding crossed first! Smiley grins: \"That's the thrill of chance!\""
 		elif _kind == "bug":
-			if _choice == "mexico":
+			if won:
 				GameState.adjust_money(5)
 				GameState.side_wagers_won["bug"] = true
 				GameState.unlock_achievement("wager_bug_won")
 				if _audio: _audio.play_coin()
-				_caption.text = "YOU WIN $5! Sure enough—Smiley followed that straddle-bug clean to the Mexico border just to settle the wager!"
+				if _outcome == "mexico":
+					_caption.text = "YOU WIN $5! Sure enough—stubborn Jim Smiley marched right behind that straddle-bug clean to the Mexico border!"
+				else:
+					_caption.text = "YOU WIN $5! That straddle-bug vanished under a boulder halfway down the trail, forcing even Jim Smiley to throw up his hands!"
 			else:
 				GameState.adjust_money(-5)
 				if _audio: _audio.play_thud()
-				_caption.text = "SMILEY WINS $5! Never underestimate Smiley's stubbornness—he marched right behind that straddle-bug all the way to Mexico!"
+				if _outcome == "mexico":
+					_caption.text = "SMILEY WINS $5! He really did march behind that straddle-bug all the way to the Mexico border just to settle the bet!"
+				else:
+					_caption.text = "SMILEY WINS $5! The sneaky straddle-bug vanished under a rock halfway—Smiley laughs and pockets the $5!"
 		elif _kind == "birds":
 			GameState.side_wagers_won["birds"] = true
 			GameState.unlock_achievement("wager_birds_played")
-			if _choice == _bird_winner:
+			if won:
 				GameState.adjust_money(5)
 				if _audio: _audio.play_coin()
 				_caption.text = "YOU WIN $5! Your bird took flight first! Smiley laughs and slaps his knee—\"Fair and square, stranger!\""
@@ -1990,30 +2011,33 @@ class _SideWagerStage extends Control:
 			draw_line(Vector2(fin_x, size.y * 0.48), Vector2(fin_x, size.y - 12), Color(0.96, 0.88, 0.65), 3.0)
 			draw_string(ThemeDB.fallback_font, Vector2(fin_x - 24, size.y * 0.44), "FINISH", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.88, 0.45))
 			var p := clampf(_t / 3.6, 0.0, 1.0)
-			# Gelding starts behind, overtakes mid-race, then Nag surges at the fag-end to win by a neck!
-			var gelding_x := lerpf(60.0, fin_x - 16.0, pow(p, 0.82))
-			var nag_x := lerpf(150.0, fin_x + 4.0, p * 0.55 + pow(p, 3.0) * 0.45)
+			var gelding_x := lerpf(60.0, fin_x - 16.0, pow(p, 0.82)) if _outcome == "nag" else lerpf(60.0, fin_x + 10.0, pow(p, 0.88))
+			var nag_x := lerpf(150.0, fin_x + 4.0, p * 0.55 + pow(p, 3.0) * 0.45) if _outcome == "nag" else lerpf(150.0, fin_x - 34.0, p * 0.80)
 			_draw_mini_horse(Vector2(gelding_x, size.y * 0.66), Color(0.32, 0.18, 0.10), p * 18.0, false)
-			_draw_mini_horse(Vector2(nag_x, size.y * 0.84), Color(0.56, 0.34, 0.18), p * 22.0, p > 0.55)
+			_draw_mini_horse(Vector2(nag_x, size.y * 0.84), Color(0.56, 0.34, 0.18), p * 22.0, p > 0.50)
 			draw_string(ThemeDB.fallback_font, Vector2(18, size.y * 0.68), "Bay Gelding", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.96, 0.92, 0.82))
 			draw_string(ThemeDB.fallback_font, Vector2(18, size.y * 0.86), "15-Min Nag", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.88, 0.50))
 
 		elif _kind == "bug":
 			var p := clampf(_t / 3.2, 0.0, 1.0)
-			# Desert cactus & MEXICO border signpost
+			# Desert MEXICO border signpost & midway granite boulder
 			var mx := size.x - 95.0
+			var rock_x := size.x * 0.52
 			draw_rect(Rect2(mx, size.y * 0.42, 6, 65), Color(0.38, 0.24, 0.12))
 			draw_rect(Rect2(mx - 34, size.y * 0.42, 76, 22), Color(0.86, 0.78, 0.60))
 			draw_string(ThemeDB.fallback_font, Vector2(mx - 24, size.y * 0.42 + 16), "MEXICO", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.24, 0.14, 0.08))
-			# Scuttling black straddle-bug
-			var bx := lerpf(150.0, mx - 12.0, p)
+			if _outcome == "quit":
+				draw_circle(Vector2(rock_x + 12.0, size.y * 0.80), 18.0, Color(0.46, 0.43, 0.39))
+			# Scuttling black straddle-bug (either reaches Mexico or ducks under the midway boulder!)
+			var bx := lerpf(150.0, mx - 12.0, p) if _outcome == "mexico" else lerpf(150.0, rock_x, minf(1.0, p * 1.75))
 			var by := size.y * 0.80 + sin(_t * 14.0) * 2.0
-			draw_circle(Vector2(bx, by), 6.0, Color(0.10, 0.10, 0.12))
-			for lx in [-6, 0, 6]:
-				draw_line(Vector2(bx + lx, by), Vector2(bx + lx - 3, by + 7), Color(0.10, 0.10, 0.12), 1.5)
-			# Dogged Jim Smiley marching right behind it!
+			if _outcome == "mexico" or p < 0.58:
+				draw_circle(Vector2(bx, by), 6.0, Color(0.10, 0.10, 0.12))
+				for lx in [-6, 0, 6]:
+					draw_line(Vector2(bx + lx, by), Vector2(bx + lx - 3, by + 7), Color(0.10, 0.10, 0.12), 1.5)
+			# Dogged Jim Smiley marching behind (or halting at the rock!)
 			var sx := bx - 68.0
-			var sy := size.y * 0.72 - absf(sin(_t * 10.0)) * 4.0
+			var sy := size.y * 0.72 - (absf(sin(_t * 10.0)) * 4.0 if (_outcome == "mexico" or p < 0.58) else 0.0)
 			draw_rect(Rect2(sx - 8, sy - 14, 16, 24), Color(0.56, 0.18, 0.18))
 			draw_circle(Vector2(sx, sy - 22), 7.5, Color(0.92, 0.78, 0.64))
 			draw_circle(Vector2(sx, sy - 28), 9.0, Color(0.18, 0.14, 0.12))
@@ -2028,12 +2052,12 @@ class _SideWagerStage extends Control:
 			var b1_pos := Vector2(size.x * 0.34, size.y * 0.64 - 11.0 - absf(sin(_t * 4.0)) * 3.0)
 			var b2_pos := Vector2(size.x * 0.66, size.y * 0.64 - 11.0 - absf(sin(_t * 4.0 + 1.5)) * 3.0)
 			if fly_t > 0.0:
-				if _bird_winner == "left":
+				if _outcome == "left":
 					b1_pos += Vector2(-fly_t * 140.0, -fly_t * 130.0)
 				else:
 					b2_pos += Vector2(fly_t * 140.0, -fly_t * 130.0)
-			_draw_mini_bird(b1_pos, Color(0.24, 0.44, 0.72), fly_t > 0.0 and _bird_winner == "left")
-			_draw_mini_bird(b2_pos, Color(0.62, 0.44, 0.26), fly_t > 0.0 and _bird_winner == "right")
+			_draw_mini_bird(b1_pos, Color(0.24, 0.44, 0.72), fly_t > 0.0 and _outcome == "left")
+			_draw_mini_bird(b2_pos, Color(0.62, 0.44, 0.26), fly_t > 0.0 and _outcome == "right")
 			draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.34 - 28, size.y * 0.94), "Blue Jay", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.92, 0.82))
 			draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.66 - 26, size.y * 0.94), "Sparrow", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.92, 0.82))
 
