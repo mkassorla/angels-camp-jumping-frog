@@ -1451,7 +1451,7 @@ func _use_item_on_danl(item_id: String) -> void:
 			_box_desc.text = "You gently lift Dan'l Webster out and prize his mouth open with your tin teaspoon. Now use your Pouch of Quail Shot to fill him up!"
 	elif item_id == "quail_shot":
 		if not GameState.has_item("teaspoon"):
-			_box_desc.text = "You hold the Pouch of Quail Shot, but Dan'l Webster's mouth is too small to pour pellets straight from the pouch—you're missing a teaspoon! (Check inside Angel's Tavern.)"
+			_box_desc.text = "You hold the Pouch of Quail Shot, but Dan'l Webster's mouth is too small to pour pellets straight from the pouch—you're missing a Tin Teaspoon!"
 			return
 		_box_used_shot = true
 		if _box_used_teaspoon:
@@ -1488,7 +1488,7 @@ func _submit_box_action() -> void:
 		if GameState.has_item("teaspoon"):
 			_use_item_on_danl("teaspoon")
 		else:
-			_box_desc.text = "You pat your pockets, but you don't have a tin teaspoon in your satchel. (Look around inside Angel's Tavern!)"
+			_box_desc.text = "You pat your pockets, but you don't have a Tin Teaspoon in your satchel."
 	elif mentions_shot or low.find("feed") != -1 or low.find("fill") != -1:
 		if GameState.has_item("quail_shot"):
 			_use_item_on_danl("quail_shot")

@@ -399,19 +399,23 @@ func _on_smiley_returned() -> void:
 func _on_contest_requested() -> void:
 	ui.play_contest_sequence()
 
-func _on_contest_prerequisites_missing(missing_items: bool, missing_pond: bool) -> void:
+func _on_contest_prerequisites_missing(_missing_items: bool, missing_pond: bool) -> void:
 	if audio_mgr:
 		audio_mgr.play_thud()
 	var bullets: Array = []
-	if missing_items:
-		bullets.append("• [b]Missing Items:[/b] You don't yet have everything in your satchel that you'll need to pull off Mark Twain's trick while Smiley is away.")
+	var needed: Array = []
+	if not GameState.has_item("quail_shot"):
+		needed.append("Pouch of Quail Shot")
+	if not GameState.has_item("teaspoon"):
+		needed.append("Tin Teaspoon")
+	if not needed.is_empty():
+		bullets.append("• [b]Missing Item(s):[/b] [color=#ffd966]%s[/color]" % " and ".join(needed))
 	if missing_pond:
-		bullets.append("• [b]Frog Pond Challenge Incomplete:[/b] You must win the Frog Pond challenge beneath the pines and aspens first so only the best jumper remains.")
+		bullets.append("• [b]Incomplete Challenge:[/b] [color=#ffd966]Frog Pond Challenge[/color]")
 	ui.open_info(
 		"⚠ Game Notice — Not Ready for the Contest Yet",
-		"You cannot start the $40 Jumping Frog Contest just yet:\n\n"
+		"You cannot start the $40 Jumping Frog Contest until you have the following:\n\n"
 		+ "\n\n".join(bullets)
-		+ "\n\n[i]Keep exploring Angel's Camp and come back to Jim Smiley once you're prepared![/i]"
 	)
 
 func _on_modal_state_changed(is_open: bool) -> void:
