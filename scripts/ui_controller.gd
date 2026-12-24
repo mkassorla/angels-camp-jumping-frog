@@ -1536,13 +1536,13 @@ func open_frog_catching() -> void:
 	close_all_modals()
 	_frog_catch_panel.visible = true
 	_frog_play_btn.visible = true
-	_frog_play_btn.text = "Clear Out Sluggish Frogs! (30s)"
+	_frog_play_btn.text = "Clear Out 12 Sluggish Frogs! (20s)"
 	if GameState.pond_cleared_for_champion:
 		_frog_stats_lbl.text = "✓ Champion Frog Ready in Pond!"
 		_frog_caption.text = "Only the glistening Champion Jumper remains on the lily pads beneath the pines and aspens—waiting for whoever comes to catch you a frog! (Play again anytime for fun.)"
 	else:
-		_frog_stats_lbl.text = "Sluggish Frogs Remaining: 8"
-		_frog_caption.text = "Scoop up all 8 sluggish mud-frogs—and LEAVE the gleaming Golden Champion Jumper in the pond so only the finest jumper in Calaveras County is left!"
+		_frog_stats_lbl.text = "Sluggish Frogs Remaining: 12"
+		_frog_caption.text = "Scoop up all 12 fast-diving sluggish mud-frogs in 20 seconds—and DON'T scoop the darting Golden Champion Jumper!"
 	_frog_stage.reset_idle()
 	_sync_modal_state()
 
@@ -2145,13 +2145,14 @@ class _SideWagerStage extends Control:
 
 # ---------------- INTERACTIVE FROG-CATCHING MINI-GAME: CLEAR SLUGGISH FROGS, LEAVE THE CHAMPION! ----------------
 class _FrogCatchStage extends Control:
-	const TARGET_SLUGGISH := 8
+	const TARGET_SLUGGISH := 12
+	const ROUND_SECONDS := 20.0
 	var _active: bool = false
-	var _time_left: float = 30.0
+	var _time_left: float = ROUND_SECONDS
 	var _sluggish_caught: int = 0
-	var _spawn_cd: float = 0.4
+	var _spawn_cd: float = 0.25
 	var _champ_pad: int = 5
-	var _champ_hop_cd: float = 2.0
+	var _champ_hop_cd: float = 1.1
 	var _t: float = 0.0
 	var _pads: Array = []
 	var _frogs: Array = [] # Sluggish frogs: {pad_idx, life}
@@ -2164,9 +2165,9 @@ class _FrogCatchStage extends Control:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		_pads = [
-			Vector2(0.16, 0.34), Vector2(0.36, 0.26), Vector2(0.58, 0.30), Vector2(0.80, 0.34),
-			Vector2(0.22, 0.64), Vector2(0.48, 0.54), Vector2(0.68, 0.62), Vector2(0.85, 0.72),
-			Vector2(0.32, 0.82), Vector2(0.58, 0.82)
+			Vector2(0.14, 0.30), Vector2(0.34, 0.24), Vector2(0.56, 0.28), Vector2(0.80, 0.30),
+			Vector2(0.18, 0.62), Vector2(0.44, 0.52), Vector2(0.66, 0.58), Vector2(0.86, 0.68),
+			Vector2(0.28, 0.84), Vector2(0.54, 0.82), Vector2(0.74, 0.84)
 		]
 
 	func reset_idle() -> void:
@@ -2178,18 +2179,18 @@ class _FrogCatchStage extends Control:
 
 	func start_game(stats: Label, cap: Label, btn: Button, aud: AudioManager) -> void:
 		_active = true
-		_time_left = 30.0
+		_time_left = ROUND_SECONDS
 		_sluggish_caught = 0
-		_spawn_cd = 0.2
+		_spawn_cd = 0.15
 		_champ_pad = 5
-		_champ_hop_cd = 1.8
+		_champ_hop_cd = 1.0
 		_frogs.clear()
 		_ripples.clear()
 		_stats_lbl = stats
 		_caption = cap
 		_play_btn = btn
 		_audio = aud
-		_caption.text = "Scoop up all 8 dull sluggish mud-frogs—DO NOT scoop the gleaming Golden Champion Jumper! Leave the best frog in the pond for Smiley!"
+		_caption.text = "Quick! Scoop all 12 sluggish mud-frogs before they dive—AVOID the darting Golden Champion Jumper (-3s & 1 escapes if you scoop him)!"
 		_update_stats()
 		queue_redraw()
 
@@ -2205,10 +2206,11 @@ class _FrogCatchStage extends Control:
 			var click_p: Vector2 = event.position
 			# Check if player accidentally clicked the Golden Champion Jumper!
 			var cp := _pad_pos(_champ_pad)
-			if click_p.distance_to(cp) <= 34.0:
-				_time_left = maxf(1.0, _time_left - 2.0)
+			if click_p.distance_to(cp) <= 32.0:
+				_time_left = maxf(0.5, _time_left - 3.0)
+				_sluggish_caught = maxi(0, _sluggish_caught - 1)
 				if _audio: _audio.play_thud()
-				_ripples.append({"pos": cp, "age": 0.0, "col": Color(1.0, 0.42, 0.30), "label": "Leave the best!"})
+				_ripples.append({"pos": cp, "age": 0.0, "col": Color(1.0, 0.38, 0.28), "label": "Leave the best! -3s"})
 				_move_champion()
 				_update_stats()
 				return
@@ -2218,7 +2220,7 @@ class _FrogCatchStage extends Control:
 			for i in range(_frogs.size()):
 				var f: Dictionary = _frogs[i]
 				var fp := _pad_pos(int(f["pad_idx"]))
-				if click_p.distance_to(fp) <= 34.0:
+				if click_p.distance_to(fp) <= 29.0:
 					hit_idx = i
 					break
 			if hit_idx != -1:
@@ -2237,7 +2239,7 @@ class _FrogCatchStage extends Control:
 				else:
 					_update_stats()
 			else:
-				_ripples.append({"pos": click_p, "age": 0.0, "col": Color(0.70, 0.92, 0.96), "label": ""})
+				_ripples.append({"pos": click_p, "age": 0.0, "col": Color(0.70, 0.92, 0.96), "label": "Splash!"})
 
 	func _win_pond_clearing() -> void:
 		_active = false
@@ -2249,10 +2251,10 @@ class _FrogCatchStage extends Control:
 		if _stats_lbl:
 			_stats_lbl.text = "✓ Champion Frog Left in Pond!"
 		if _play_btn:
-			_play_btn.text = "Play Again (30s)"
+			_play_btn.text = "Play Again (20s)"
 			_play_btn.visible = true
 		if _caption:
-			_caption.text = "WELL DONE! You cleared all 8 sluggish mud-frogs out of the pond—leaving ONLY the mighty Golden Champion Jumper waiting in the lily pads for Jim Smiley to catch for you!"
+			_caption.text = "WELL DONE! You cleared all 12 sluggish mud-frogs out of the pond—leaving ONLY the mighty Golden Champion Jumper waiting in the lily pads for Jim Smiley to catch for you!"
 
 	func _move_champion() -> void:
 		var occupied := {}
@@ -2290,34 +2292,35 @@ class _FrogCatchStage extends Control:
 			_active = false
 			_frogs.clear()
 			_update_stats()
+			if _audio: _audio.play_thud()
 			if _play_btn:
-				_play_btn.text = "Try Again! (30s)"
+				_play_btn.text = "Try Again! (20s)"
 				_play_btn.visible = true
 			if _caption:
-				_caption.text = "Time's up! You scooped %d of 8 sluggish frogs—try again to clear out every slow frog so only the Champion Jumper remains!" % _sluggish_caught
+				_caption.text = "Time's up! You scooped %d of %d sluggish frogs—click 'Try Again!' to clear out every slow frog so only the Champion Jumper remains!" % [_sluggish_caught, TARGET_SLUGGISH]
 			queue_redraw()
 			return
 
-		# Champion hops gracefully between lily pads!
+		# Champion hops nimbly between lily pads so you have to watch where you click!
 		_champ_hop_cd -= delta
 		if _champ_hop_cd <= 0.0:
-			_champ_hop_cd = randf_range(2.0, 3.2)
+			_champ_hop_cd = randf_range(0.85, 1.45)
 			_move_champion()
 
-		# Expire un-caught sluggish frogs
+		# Expire un-caught sluggish frogs quickly so students stay on their toes!
 		var fi := _frogs.size() - 1
 		while fi >= 0:
 			_frogs[fi]["life"] -= delta
 			if float(_frogs[fi]["life"]) <= 0.0:
-				_ripples.append({"pos": _pad_pos(int(_frogs[fi]["pad_idx"])), "age": 0.0, "col": Color(0.65, 0.88, 0.90), "label": ""})
+				_ripples.append({"pos": _pad_pos(int(_frogs[fi]["pad_idx"])), "age": 0.0, "col": Color(0.65, 0.88, 0.90), "label": "Plop!"})
 				_frogs.remove_at(fi)
 			fi -= 1
 
-		# Spawn sluggish mud-frogs on free pads
+		# Spawn sluggish mud-frogs on free pads (faster diving!)
 		_spawn_cd -= delta
 		var remaining_needed := TARGET_SLUGGISH - _sluggish_caught
 		if _spawn_cd <= 0.0 and _frogs.size() < mini(3, remaining_needed):
-			_spawn_cd = randf_range(0.50, 0.95)
+			_spawn_cd = randf_range(0.35, 0.72)
 			var occupied := {_champ_pad: true}
 			for f in _frogs:
 				occupied[int(f["pad_idx"])] = true
@@ -2327,7 +2330,7 @@ class _FrogCatchStage extends Control:
 					free_pads.append(pi)
 			if not free_pads.is_empty():
 				var chosen := int(free_pads[randi() % free_pads.size()])
-				_frogs.append({"pad_idx": chosen, "life": randf_range(2.2, 3.1)})
+				_frogs.append({"pad_idx": chosen, "life": randf_range(1.15, 1.75)})
 				_ripples.append({"pos": _pad_pos(chosen), "age": 0.0, "col": Color(0.65, 0.92, 0.85), "label": ""})
 
 		_update_stats()

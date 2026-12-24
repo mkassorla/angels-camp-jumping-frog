@@ -672,21 +672,21 @@ func _build_frog_pond_grove() -> void:
 		_add_cyl(grove, 0.085, 0.085, 0.34, rp + Vector3(0, 1.25, 0), _mats["wood_dark"])
 
 	var pine_spots := [
-		Vector3(37.5, 0, -24.5), Vector3(43.5, 0, -27.0), Vector3(51.5, 0, -26.0),
+		Vector3(36.0, 0, -25.0), Vector3(43.5, 0, -27.0), Vector3(51.5, 0, -26.0),
 		Vector3(57.5, 0, -21.0), Vector3(58.0, 0, -11.5), Vector3(52.5, 0, -6.0),
-		Vector3(38.0, 0, -8.5)
+		Vector3(44.5, 0, -5.5)
 	]
 	for pp in pine_spots:
 		_spawn_pine(grove, pp, 1.18)
 
 	var aspen_spots := [
-		Vector3(39.5, 0, -20.5), Vector3(47.0, 0, -25.5), Vector3(54.5, 0, -18.5),
-		Vector3(55.5, 0, -10.5), Vector3(45.5, 0, -6.5), Vector3(39.8, 0, -12.0)
+		Vector3(39.0, 0, -22.2), Vector3(47.0, 0, -25.5), Vector3(54.5, 0, -18.5),
+		Vector3(55.5, 0, -10.5), Vector3(48.5, 0, -6.5), Vector3(42.5, 0, -7.2)
 	]
 	for ap in aspen_spots:
 		_spawn_aspen(grove, ap)
 
-	# Wooden Frog-Catching Dock jutting into the shaded pond, lantern post, bucket & dip-net!
+	# Wooden Frog-Catching Dock jutting into the shaded pond, wide clear entry/exit path & clean front signpost!
 	var dock := Node3D.new()
 	dock.position = Vector3(39.2, 0.0, -15.6)
 	dock.rotation.y = 0.08
@@ -702,11 +702,14 @@ func _build_frog_pond_grove() -> void:
 	_add_cyl(dock, 0.28, 0.22, 0.44, Vector3(2.4, 0.54, 0.65), _mats["wood_dark"])
 	_add_cyl(dock, 0.035, 0.035, 2.0, Vector3(2.5, 1.15, -0.70), _mats["wood_light"], false, Vector3(0.28, 0, -0.22))
 	_add_cyl(dock, 0.26, 0.18, 0.34, Vector3(2.74, 2.02, -0.46), _mats["canvas"], false, Vector3(0.28, 0, -0.22))
-	_add_sign(dock, "FROG POND DOCK", Vector3(1.4, 1.65, -1.05), -PI * 0.5, 0.008)
+	# Clean, completely unobstructed front signpost at the dock entrance!
+	_add_cyl(dock, 0.07, 0.09, 2.05, Vector3(-1.15, 1.02, 1.35), _mats["wood_dark"])
+	var dock_sign := _add_sign(dock, "FROG POND DOCK", Vector3(-1.15, 2.22, 1.35), 0.0, 0.0085)
+	dock_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 
-	# Carved wooden bench overlooking the pond
-	_add_box(grove, Vector3(2.3, 0.14, 0.65), Vector3(37.4, 0.48, -12.8), _mats["wood"], true, 0.55)
-	_add_box(grove, Vector3(2.3, 0.45, 0.12), Vector3(37.1, 0.78, -12.95), _mats["wood_dark"], false, 0.55)
+	# Carved wooden bench tucked neatly north of the dock (leaving the dock entrance & exit wide open!)
+	_add_box(grove, Vector3(2.3, 0.14, 0.65), Vector3(36.6, 0.48, -19.2), _mats["wood"], true, -0.45)
+	_add_box(grove, Vector3(2.3, 0.45, 0.12), Vector3(36.3, 0.78, -19.45), _mats["wood_dark"], false, -0.45)
 
 	for fi in range(12):
 		var ff := _add_sphere(grove, 0.085, POND_CENTER + Vector3(cos(fi * 0.7) * 7.2, 1.4 + float(fi % 3) * 0.55, sin(fi * 0.7) * 7.2), _mats["lantern"])
