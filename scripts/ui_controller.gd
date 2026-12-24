@@ -66,6 +66,8 @@ var _box_desc: RichTextLabel
 var _box_items_vbox: VBoxContainer
 var _box_input: LineEdit
 var _box_wait_btn: Button
+var _box_used_teaspoon: bool = false
+var _box_used_shot: bool = false
 
 var _info_panel: PanelContainer
 var _info_title: Label
@@ -1188,7 +1190,7 @@ func _refresh_store_ui() -> void:
 	buy_hdr.add_theme_color_override("font_color", Color(0.95, 0.84, 0.55))
 	_store_buy_list.add_child(buy_hdr)
 
-	var store_order := ["cornmeal", "gold_pan", "compass", "tobacco", "quail_shot", "candle", "teaspoon"]
+	var store_order := ["cornmeal", "gold_pan", "compass", "tobacco", "quail_shot", "candle"]
 	for item_id in store_order:
 		var info: Dictionary = GameState.ITEMS[item_id]
 		var row := HBoxContainer.new()
@@ -1387,6 +1389,9 @@ func _toggle_mute_hud() -> void:
 
 func open_lattice_box(smiley_is_away: bool) -> void:
 	close_all_modals()
+	if not GameState.danl_fed_quail_shot:
+		_box_used_teaspoon = false
+		_box_used_shot = false
 	_refresh_lattice_box_ui(smiley_is_away)
 	_box_panel.visible = true
 	_sync_modal_state()
@@ -1435,18 +1440,34 @@ func _refresh_lattice_box_ui(smiley_is_away: bool) -> void:
 		_box_items_vbox.add_child(row)
 
 func _use_item_on_danl(item_id: String) -> void:
-	if item_id == "quail_shot":
-		if GameState.feed_danl_quail_shot():
-			if audio_mgr: audio_mgr.play_thud()
-			var spoon_line := "with your tin teaspoon " if GameState.used_teaspoon_bonus else "with a spoon from the crate "
-			_box_desc.text = "You gently lift Dan'l Webster out, prize his mouth open, and " + spoon_line + "fill him full of quail shot—pretty near up to his chin—before setting him calmly back in the lattice box. He sits planted solid as an anvil."
-			_refresh_lattice_box_ui(true)
-			box_action_completed.emit("Dan'l Webster sits unusually heavy inside the box.")
-	elif item_id == "teaspoon":
-		_box_desc.text = "You hold the empty tin teaspoon beside the lattice box. Dan'l Webster blinks mildly at the shiny tin, expecting nothing in particular."
+	if item_id == "teaspoon":
+		if not GameState.has_item("quail_shot"):
+			_box_desc.text = "You hold the tin teaspoon beside the lattice box—handy for measuring, but you're missing quail shot to spoon into Dan'l Webster!"
+			return
+		_box_used_teaspoon = true
+		if _box_used_shot:
+			_complete_feed_danl()
+		else:
+			_box_desc.text = "You gently lift Dan'l Webster out and prize his mouth open with your tin teaspoon. Now use your Pouch of Quail Shot to fill him up!"
+	elif item_id == "quail_shot":
+		if not GameState.has_item("teaspoon"):
+			_box_desc.text = "You hold the Pouch of Quail Shot, but Dan'l Webster's mouth is too small to pour pellets straight from the pouch—you're missing a teaspoon! (Check inside Angel's Tavern.)"
+			return
+		_box_used_shot = true
+		if _box_used_teaspoon:
+			_complete_feed_danl()
+		else:
+			_box_desc.text = "You open your Pouch of Quail Shot beside the lattice box. Now use your Tin Teaspoon to prize Dan'l Webster's mouth open and spoon the shot in!"
 	else:
 		var nm := String(GameState.ITEMS[item_id]["name"])
 		_box_desc.text = "You show the %s to Dan'l Webster. The modest little frog blinks once and scratches his head indifferently." % nm
+
+func _complete_feed_danl() -> void:
+	if GameState.feed_danl_quail_shot():
+		if audio_mgr: audio_mgr.play_thud()
+		_box_desc.text = "Using your tin teaspoon, you gently prize Dan'l Webster's mouth open and spoon him full of quail shot—pretty near up to his chin—before setting him calmly back in the lattice box. He sits planted solid as an anvil."
+		_refresh_lattice_box_ui(true)
+		box_action_completed.emit("Dan'l Webster sits unusually heavy inside the box.")
 
 func _submit_box_action() -> void:
 	var txt := _box_input.text.strip_edges()
@@ -1454,7 +1475,21 @@ func _submit_box_action() -> void:
 	if txt.is_empty():
 		return
 	var low := txt.to_lower()
-	if low.find("shot") != -1 or low.find("quail") != -1 or low.find("lead") != -1 or low.find("pellet") != -1 or low.find("feed") != -1 or low.find("fill") != -1:
+	var mentions_shot := low.find("shot") != -1 or low.find("quail") != -1 or low.find("lead") != -1 or low.find("pellet") != -1
+	var mentions_spoon := low.find("spoon") != -1 or low.find("teaspoon") != -1
+	if mentions_shot and mentions_spoon:
+		if GameState.has_item("quail_shot") and GameState.has_item("teaspoon"):
+			_box_used_teaspoon = true
+			_box_used_shot = true
+			_complete_feed_danl()
+		else:
+			_box_desc.text = "You check your satchel, but you need BOTH the Pouch of Quail Shot and the Tin Teaspoon to fill Dan'l Webster!"
+	elif mentions_spoon:
+		if GameState.has_item("teaspoon"):
+			_use_item_on_danl("teaspoon")
+		else:
+			_box_desc.text = "You pat your pockets, but you don't have a tin teaspoon in your satchel. (Look around inside Angel's Tavern!)"
+	elif mentions_shot or low.find("feed") != -1 or low.find("fill") != -1:
 		if GameState.has_item("quail_shot"):
 			_use_item_on_danl("quail_shot")
 		else:

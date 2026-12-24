@@ -47,9 +47,9 @@ const ITEMS: Dictionary = {
 	},
 	"teaspoon": {
 		"name": "Tin Teaspoon",
-		"desc": "A small stamped-tin spoon, handy for camp coffee, sugar, or measuring fine things.",
-		"price": 1,
-		"sellable": true
+		"desc": "A small stamped-tin spoon found on the bar at Angel's Tavern—handy for measuring fine things.",
+		"price": 0,
+		"sellable": false
 	},
 	"quail_shot": {
 		"name": "Pouch of Quail Shot",
@@ -279,16 +279,15 @@ func set_contest_state(new_state: String) -> void:
 	contest_state_changed.emit(new_state)
 
 func feed_danl_quail_shot() -> bool:
-	if not has_item("quail_shot"):
+	if not has_item("quail_shot") or not has_item("teaspoon"):
 		return false
 	if danl_fed_quail_shot:
 		return false
 	remove_item("quail_shot", 1)
 	danl_fed_quail_shot = true
+	used_teaspoon_bonus = true
 	unlock_achievement("story_feed_shot")
-	if has_item("teaspoon"):
-		used_teaspoon_bonus = true
-		unlock_achievement("story_teaspoon")
+	unlock_achievement("story_teaspoon")
 	return true
 
 func reset_wager_for_retry() -> void:

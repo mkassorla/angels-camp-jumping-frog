@@ -161,7 +161,7 @@ const NPC_ROTATING_LORE := {
 	"hiram": [
 		"Want the latest camp talk? Earlier this week a sharp-eyed gentleman in a spotless white suit came in buying Virginia tobacco for a corncob pipe. Said the saloon was too noisy for his writing and wandered off into the pine woods behind the buildings.",
 		"If you're exploring Angel's Camp, take the Main Street bridge east across Angels Creek and bear left up the dirt trail—tucked beneath tall pines and golden aspens at the edge of town is a peaceful frog pond most travelers walk right past.",
-		"As for my shelves, I stock everything from cornmeal and gold pans to tallow candles, tin teaspoons ($1), and heavy little pouches of fine lead quail shot ($2)—folks hunt mountain quail up near the pines, and I buy back anything unused at full price.",
+		"As for my shelves, I stock everything from cornmeal and gold pans to tallow candles and heavy little pouches of fine lead quail shot ($2)—folks hunt mountain quail up near the pines. I'm fresh out of tin teaspoons right now, though Gus over at Angel's Tavern might have one lying on his bar.",
 		"Keep your wits about you around Jim Smiley outside! That man's so obsessed with landing a forty-dollar wager on his educated frog Dan'l Webster that if a stranger hasn't got a frog of his own, Smiley's reckless enough to drop everything just to make the bet happen.",
 		"Ever noticed old Simon Wheeler dozing by the stove next door at Angel's Tavern? Folks say if you ask him about a Reverend Leonidas W. Smiley, you'll be sitting there till next Tuesday listening to his deadpan stories about Jim Smiley's horse, bull-pup, and frog.",
 		"Running an assay scale teaches you the difference between solid gold and gilded iron—cheap metal painted shiny to fool Eastern tenderfoots. Half the fortunes chased in this '49 rush are pure confidence games!"
@@ -488,6 +488,15 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 				break
 
 	if asks_for_frog:
+		var missing_items := (not GameState.has_item("quail_shot")) or (not GameState.has_item("teaspoon"))
+		var missing_pond := not GameState.pond_cleared_for_champion
+		if missing_items or missing_pond:
+			var reasons: Array = []
+			if missing_items:
+				reasons.append("you're still missing important items in your satchel")
+			if missing_pond:
+				reasons.append("you haven't won the Frog Pond challenge out at the pond beneath the pines and aspens yet")
+			return "Hold up there, stranger—you can't start the forty-dollar jumping frog contest just yet because %s! Come right back once you're truly ready for a proper Calaveras match." % " and ".join(reasons)
 		if GameState.money < 40:
 			return "Hold up there—I'd gladly go fetch you a frog, stranger, but you're short of the forty-dollar wager! You've only got $%d on you. Hiram over at the General Store buys back goods at full price if you need to raise cash." % GameState.money
 		GameState.adjust_money(-40)
@@ -557,13 +566,14 @@ func _check_hiram_chat_purchase(user_text: String) -> String:
 
 	var item_keywords := [
 		{"id": "quail_shot", "keys": ["quail shot", "birdshot", "quail", "shot", "pellet", "lead"]},
-		{"id": "teaspoon", "keys": ["teaspoon", "tea-spoon", "spoon"]},
 		{"id": "gold_pan", "keys": ["gold pan", "pan"]},
 		{"id": "cornmeal", "keys": ["cornmeal", "meal"]},
 		{"id": "tobacco", "keys": ["tobacco", "plug"]},
 		{"id": "candle", "keys": ["candle", "tallow"]},
 		{"id": "compass", "keys": ["compass"]}
 	]
+	if low.find("teaspoon") != -1 or low.find("tea-spoon") != -1 or low.find("spoon") != -1:
+		return "Sorry, friend—I'm completely sold out of tin teaspoons till the next freight wagon arrives from Sonora! Try checking inside Angel's Tavern next door—Old Gus mentioned somebody left a tin teaspoon sitting on the far right end of his bar."
 	var matched_id := ""
 	for entry in item_keywords:
 		var item_id := String(entry["id"])
@@ -589,7 +599,7 @@ func _check_hiram_chat_purchase(user_text: String) -> String:
 			return "A %s runs $%d right off my shelf—%s Just say 'I'll buy it' or click 'Browse Store'!" % [
 				String(pinfo["name"]), int(pinfo["price"]), String(pinfo["desc"])
 			]
-		return "Fair camp prices all around: Tallow Candles ($1), Tin Teaspoons ($1), Quail Shot ($2), Virginia Tobacco ($2), Cornmeal ($3), Gold Pans ($4), and Brass Compasses ($5). Click 'Browse Store' or tell me what you'd like to buy!"
+		return "Fair camp prices all around: Tallow Candles ($1), Quail Shot ($2), Virginia Tobacco ($2), Cornmeal ($3), Gold Pans ($4), and Brass Compasses ($5). Click 'Browse Store' or tell me what you'd like to buy!"
 
 	if not wants_buy or matched_id.is_empty():
 		return ""
@@ -872,7 +882,7 @@ func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
 		if low.find("flume") != -1 or low.find("creek") != -1 or low.find("pete") != -1:
 			return "Walk east along Main Street toward the wooden bridge over Angels Creek, then look north up the creek bank—you'll see the tall unfinished timber Big Flume pouring water down beside Sluice-Box Pete's sluice box."
 		if low.find("teaspoon") != -1 or low.find("spoon") != -1:
-			return "Hiram sells stamped tin teaspoons for $1 at the General Store—and Old Gus mentioned somebody left a spare tin teaspoon sitting right on the far right end of the bar counter inside Angel's Tavern!"
+			return "Hiram's sold out of spoons at the General Store, but Old Gus mentioned somebody left a stamped tin teaspoon sitting right on the far right end of the bar counter inside Angel's Tavern!"
 		if low.find("am i") != -1 or low.find("this place") != -1 or low.find("town") != -1:
 			return "You're in Angel's Camp, Calaveras County, California—spring of 1850, right in the heart of Gold Rush country! On Main Street you've got Angel's Tavern and Calaveras General Store; south lies Smiley's Corral and Parson Walker's Camp-Meeting; east across Angels Creek are the Big Flume and the shaded Frog Pond."
 
@@ -1063,7 +1073,7 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 		"ANGEL'S CAMP (Spring 1850, Calaveras County, CA — Sierra Nevada Gold Rush): "
 		+ "Main Street has Angel's Tavern (Simon Wheeler by the stove, Old Gus behind the bar with a spare tin teaspoon on the right end, Miner Jed at cards, and Jim Smiley's sly striped tom-cat perched on an oak barrel right outside the tavern door), "
 		+ "Jim Smiley outside beside his little wooden lattice box holding his educated frog Dan'l Webster, "
-		+ "Calaveras General Store (Hiram Briggs sells cornmeal $3, gold pan $4, compass $5, tobacco $2, quail shot $2, candle $1, teaspoon $1, and holds an unclaimed letter to Rev. Leonidas W. Smiley). "
+		+ "Calaveras General Store (Hiram Briggs sells cornmeal $3, gold pan $4, compass $5, tobacco $2, quail shot $2, candle $1 — sold out of teaspoons! — and holds an unclaimed letter to Rev. Leonidas W. Smiley). "
 		+ "Hidden deep in the pine woods north behind Angel's Tavern & the Store: a secluded log cabin where an elusive stranger in a white suit (secretly Mark Twain) sits in a porch rocking chair smoking a corncob pipe (keep him mysterious—don't give exact directions unless asked!). "
 		+ "South of Main Street: Smiley's Corral (fifteen-minute nag, yeller one-eyed cow with a short banana-shaped stump tail, rooster, two fence birds, Andrew Jackson's wooden memorial) and Parson Walker's camp-meeting tent. "
 		+ "East across the Angels Creek footbridge: the unfinished Big Flume (Sluice-Box Pete) and the shaded Frog Pond beneath tall pines and trembling golden aspens."

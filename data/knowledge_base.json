@@ -123,15 +123,15 @@
       "title": "Calaveras General Store Goods, Quail Shot, and Gold Rush Trade",
       "tags": ["store", "buy", "sell", "goods", "supplies", "quail shot", "birdshot", "shot", "lead", "teaspoon", "spoon", "gold pan", "cornmeal", "tobacco", "candle", "compass", "price", "items", "stock", "sell me"],
       "speakers": ["hiram", "gus", "pete", "parson"],
-      "text": "Hiram Briggs runs the Calaveras General Store & Assayer, selling everyday Gold Rush necessities: bags of cornmeal ($3), tin gold pans ($4), pocket compasses ($5), plugs of Virginia tobacco ($2), pouches of fine lead quail shot ($2), tallow candles ($1), and stamped tin teaspoons ($1). He also buys back unused supplies at full value so miners never go broke.",
+      "text": "Hiram Briggs runs the Calaveras General Store & Assayer, selling everyday Gold Rush necessities: bags of cornmeal ($3), tin gold pans ($4), pocket compasses ($5), plugs of Virginia tobacco ($2), pouches of fine lead quail shot ($2), and tallow candles ($1). He is currently sold out of tin teaspoons, though a spare tin teaspoon rests on the bar inside Angel's Tavern. He buys back unused supplies at full value.",
       "responses": {
-        "hiram": "Let's see what I've got on the shelves today: coarse cornmeal ($3), flared gold pans ($4), brass compasses ($5), cured tobacco ($2), tallow candles ($1), stamped tin teaspoons ($1), and fine lead quail shot ($2 a pouch—remarkably heavy for its size, tiny smooth pellets meant for mountain quail). Click 'Browse Store' anytime—and I'll buy back anything you don't use at full price!",
-        "gus": "If you need camp supplies, Hiram Briggs next door keeps a clean ledger—gold pans, cornmeal, tobacco, candles, lead quail shot for hunting, and spoons. Speaking of spoons, somebody left a tin teaspoon sitting right on the far right end of my bar counter earlier!",
+        "hiram": "Let's see what I've got on the shelves today: coarse cornmeal ($3), flared gold pans ($4), brass compasses ($5), cured tobacco ($2), tallow candles ($1), and fine lead quail shot ($2 a pouch—remarkably heavy for its size, tiny smooth pellets meant for mountain quail). I'm fresh out of tin teaspoons right now—though you might check inside Angel's Tavern! Click 'Browse Store' anytime.",
+        "gus": "If you need camp supplies, Hiram Briggs next door keeps a clean ledger—gold pans, cornmeal, tobacco, candles, and lead quail shot for hunting. He's out of spoons, though somebody left a tin teaspoon sitting right on the far right end of my bar counter earlier!",
         "pete": "Hiram's prices are fairer than most camp assayers—two dollars for tobacco or quail shot, four for a gold pan. Back in '49 a single egg cost three dollars in dust!",
         "parson": "Brother Briggs at the General Store is an honest merchant, rare enough in a boomtown. Whether a traveler needs a tallow candle for reading Scripture or hunting shot for supper, Hiram weighs every ounce squarely."
       },
       "unlocks": [],
-      "followup": "Everything in Hiram's General Store is priced plain and fair: tallow candles ($1), tin teaspoons ($1), pouches of fine lead quail shot ($2), Virginia tobacco ($2), cornmeal ($3), tin gold pans ($4), and brass compasses ($5)—and Hiram buys back anything unused at full price."
+      "followup": "Everything in Hiram's General Store is priced plain and fair: tallow candles ($1), pouches of fine lead quail shot ($2), Virginia tobacco ($2), cornmeal ($3), tin gold pans ($4), and brass compasses ($5)—and Hiram buys back anything unused at full price. (No spoons left in stock, though!)"
     },
     {
       "id": "rumor_stranger_in_white",
@@ -192,7 +192,7 @@
       "text": "While Smiley slopped around in the swamp for a frog, the stranger prized Dan'l's mouth open and filled him near up to his chin with quail shot using a teaspoon. When Smiley returned and counted 'One, two, three, jump!' the new frog hopped off while Dan'l heaved his shoulders like a Frenchman and stayed planted solid as an anvil. After the stranger left with the forty dollars, Smiley lifted his baggy five-pound frog upside down and out poured a double handful of shot.",
       "responses": {
         "wheeler": "Well now, I'm still spinning that part in my head—when a feller gets too proud of his unbeatable angle, sometimes a quiet stranger finds a way to weigh his pride down solid as an anvil.",
-        "hiram": "Quail shot? Finest fine-grade lead pellets in Calaveras County—right on my shelves for two dollars a pouch, and tin teaspoons for a single dollar! Most fellers use quail shot for mountain quail up by the pines, though I don't pry into a paying customer's business.",
+        "hiram": "Quail shot? Finest fine-grade lead pellets in Calaveras County—right on my shelves for two dollars a pouch! I'm all out of teaspoons right now, though Gus over at the tavern usually has spare tinware on the bar.",
         "twain": "That is the exact moment human vanity gets humbled: the second a hustler is certain he has fate locked in a lattice box, a quiet stranger introduces him to the laws of gravity and lead."
       },
       "unlocks": [],
