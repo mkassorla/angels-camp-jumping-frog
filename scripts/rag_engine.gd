@@ -5,6 +5,7 @@ signal response_ready(npc_id: String, reply_text: String, retrieved_chunks: Arra
 signal smiley_sent_for_frog()
 signal contest_requested()
 signal side_wagers_requested()
+signal contest_prerequisites_missing(missing_items: bool, missing_pond: bool)
 
 const STOPWORDS := {
 	"a": true, "an": true, "the": true, "is": true, "are": true, "was": true,
@@ -396,6 +397,8 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 	# 1. Check critical deterministic story interactions (Jim Smiley wager/frog request & Hiram direct chat purchase)
 	if npc_id == "smiley":
 		var smiley_event := _check_smiley_gameplay_triggers(trimmed)
+		if smiley_event == "__PREREQS_MISSING__":
+			return
 		if not smiley_event.is_empty():
 			var retrieved_ev := retrieve(trimmed, npc_id, 3)
 			conversation_history[npc_id].append({"role": "npc", "text": smiley_event})
@@ -492,12 +495,8 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 		var missing_items := (not GameState.has_item("quail_shot")) or (not GameState.has_item("teaspoon"))
 		var missing_pond := not GameState.pond_cleared_for_champion
 		if missing_items or missing_pond:
-			var reasons: Array = []
-			if missing_items:
-				reasons.append("you're still missing important items in your satchel")
-			if missing_pond:
-				reasons.append("you haven't won the Frog Pond challenge out at the pond beneath the pines and aspens yet")
-			return "Hold up there, stranger—you can't start the forty-dollar jumping frog contest just yet because %s! Come right back once you're truly ready for a proper Calaveras match." % " and ".join(reasons)
+			contest_prerequisites_missing.emit(missing_items, missing_pond)
+			return "__PREREQS_MISSING__"
 		if GameState.money < 40:
 			return "Hold up there—I'd gladly go fetch you a frog, stranger, but you're short of the forty-dollar wager! You've only got $%d on you. Hiram over at the General Store buys back goods at full price if you need to raise cash." % GameState.money
 		GameState.adjust_money(-40)

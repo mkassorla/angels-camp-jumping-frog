@@ -25,6 +25,7 @@ func _ready() -> void:
 	rag.smiley_sent_for_frog.connect(_on_smiley_sent_for_frog)
 	rag.contest_requested.connect(_on_contest_requested)
 	rag.side_wagers_requested.connect(func(): ui.open_side_wagers())
+	rag.contest_prerequisites_missing.connect(_on_contest_prerequisites_missing)
 
 	player = Player3D.new()
 	player.position = Vector3(-11.5, 0.0, 2.6)
@@ -397,6 +398,21 @@ func _on_smiley_returned() -> void:
 
 func _on_contest_requested() -> void:
 	ui.play_contest_sequence()
+
+func _on_contest_prerequisites_missing(missing_items: bool, missing_pond: bool) -> void:
+	if audio_mgr:
+		audio_mgr.play_thud()
+	var bullets: Array = []
+	if missing_items:
+		bullets.append("• [b]Missing Items:[/b] You don't yet have everything in your satchel that you'll need to pull off Mark Twain's trick while Smiley is away.")
+	if missing_pond:
+		bullets.append("• [b]Frog Pond Challenge Incomplete:[/b] You must win the Frog Pond challenge beneath the pines and aspens first so only the best jumper remains.")
+	ui.open_info(
+		"⚠ Game Notice — Not Ready for the Contest Yet",
+		"You cannot start the $40 Jumping Frog Contest just yet:\n\n"
+		+ "\n\n".join(bullets)
+		+ "\n\n[i]Keep exploring Angel's Camp and come back to Jim Smiley once you're prepared![/i]"
+	)
 
 func _on_modal_state_changed(is_open: bool) -> void:
 	player.movement_locked = is_open
