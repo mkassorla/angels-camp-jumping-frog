@@ -230,6 +230,7 @@ var _pending_request: Dictionary = {}
 func _ready() -> void:
 	_http = HTTPRequest.new()
 	_http.timeout = 18.0
+	_http.accept_gzip = false # Critical for Godot 4.3 Web exports: browser already decompresses gzip responses!
 	add_child(_http)
 	_http.request_completed.connect(_on_http_completed)
 	_load_knowledge_base()
