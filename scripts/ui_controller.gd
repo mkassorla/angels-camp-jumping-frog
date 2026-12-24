@@ -1279,7 +1279,11 @@ func open_inventory() -> void:
 func open_journal() -> void:
 	close_all_modals()
 	var max_pts := GameState.get_max_possible_score()
-	var txt := "[b][color=#ffd966]Total Scholar's Score: %d / %d pts[/color][/b]\n" % [GameState.score, max_pts]
+	var cash_bonus := GameState.get_cash_bonus()
+	var final_pts := GameState.get_final_score()
+	var txt := "[b][color=#ffd966]Final Score: %d pts[/color][/b]  [color=#d8cfb8](Milestones: %d / %d pts  +  Cash Bonus: +%d pts for $%d)[/color]\n" % [
+		final_pts, GameState.score, max_pts, cash_bonus, GameState.money
+	]
 	txt += "[color=#b5d6a7]Locations Discovered: %d / 6  •  Milestones Recorded: %d / %d[/color]\n\n" % [
 		GameState.discovered_locations.size(),
 		GameState.unlocked_achievements.size(),
@@ -1320,7 +1324,7 @@ func _download_journal_report() -> void:
 			safe_slug += "_"
 	if safe_slug.is_empty():
 		safe_slug = "Student"
-	var filename := "Angels_Camp_Journal_%s_%dpts.txt" % [safe_slug, GameState.score]
+	var filename := "Angels_Camp_Journal_%s_%dpts.txt" % [safe_slug, GameState.get_final_score()]
 	if OS.has_feature("web"):
 		JavaScriptBridge.download_buffer(report.to_utf8_buffer(), filename, "text/plain")
 		_on_notification_posted("Journal Downloaded!", "Saved %s — upload to turn in your score." % filename, false)
@@ -1476,15 +1480,9 @@ func play_contest_sequence() -> void:
 func open_victory_certificate() -> void:
 	close_all_modals()
 	var max_pts: int = GameState.get_max_possible_score()
-	var rank := "Eastern Tenderfoot"
-	if GameState.score >= 2900:
-		rank = "Mark Twain's Chosen Chronicler"
-	elif GameState.score >= 2200:
-		rank = "Master of the Vernacular"
-	elif GameState.score >= 1500:
-		rank = "Sharp-Eyed Frontier Raconteur"
-	elif GameState.score >= 800:
-		rank = "Calaveras Camp Regular"
+	var cash_bonus: int = GameState.get_cash_bonus()
+	var final_pts: int = GameState.get_final_score()
+	var rank := GameState.get_literary_rank()
 
 	var twain_count := 0
 	for k in ["twain_mississippi", "twain_virginia_city", "twain_tom_sawyer", "twain_huck_finn"]:
@@ -1506,17 +1504,18 @@ func open_victory_certificate() -> void:
 		"[center][i][color=#f2d17b]\"Well, I don't see no p'ints about that frog that's any better'n any other frog.\"[/color][/i]\n"
 		+ "Behind you, Jim Smiley hoists five-pound Dan'l Webster upside down and watches a double handful of quail shot rattle across the tavern boards—you've won the contest and walked off with his $40![/center]\n\n"
 		+ "[b][color=#ffd966]SCHOLAR'S FINAL STANDING[/color][/b]\n"
-		+ "  • [b]Scholar's Score:[/b] [color=#ffd966]%d / %d pts[/color]\n"
+		+ "  • [b]Milestones Score:[/b] %d / %d pts\n"
+		+ "  • [b]Pocket Cash Bonus ($%d × 1 pt):[/b] [color=#9be894]+%d pts[/color]\n"
+		+ "  • [b]FINAL TOTAL SCORE:[/b] [color=#ffd966]%d pts[/color]\n"
 		+ "  • [b]Literary Rank:[/b] [color=#9be894]%s[/color]\n"
-		+ "  • [b]Pocket Cash:[/b] [color=#9be894]$%d[/color]\n"
 		+ "  • [b]Milestones Recorded:[/b] %d / %d%s\n\n"
 		+ "[b][color=#f2c96b]EXPLORATION PROGRESS[/color][/b]\n"
 		+ "  • Landmarks Discovered: %d / 6\n"
 		+ "  • Stranger in White Milestones: %d / 4\n"
 		+ "  • Side-Wagers & Quests: %d / 11\n\n"
-		+ "[i][color=#c9bfa8]You can keep exploring Angel's Camp to raise your score even higher—click '★ Victory Certificate' in the top bar anytime to reopen this certificate![/color][/i]"
+		+ "[i][color=#c9bfa8]You can keep exploring Angel's Camp to raise your score even higher—click '★ Victory Certificate' in the top bar anytime to reopen or download your report![/color][/i]"
 	) % [
-		GameState.score, max_pts, rank, GameState.money,
+		GameState.score, max_pts, GameState.money, cash_bonus, final_pts, rank,
 		GameState.unlocked_achievements.size(), GameState.ACHIEVEMENTS.size(),
 		extras_line, GameState.discovered_locations.size(), twain_count, side_count
 	]

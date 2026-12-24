@@ -306,14 +306,21 @@ func get_max_possible_score() -> int:
 		total += int(ACHIEVEMENTS[k]["points"])
 	return total
 
+func get_cash_bonus() -> int:
+	return maxi(0, money)
+
+func get_final_score() -> int:
+	return score + get_cash_bonus()
+
 func get_literary_rank() -> String:
-	if score >= 2900:
+	var final_pts := get_final_score()
+	if final_pts >= 2900:
 		return "Mark Twain's Chosen Chronicler"
-	if score >= 2200:
+	if final_pts >= 2200:
 		return "Master of the Vernacular"
-	if score >= 1500:
+	if final_pts >= 1500:
 		return "Sharp-Eyed Frontier Raconteur"
-	if score >= 800:
+	if final_pts >= 800:
 		return "Calaveras Camp Regular"
 	return "Eastern Tenderfoot"
 
@@ -337,6 +344,8 @@ func build_journal_report(p_student_name: String = "") -> String:
 		student_name = clean_name
 
 	var max_pts := get_max_possible_score()
+	var cash_bonus := get_cash_bonus()
+	var final_pts := get_final_score()
 	var dt_str := Time.get_datetime_string_from_system(false, true)
 	var contest_label := "Not Completed Yet"
 	match contest_state:
@@ -345,8 +354,8 @@ func build_journal_report(p_student_name: String = "") -> String:
 		CONTEST_FETCHING: contest_label = "In Progress (Smiley fetching frog)"
 		CONTEST_READY: contest_label = "Ready to Race"
 
-	# Deterministic receipt code from student name + score + unlocked count + contest state
-	var sig_src := "%s|%d|%d|%s|%d" % [clean_name.to_lower(), score, unlocked_achievements.size(), contest_state, dialogue_log.size()]
+	# Deterministic receipt code from student name + final score + unlocked count + contest state
+	var sig_src := "%s|%d|%d|%d|%s|%d" % [clean_name.to_lower(), score, cash_bonus, unlocked_achievements.size(), contest_state, dialogue_log.size()]
 	var h: int = int(sig_src.hash()) & 0x7FFFFFFF
 	var receipt := "AC-%04X-%04X" % [(h >> 16) & 0xFFFF, h & 0xFFFF]
 
@@ -356,10 +365,11 @@ func build_journal_report(p_student_name: String = "") -> String:
 	lines.append("======================================================================")
 	lines.append("Student Name:          %s" % clean_name)
 	lines.append("Date & Time Exported:  %s" % dt_str)
-	lines.append("Final Scholar's Score: %d / %d pts" % [score, max_pts])
+	lines.append("Milestones Score:      %d / %d pts" % [score, max_pts])
+	lines.append("Pocket Cash Bonus:     +$%d -> +%d pts (1 pt per dollar)" % [money, cash_bonus])
+	lines.append("FINAL TOTAL SCORE:     %d pts" % final_pts)
 	lines.append("Literary Rank:         %s" % get_literary_rank())
 	lines.append("Jumping Frog Contest:  %s" % contest_label)
-	lines.append("Pocket Cash:           $%d" % money)
 	lines.append("Landmarks Discovered:  %d / 6" % discovered_locations.size())
 	lines.append("Milestones Earned:     %d / %d" % [unlocked_achievements.size(), ACHIEVEMENTS.size()])
 	lines.append("Characters Spoken To:  %d (%d questions asked)" % [characters_spoken_with.size(), dialogue_log.size()])
