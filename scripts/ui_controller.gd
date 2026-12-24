@@ -73,6 +73,10 @@ var _contest_stage: _ContestStage
 var _contest_caption: Label
 var _contest_close_btn: Button
 
+var _victory_panel: PanelContainer
+var _victory_body: RichTextLabel
+var _victory_btn_hud: Button
+
 var _side_wager_panel: PanelContainer
 var _side_money_lbl: Label
 var _side_stage: _SideWagerStage
@@ -98,6 +102,7 @@ func _ready() -> void:
 	_build_lattice_box_modal()
 	_build_info_modal()
 	_build_contest_modal()
+	_build_victory_modal()
 	_build_side_wager_modal()
 	_build_frog_catch_modal()
 	_build_intro_modal()
@@ -160,6 +165,13 @@ func _build_hud() -> void:
 	_score_label.add_theme_font_size_override("font_size", 16)
 	_score_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36))
 	hbox.add_child(_score_label)
+
+	_victory_btn_hud = Button.new()
+	_victory_btn_hud.text = "★ Victory Certificate"
+	_victory_btn_hud.visible = false
+	_style_button(_victory_btn_hud, true)
+	_victory_btn_hud.pressed.connect(open_victory_certificate)
+	hbox.add_child(_victory_btn_hud)
 
 	_view_btn = Button.new()
 	_view_btn.text = "View: 1st Person (V)"
@@ -802,8 +814,69 @@ func _build_contest_modal() -> void:
 	_contest_close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_contest_close_btn.visible = false
 	_style_button(_contest_close_btn, true)
-	_contest_close_btn.pressed.connect(close_all_modals)
+	_contest_close_btn.pressed.connect(_on_contest_close_pressed)
 	vbox.add_child(_contest_close_btn)
+
+func _on_contest_close_pressed() -> void:
+	if GameState.contest_state == GameState.CONTEST_WON:
+		open_victory_certificate()
+	else:
+		close_all_modals()
+
+func _build_victory_modal() -> void:
+	_victory_panel = PanelContainer.new()
+	_victory_panel.anchor_left = 0.5
+	_victory_panel.anchor_right = 0.5
+	_victory_panel.anchor_top = 0.5
+	_victory_panel.anchor_bottom = 0.5
+	_victory_panel.offset_left = -380
+	_victory_panel.offset_right = 380
+	_victory_panel.offset_top = -265
+	_victory_panel.offset_bottom = 265
+	_victory_panel.visible = false
+	_victory_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.16, 0.11, 0.06, 0.99), Color(1.0, 0.82, 0.30), 14))
+	add_child(_victory_panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	_victory_panel.add_child(vbox)
+
+	var hdr := Label.new()
+	hdr.text = "★  VICTORY IN CALAVERAS COUNTY!  ★"
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr.add_theme_font_size_override("font_size", 24)
+	hdr.add_theme_color_override("font_color", Color(1.0, 0.86, 0.34))
+	vbox.add_child(hdr)
+
+	var sub := Label.new()
+	sub.text = "You Outwitted Jim Smiley & Won the $40 Jumping Frog Contest!"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 15)
+	sub.add_theme_color_override("font_color", Color(0.68, 0.96, 0.66))
+	vbox.add_child(sub)
+
+	_victory_body = RichTextLabel.new()
+	_victory_body.bbcode_enabled = true
+	_victory_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_victory_body.add_theme_color_override("default_color", Color(0.96, 0.92, 0.82))
+	vbox.add_child(_victory_body)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 16)
+	vbox.add_child(btn_row)
+
+	var journal_btn := Button.new()
+	journal_btn.text = "View Full Score Ledger (Journal)"
+	_style_button(journal_btn, true)
+	journal_btn.pressed.connect(open_journal)
+	btn_row.add_child(journal_btn)
+
+	var keep_btn := Button.new()
+	keep_btn.text = "Keep Exploring Angel's Camp"
+	_style_button(keep_btn)
+	keep_btn.pressed.connect(close_all_modals)
+	btn_row.add_child(keep_btn)
 
 func _build_side_wager_modal() -> void:
 	_side_wager_panel = PanelContainer.new()
@@ -948,6 +1021,7 @@ func close_all_modals() -> void:
 	_box_panel.visible = false
 	_info_panel.visible = false
 	_contest_panel.visible = false
+	_victory_panel.visible = false
 	_side_wager_panel.visible = false
 	_frog_catch_panel.visible = false
 	_active_npc_id = ""
@@ -956,7 +1030,7 @@ func close_all_modals() -> void:
 func _sync_modal_state() -> void:
 	var open := _intro_panel.visible or _dialogue_panel.visible or _store_panel.visible \
 		or _inv_panel.visible or _journal_panel.visible or _settings_panel.visible \
-		or _box_panel.visible or _info_panel.visible or _contest_panel.visible or _side_wager_panel.visible or _frog_catch_panel.visible
+		or _box_panel.visible or _info_panel.visible or _contest_panel.visible or _victory_panel.visible or _side_wager_panel.visible or _frog_catch_panel.visible
 	_any_modal_open = open
 	if open:
 		_interact_banner.visible = false
@@ -1290,8 +1364,61 @@ func play_contest_sequence() -> void:
 	close_all_modals()
 	_contest_panel.visible = true
 	_contest_close_btn.visible = false
+	_contest_close_btn.text = "Continue Exploring Angel's Camp"
 	_sync_modal_state()
 	_contest_stage.start_race(GameState.danl_fed_quail_shot, _contest_caption, _contest_close_btn, audio_mgr)
+
+func open_victory_certificate() -> void:
+	close_all_modals()
+	var max_pts: int = GameState.get_max_possible_score()
+	var rank := "Eastern Tenderfoot"
+	if GameState.score >= 2900:
+		rank = "Mark Twain's Chosen Chronicler"
+	elif GameState.score >= 2200:
+		rank = "Master of the Vernacular"
+	elif GameState.score >= 1500:
+		rank = "Sharp-Eyed Frontier Raconteur"
+	elif GameState.score >= 800:
+		rank = "Calaveras Camp Regular"
+
+	var twain_count := 0
+	for k in ["twain_mississippi", "twain_virginia_city", "twain_tom_sawyer", "twain_huck_finn"]:
+		if GameState.unlocked_achievements.has(k):
+			twain_count += 1
+	var side_count := 0
+	for k2 in ["wager_nag_won", "wager_bug_won", "wager_birds_played", "mystery_leonidas_parson", "mystery_leonidas_ledger", "mystery_leonidas_smiley", "mystery_leonidas_solved"]:
+		if GameState.unlocked_achievements.has(k2):
+			side_count += 1
+
+	var extras: Array = []
+	if GameState.used_teaspoon_bonus:
+		extras.append("✓ Used a proper tin teaspoon (+50 pts)")
+	if GameState.pond_cleared_for_champion:
+		extras.append("✓ Cleared the pond so only the Golden Champion Jumper remained (+150 pts)")
+	var extras_line := ("\n" + "\n".join(extras)) if not extras.is_empty() else ""
+
+	_victory_body.text = (
+		"[center][i][color=#f2d17b]\"Well, I don't see no p'ints about that frog that's any better'n any other frog.\"[/color][/i]\n"
+		+ "Behind you, Jim Smiley hoists five-pound Dan'l Webster upside down and watches a double handful of quail shot rattle across the tavern boards—you've won the contest and walked off with his $40![/center]\n\n"
+		+ "[b][color=#ffd966]SCHOLAR'S FINAL STANDING[/color][/b]\n"
+		+ "  • [b]Scholar's Score:[/b] [color=#ffd966]%d / %d pts[/color]\n"
+		+ "  • [b]Literary Rank:[/b] [color=#9be894]%s[/color]\n"
+		+ "  • [b]Pocket Cash:[/b] [color=#9be894]$%d[/color]\n"
+		+ "  • [b]Milestones Recorded:[/b] %d / %d%s\n\n"
+		+ "[b][color=#f2c96b]EXPLORATION PROGRESS[/color][/b]\n"
+		+ "  • Landmarks Discovered: %d / 6\n"
+		+ "  • Stranger in White Milestones: %d / 4\n"
+		+ "  • Side-Wagers & Mysteries: %d / 7\n\n"
+		+ "[i][color=#c9bfa8]You can keep exploring Angel's Camp to raise your score even higher—click '★ Victory Certificate' in the top bar anytime to reopen this certificate![/color][/i]"
+	) % [
+		GameState.score, max_pts, rank, GameState.money,
+		GameState.unlocked_achievements.size(), GameState.ACHIEVEMENTS.size(),
+		extras_line, GameState.discovered_locations.size(), twain_count, side_count
+	]
+	_victory_panel.visible = true
+	_sync_modal_state()
+	if audio_mgr:
+		audio_mgr.play_victory_fanfare()
 
 func open_side_wagers() -> void:
 	close_all_modals()
@@ -1428,6 +1555,8 @@ func _on_contest_state_changed(new_state: String) -> void:
 		_smiley_status_pill.visible = true
 	else:
 		_smiley_status_pill.visible = false
+	if _victory_btn_hud:
+		_victory_btn_hud.visible = (new_state == GameState.CONTEST_WON)
 
 func _on_notification_posted(title: String, body: String, is_points: bool) -> void:
 	var card := PanelContainer.new()
@@ -1469,6 +1598,8 @@ class _ContestStage extends Control:
 	var _player_air: float = 0.0
 	var _shot_spilled: bool = false
 	var _resolved: bool = false
+	var _celebrating: bool = false
+	var _confetti: Array = []
 	var _caption: Label
 	var _close_btn: Button
 	var _audio: AudioManager
@@ -1488,10 +1619,33 @@ class _ContestStage extends Control:
 		_player_air = 0.0
 		_shot_spilled = false
 		_resolved = false
+		_celebrating = false
+		_confetti.clear()
 		_caption = cap
 		_close_btn = btn
 		_audio = aud
 		_caption.text = "Jim Smiley: \"Set him alongside of Dan'l, with his fore-paws just even...\""
+
+	func _spawn_confetti() -> void:
+		_confetti.clear()
+		var colors := [
+			Color(1.0, 0.84, 0.24), Color(0.42, 0.92, 0.46),
+			Color(0.98, 0.42, 0.32), Color(0.55, 0.85, 1.0),
+			Color(1.0, 0.95, 0.72)
+		]
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		for i in range(64):
+			var ang := rng.randf_range(-PI * 0.95, -PI * 0.05)
+			var spd := rng.randf_range(95.0, 270.0)
+			_confetti.append({
+				"pos": Vector2(rng.randf_range(160.0, 580.0), rng.randf_range(90.0, 210.0)),
+				"vel": Vector2(cos(ang) * spd, sin(ang) * spd - 40.0),
+				"col": colors[i % colors.size()],
+				"sz": rng.randf_range(4.0, 8.5),
+				"rot": rng.randf_range(0.0, TAU),
+				"vrot": rng.randf_range(-6.0, 6.0)
+			})
 
 	func _process(delta: float) -> void:
 		if not _running:
@@ -1552,16 +1706,33 @@ class _ContestStage extends Control:
 			_resolved = true
 			if _danl_heavy:
 				_shot_spilled = true
-				if _audio: _audio.play_coin()
+				_celebrating = true
+				_spawn_confetti()
+				if _audio: _audio.play_victory_fanfare()
 				GameState.adjust_money(80) # Return $40 stake + Smiley's $40
 				GameState.set_contest_state(GameState.CONTEST_WON)
 				GameState.unlock_achievement("story_win_contest")
-				_caption.text = "YOU WON $40! You smile and say, \"Well, I don't see no p'ints about that frog better'n any other frog.\" Behind you, Smiley lifts Dan'l upside down—\"Why, blame my cats, if he don't weigh five pound!\"—and out pours a double handful of quail shot!"
+				_caption.text = "★ YOU WON THE $40 CONTEST! ★ You grin and say, \"Well, I don't see no p'ints about that frog better'n any other frog.\" Behind you, Smiley hoists Dan'l upside down—\"Why, blame my cats, if he don't weigh five pound!\"—and out pours a double handful of quail shot!"
+				_close_btn.text = "★ Claim Your $40 & View Victory Certificate ★"
 			else:
 				GameState.set_contest_state(GameState.CONTEST_LOST)
 				var extra := " Even the Champion Jumper you left in the pond fell an inch short of Dan'l Webster's three months of education!" if GameState.pond_cleared_for_champion else ""
 				_caption.text = "JIM SMILEY WINS!" + extra + " Dan'l Webster outjumped your frog fair and square. Smiley pockets the $40 with a grin. (Talk to Smiley to try a rematch anytime.)"
+				_close_btn.text = "Return to Angel's Camp (Try Again)"
 			_close_btn.visible = true
+		elif _celebrating:
+			for c in _confetti:
+				var vel: Vector2 = c["vel"]
+				vel.y += 220.0 * delta
+				vel.x *= 0.992
+				c["vel"] = vel
+				var p2: Vector2 = c["pos"] + vel * delta
+				if p2.y > size.y + 12.0:
+					p2.y = -10.0
+					p2.x = fmod(p2.x + 173.0, maxf(100.0, size.x))
+					c["vel"] = Vector2(vel.x * 0.4, randf_range(35.0, 95.0))
+				c["pos"] = p2
+				c["rot"] = float(c["rot"]) + float(c["vrot"]) * delta
 
 		queue_redraw()
 
@@ -1594,6 +1765,19 @@ class _ContestStage extends Control:
 		if _shot_spilled:
 			for sx in [-22, -14, -6, 3, 11, 19, -10, 6, 15, 24]:
 				draw_circle(Vector2(_danl_x + float(sx), 126.0 + float(absi(int(sx)) % 5)), 3.0, Color(0.24, 0.26, 0.30))
+
+		# Celebratory Gold-Rush confetti burst & Victory Banner when player wins!
+		if _celebrating:
+			for c in _confetti:
+				var cp: Vector2 = c["pos"]
+				var csz: float = float(c["sz"])
+				draw_set_transform(cp, float(c["rot"]), Vector2.ONE)
+				draw_rect(Rect2(-csz * 0.6, -csz * 0.35, csz * 1.2, csz * 0.7), c["col"])
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var banner := Rect2(size.x * 0.5 - 235.0, 14.0, 470.0, 42.0)
+			draw_rect(banner, Color(0.14, 0.09, 0.04, 0.90))
+			draw_rect(banner, Color(1.0, 0.84, 0.28), false, 2.5)
+			draw_string(ThemeDB.fallback_font, Vector2(size.x * 0.5 - 205.0, 41.0), "★  CHAMPION OF CALAVERAS COUNTY! (+$40)  ★", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1.0, 0.88, 0.36))
 
 	func _draw_frog(pos: Vector2, heavy: bool, air: float, shrug: float, spin: float, base_col: Color) -> void:
 		draw_set_transform(pos, spin, Vector2.ONE)

@@ -142,6 +142,19 @@ func play_points() -> void:
 	_sfx_queue.append({"freq": 659.25, "end_freq": 659.25, "dur": 0.18, "elapsed": -0.09, "vol": 0.25, "wave": "sine"})
 	_sfx_queue.append({"freq": 783.99, "end_freq": 783.99, "dur": 0.30, "elapsed": -0.18, "vol": 0.28, "wave": "sine"})
 
+func play_victory_fanfare() -> void:
+	if GameState.audio_muted:
+		return
+	# Triumphant celebratory Gold-Rush fanfare arpeggio + warm final C-major chord!
+	_sfx_queue.append({"freq": 523.25, "end_freq": 523.25, "dur": 0.15, "elapsed": 0.0, "vol": 0.30, "wave": "sine"})
+	_sfx_queue.append({"freq": 659.25, "end_freq": 659.25, "dur": 0.15, "elapsed": -0.11, "vol": 0.30, "wave": "sine"})
+	_sfx_queue.append({"freq": 783.99, "end_freq": 783.99, "dur": 0.15, "elapsed": -0.22, "vol": 0.32, "wave": "sine"})
+	_sfx_queue.append({"freq": 1046.50, "end_freq": 1046.50, "dur": 0.24, "elapsed": -0.34, "vol": 0.36, "wave": "sine"})
+	_sfx_queue.append({"freq": 783.99, "end_freq": 783.99, "dur": 0.16, "elapsed": -0.52, "vol": 0.30, "wave": "sine"})
+	_sfx_queue.append({"freq": 1046.50, "end_freq": 1046.50, "dur": 0.72, "elapsed": -0.66, "vol": 0.38, "wave": "sine"})
+	_sfx_queue.append({"freq": 659.25, "end_freq": 659.25, "dur": 0.72, "elapsed": -0.66, "vol": 0.24, "wave": "sine"})
+	_sfx_queue.append({"freq": 523.25, "end_freq": 523.25, "dur": 0.72, "elapsed": -0.66, "vol": 0.22, "wave": "sine"})
+
 func play_coin() -> void:
 	if GameState.audio_muted:
 		return
