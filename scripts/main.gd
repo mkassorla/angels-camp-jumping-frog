@@ -366,6 +366,14 @@ func _on_rag_response(npc_id: String, reply: String, retrieved: Array, mode_used
 		if n.npc_id == npc_id:
 			npc_name = n.get_effective_name()
 			break
+	var hist: Array = rag.conversation_history.get(npc_id, [])
+	var last_asked := ""
+	for i in range(hist.size() - 1, -1, -1):
+		if String(hist[i].get("role", "")) == "user":
+			last_asked = String(hist[i].get("text", ""))
+			break
+	if not last_asked.is_empty():
+		GameState.record_dialogue(npc_name, last_asked, reply)
 	ui.append_npc_reply(npc_id, npc_name, reply, retrieved, mode_used)
 
 func _on_smiley_sent_for_frog() -> void:

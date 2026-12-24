@@ -49,6 +49,7 @@ var _inv_list: VBoxContainer
 
 var _journal_panel: PanelContainer
 var _journal_text: RichTextLabel
+var _journal_name_edit: LineEdit
 
 var _settings_panel: PanelContainer
 var _mode_option: OptionButton
@@ -585,6 +586,26 @@ func _build_journal_modal() -> void:
 	_journal_text.add_theme_color_override("default_color", Color(0.95, 0.91, 0.82))
 	vbox.add_child(_journal_text)
 
+	var export_row := HBoxContainer.new()
+	export_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(export_row)
+
+	var nm_lbl := Label.new()
+	nm_lbl.text = "Student Name:"
+	nm_lbl.add_theme_color_override("font_color", Color(0.95, 0.86, 0.58))
+	export_row.add_child(nm_lbl)
+
+	_journal_name_edit = LineEdit.new()
+	_journal_name_edit.placeholder_text = "Enter your full name for credit..."
+	_journal_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	export_row.add_child(_journal_name_edit)
+
+	var dl_btn := Button.new()
+	dl_btn.text = "Download Journal (.txt)"
+	_style_button(dl_btn, true)
+	dl_btn.pressed.connect(_download_journal_report)
+	export_row.add_child(dl_btn)
+
 func _build_settings_modal() -> void:
 	_settings_panel = PanelContainer.new()
 	_settings_panel.anchor_left = 0.5
@@ -883,10 +904,16 @@ func _build_victory_modal() -> void:
 	vbox.add_child(btn_row)
 
 	var journal_btn := Button.new()
-	journal_btn.text = "View Full Score Ledger (Journal)"
+	journal_btn.text = "View / Download Journal"
 	_style_button(journal_btn, true)
 	journal_btn.pressed.connect(open_journal)
 	btn_row.add_child(journal_btn)
+
+	var dl_cert_btn := Button.new()
+	dl_cert_btn.text = "Download Score Report (.txt)"
+	_style_button(dl_cert_btn, true)
+	dl_cert_btn.pressed.connect(_download_journal_report)
+	btn_row.add_child(dl_cert_btn)
 
 	var keep_btn := Button.new()
 	keep_btn.text = "Keep Exploring Angel's Camp"
@@ -1273,8 +1300,37 @@ func open_journal() -> void:
 			txt += "  [i][color=#9a9080]Nothing recorded yet — explore Angel's Camp and speak with the locals.[/color][/i]\n"
 		txt += "\n"
 	_journal_text.text = txt
+	if _journal_name_edit and not GameState.student_name.is_empty():
+		_journal_name_edit.text = GameState.student_name
 	_journal_panel.visible = true
 	_sync_modal_state()
+
+func _download_journal_report() -> void:
+	if audio_mgr:
+		audio_mgr.play_ui_click()
+	var typed_name := _journal_name_edit.text.strip_edges() if _journal_name_edit != null else ""
+	var report := GameState.build_journal_report(typed_name)
+	var safe_slug := ""
+	var raw_nm := GameState.student_name if not GameState.student_name.is_empty() else "Student"
+	for i in range(raw_nm.length()):
+		var ch := raw_nm[i]
+		if (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9"):
+			safe_slug += ch
+		elif ch == " " or ch == "-" or ch == "_":
+			safe_slug += "_"
+	if safe_slug.is_empty():
+		safe_slug = "Student"
+	var filename := "Angels_Camp_Journal_%s_%dpts.txt" % [safe_slug, GameState.score]
+	if OS.has_feature("web"):
+		JavaScriptBridge.download_buffer(report.to_utf8_buffer(), filename, "text/plain")
+		_on_notification_posted("Journal Downloaded!", "Saved %s — upload to turn in your score." % filename, false)
+	else:
+		var path := "user://" + filename
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f != null:
+			f.store_string(report)
+			f.close()
+			_on_notification_posted("Journal Saved!", "Saved locally to %s" % ProjectSettings.globalize_path(path), false)
 
 func open_settings() -> void:
 	close_all_modals()

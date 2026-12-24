@@ -158,6 +158,9 @@ var side_wagers_won: Dictionary = {} # "nag", "bug", "birds"
 var pond_cleared_for_champion: bool = false
 var best_frog_catch: int = 0
 var total_frogs_caught: int = 0
+var student_name: String = ""
+var dialogue_log: Array = [] # Array of {npc, asked, replied}
+var characters_spoken_with: Dictionary = {}
 
 # Hybrid RAG & App Settings (persisted locally to user://settings.cfg)
 # Set DEFAULT_PROXY_URL once your Cloudflare Worker is deployed so all students get live AI automatically!
@@ -302,6 +305,108 @@ func get_max_possible_score() -> int:
 	for k in ACHIEVEMENTS.keys():
 		total += int(ACHIEVEMENTS[k]["points"])
 	return total
+
+func get_literary_rank() -> String:
+	if score >= 2900:
+		return "Mark Twain's Chosen Chronicler"
+	if score >= 2200:
+		return "Master of the Vernacular"
+	if score >= 1500:
+		return "Sharp-Eyed Frontier Raconteur"
+	if score >= 800:
+		return "Calaveras Camp Regular"
+	return "Eastern Tenderfoot"
+
+func record_dialogue(npc_name: String, asked: String, replied: String) -> void:
+	characters_spoken_with[npc_name] = true
+	dialogue_log.append({
+		"npc": npc_name,
+		"asked": asked,
+		"replied": replied
+	})
+	if dialogue_log.size() > 60:
+		dialogue_log.remove_at(0)
+
+func build_journal_report(p_student_name: String = "") -> String:
+	var clean_name := p_student_name.strip_edges()
+	if clean_name.is_empty():
+		clean_name = student_name.strip_edges()
+	if clean_name.is_empty():
+		clean_name = "(Name not entered)"
+	else:
+		student_name = clean_name
+
+	var max_pts := get_max_possible_score()
+	var dt_str := Time.get_datetime_string_from_system(false, true)
+	var contest_label := "Not Completed Yet"
+	match contest_state:
+		CONTEST_WON: contest_label = "WON ($40 Wager Against Jim Smiley & Dan'l Webster)"
+		CONTEST_LOST: contest_label = "Attempted (Dan'l Webster won)"
+		CONTEST_FETCHING: contest_label = "In Progress (Smiley fetching frog)"
+		CONTEST_READY: contest_label = "Ready to Race"
+
+	# Deterministic receipt code from student name + score + unlocked count + contest state
+	var sig_src := "%s|%d|%d|%s|%d" % [clean_name.to_lower(), score, unlocked_achievements.size(), contest_state, dialogue_log.size()]
+	var h: int = int(sig_src.hash()) & 0x7FFFFFFF
+	var receipt := "AC-%04X-%04X" % [(h >> 16) & 0xFFFF, h & 0xFFFF]
+
+	var lines: Array = []
+	lines.append("======================================================================")
+	lines.append("  ANGEL'S CAMP: THE CELEBRATED JUMPING FROG — STUDENT PLAY JOURNAL")
+	lines.append("======================================================================")
+	lines.append("Student Name:          %s" % clean_name)
+	lines.append("Date & Time Exported:  %s" % dt_str)
+	lines.append("Final Scholar's Score: %d / %d pts" % [score, max_pts])
+	lines.append("Literary Rank:         %s" % get_literary_rank())
+	lines.append("Jumping Frog Contest:  %s" % contest_label)
+	lines.append("Pocket Cash:           $%d" % money)
+	lines.append("Landmarks Discovered:  %d / 6" % discovered_locations.size())
+	lines.append("Milestones Earned:     %d / %d" % [unlocked_achievements.size(), ACHIEVEMENTS.size()])
+	lines.append("Characters Spoken To:  %d (%d questions asked)" % [characters_spoken_with.size(), dialogue_log.size()])
+	lines.append("Verification Code:     %s" % receipt)
+	lines.append("")
+	lines.append("----------------------------------------------------------------------")
+	lines.append("  MILESTONES & POINTS EARNED")
+	lines.append("----------------------------------------------------------------------")
+
+	var categories := [
+		"The Wager", "Side Wagers", "Camp Side-Quests",
+		"The Leonidas Mystery", "The Stranger in White",
+		"Exploration", "Literary Knowledge"
+	]
+	for cat in categories:
+		lines.append("")
+		lines.append("[ %s ]" % cat.to_upper())
+		var found_any := false
+		for key in ACHIEVEMENTS.keys():
+			var info: Dictionary = ACHIEVEMENTS[key]
+			if String(info["category"]) != cat:
+				continue
+			if unlocked_achievements.has(key):
+				found_any = true
+				lines.append("  [x] (+%d pts) %s" % [int(info["points"]), String(info["label"])])
+		if not found_any:
+			lines.append("  (None recorded)")
+
+	lines.append("")
+	lines.append("----------------------------------------------------------------------")
+	lines.append("  CONVERSATION LOG (%d EXCHANGES)" % dialogue_log.size())
+	lines.append("----------------------------------------------------------------------")
+	if dialogue_log.is_empty():
+		lines.append("  (No character conversations recorded yet.)")
+	else:
+		for i in range(dialogue_log.size()):
+			var entry: Dictionary = dialogue_log[i]
+			lines.append("%d. To %s: \"%s\"" % [i + 1, String(entry["npc"]), String(entry["asked"])])
+			var rep_snip := String(entry["replied"]).replace("\n", " ")
+			if rep_snip.length() > 220:
+				rep_snip = rep_snip.left(217) + "..."
+			lines.append("   %s: %s" % [String(entry["npc"]), rep_snip])
+
+	lines.append("")
+	lines.append("======================================================================")
+	lines.append("Game URL: https://mkassorla.github.io/angels-camp-jumping-frog/")
+	return "\n".join(lines) + "\n"
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
