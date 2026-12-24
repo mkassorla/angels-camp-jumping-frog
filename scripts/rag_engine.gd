@@ -1014,8 +1014,8 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 		+ "Voice & style: %s\n"
 		+ "Live game state: %s\n"
 		+ "CRITICAL GAMEPLAY RULES:\n"
-		+ "1. Directly and naturally answer whatever the player actually asked (in 2 to 4 vivid, in-character sentences). Never ignore their question.\n"
-		+ "2. Ground story and historical facts in the retrieved context below.\n"
+		+ "1. ALWAYS directly, warmly, and creatively answer whatever the player actually asked (in 2 to 4 vivid, in-character sentences). Never dodge or ignore their question!\n"
+		+ "2. Use the retrieved context below for exact Mark Twain story, biography, and literary facts; for everyday camp-life questions (clothing, weather, food, feelings, surroundings, opinions), improvise naturally in character as an 1850s California Sierra foothill resident.\n"
 		+ "3. NEVER give away the unprompted story puzzle! Do NOT tell the student to ask Smiley for a frog, and do NOT tell them to feed quail shot to Dan'l Webster.\n"
 		+ "4. You MAY share atmospheric camp gossip about the quiet white-suited stranger in Angel's Tavern, the shaded frog pond east across Angels Creek, Simon Wheeler, and Jim Smiley's animals.\n\n"
 		+ "RETRIEVED KNOWLEDGE CONTEXT:\n%s"
@@ -1061,9 +1061,23 @@ func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id
 	var prompt_data := _build_llm_prompt(npc_id, user_text, retrieved, forced_id)
 	var contents: Array = []
 	for msg in prompt_data["recent"]:
+		var role_str := "user" if String(msg["role"]) == "user" else "model"
+		var msg_text := String(msg["text"])
+		# Gemini REST API requires contents to start with "user" and strictly alternate user/model roles
+		if contents.is_empty() and role_str != "user":
+			continue
+		if not contents.is_empty() and String(contents[contents.size() - 1]["role"]) == role_str:
+			var prev_parts: Array = contents[contents.size() - 1]["parts"]
+			prev_parts[0]["text"] = String(prev_parts[0]["text"]) + "\n" + msg_text
+		else:
+			contents.append({
+				"role": role_str,
+				"parts": [{"text": msg_text}]
+			})
+	if contents.is_empty():
 		contents.append({
-			"role": "user" if msg["role"] == "user" else "model",
-			"parts": [{"text": msg["text"]}]
+			"role": "user",
+			"parts": [{"text": user_text}]
 		})
 	var gen_cfg: Dictionary = {
 		"temperature": 0.75,

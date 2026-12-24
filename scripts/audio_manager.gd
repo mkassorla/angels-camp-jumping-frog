@@ -10,6 +10,9 @@ var _sample_rate: float = 22050.0
 var _phase: float = 0.0
 var _chord_timer: float = 0.0
 var _chord_index: int = 0
+var _pluck_timer: float = 0.0
+var _pluck_index: int = 0
+var _bird_timer: float = 4.5
 var _croak_timer: float = 2.5
 var _sfx_queue: Array = [] # Array of Dictionaries {freq, end_freq, dur, elapsed, vol, wave}
 
@@ -19,6 +22,12 @@ const SALOON_CHORDS := [
 	[196.00, 246.94, 349.23],
 	[220.00, 261.63, 329.63],
 	[174.61, 220.00, 261.63]
+]
+
+# Gentle 1850s Sierra camp acoustic guitar fingerpicking (G major pentatonic)
+const CAMP_GUITAR_NOTES := [
+	196.00, 246.94, 293.66, 329.63, 392.00, 329.63, 293.66, 246.94,
+	220.00, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66
 ]
 
 func _ready() -> void:
@@ -48,18 +57,38 @@ func _process(delta: float) -> void:
 	if GameState.audio_muted:
 		return
 	_chord_timer += delta
-	if _chord_timer >= 2.8:
+	if _chord_timer >= 2.6:
 		_chord_timer = 0.0
 		_chord_index = (_chord_index + 1) % SALOON_CHORDS.size()
 
-	if GameState.current_location_id == "frog_pond":
+	_pluck_timer += delta
+	if _pluck_timer >= 0.72:
+		_pluck_timer = 0.0
+		_pluck_index = (_pluck_index + 1) % CAMP_GUITAR_NOTES.size()
+
+	var loc := GameState.current_location_id
+	if loc == "frog_pond":
 		_croak_timer -= delta
 		if _croak_timer <= 0.0:
-			_croak_timer = randf_range(2.2, 5.0)
-			play_croak(0.35)
+			_croak_timer = randf_range(2.6, 5.5)
+			play_croak(0.30)
+
+	if loc != "tavern" and loc != "general_store":
+		_bird_timer -= delta
+		if _bird_timer <= 0.0:
+			_bird_timer = randf_range(5.5, 10.5)
+			_play_mountain_bird()
 
 	_fill_ambient()
 	_fill_sfx()
+
+func _play_mountain_bird() -> void:
+	if GameState.audio_muted:
+		return
+	# Gentle distant Sierra Nevada meadowlark two-note whistle
+	var base := randf_range(1480.0, 1850.0)
+	_sfx_queue.append({"freq": base, "end_freq": base * 1.18, "dur": 0.11, "elapsed": 0.0, "vol": 0.045, "wave": "sine"})
+	_sfx_queue.append({"freq": base * 1.22, "end_freq": base * 0.94, "dur": 0.16, "elapsed": -0.14, "vol": 0.040, "wave": "sine"})
 
 func _fill_ambient() -> void:
 	if _ambient_playback == null:
@@ -70,32 +99,35 @@ func _fill_ambient() -> void:
 	var loc := GameState.current_location_id
 	var dt := 1.0 / _sample_rate
 	var chord: Array = SALOON_CHORDS[_chord_index]
+	var guitar_freq: float = float(CAMP_GUITAR_NOTES[_pluck_index])
+	var bass_freq: float = 196.00 if _pluck_index < 8 else 146.83
 
 	for _i in range(frames):
 		_phase += dt
 		var sample := 0.0
-		# Soft Sierra breeze base
-		var breeze := (randf() * 2.0 - 1.0) * 0.018 * (0.6 + 0.4 * sin(_phase * 0.8))
-		sample += breeze
 
 		if loc == "tavern":
-			# Warm distant saloon parlor chord + gentle iron stove crackle
-			var env := clampf(1.0 - (_chord_timer / 2.8), 0.1, 1.0)
+			# Warm distant saloon parlor piano chords + tiny iron-stove wood crackle pops (no ocean hiss!)
+			var env := exp(-_chord_timer * 1.35)
 			var piano := 0.0
 			for freq in chord:
-				piano += sin(_phase * TAU * float(freq)) * 0.032
+				var f: float = float(freq)
+				piano += (sin(_phase * TAU * f) * 0.026 + sin(_phase * TAU * f * 2.0) * 0.008)
 			sample += piano * env
-			if randf() < 0.0025:
-				sample += (randf() * 2.0 - 1.0) * 0.08
+			if randf() < 0.0005:
+				sample += (randf() * 2.0 - 1.0) * 0.07
 		elif loc == "big_flume" or loc == "frog_pond":
-			# Gentle creek/pond water shimmer
-			var water := (randf() * 2.0 - 1.0) * 0.035 * (0.7 + 0.3 * sin(_phase * 3.1))
-			sample += water
-			if loc == "frog_pond":
-				sample += sin(_phase * TAU * 196.0) * 0.006 * (0.5 + 0.5 * sin(_phase * 0.6))
+			# Quiet Sierra creek trickle (gentle soft guitar harmonics + tiny water drops, zero ocean surf!)
+			var p_env := exp(-_pluck_timer * 4.2)
+			sample += sin(_phase * TAU * guitar_freq) * 0.014 * p_env
+			if randf() < 0.0009:
+				sample += sin(_phase * TAU * randf_range(750.0, 1250.0)) * 0.035
 		else:
-			# Subtle warm outdoors guitar-drone warmth
-			sample += sin(_phase * TAU * 130.81) * 0.006 * (0.5 + 0.5 * sin(_phase * 0.5))
+			# Warm, mellow 1850s Sierra mining-camp acoustic guitar fingerpicking
+			var p_env := exp(-_pluck_timer * 4.8)
+			var pluck := sin(_phase * TAU * guitar_freq) * 0.024 + sin(_phase * TAU * guitar_freq * 2.0) * 0.007
+			var bass := sin(_phase * TAU * bass_freq) * 0.012 * exp(-fmod(_pluck_timer, 0.72) * 2.5)
+			sample += pluck * p_env + bass
 
 		sample = clampf(sample, -0.45, 0.45)
 		_ambient_playback.push_frame(Vector2(sample, sample))
