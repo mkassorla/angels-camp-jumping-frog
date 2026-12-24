@@ -20,7 +20,8 @@
         "hiram": "*flips open his dusty 1849 ledger* Let's see... pages of 'J. Smiley' buying horse liniment, chicken feed, and lattice wire—not a single penny owed by any 'Leonidas'! Wait—there IS one folded unclaimed letter right here on my counter addressed to 'Rev. L. W. Smiley,' postmarked back East. Jim Smiley saw it once, laughed till he choked, and said somebody must be setting a trap with old Simon Wheeler!",
         "smiley": "*bursts out laughing* Me?! Reverend Leonidas W. Smiley?! Do I look like a young minister of the Gospel to you, stranger? Ain't no Leonidas ever lived in Angel's Camp—just plain Jim Smiley! Though I'll bet you two-and-a-half whoever sent you looking for him knew good and well you'd get cornered by Simon Wheeler over in the tavern!"
       },
-      "unlocks": ["know_leonidas"]
+      "unlocks": ["know_leonidas"],
+      "followup": "Think about the joke your friend back East pulled: there's no Rev. Leonidas W. Smiley on Parson Walker's register, just an unclaimed letter gathering dust on Hiram's counter—and the second you say the name 'Smiley' to Simon Wheeler, he corners you for an hour talking about Jim Smiley instead!"
     },
     {
       "id": "story_jim_smiley_betting",
@@ -38,7 +39,8 @@
         "parson": "Brother Smiley is a kind-hearted soul underneath, truly, yet the fever of wagering has complete hold of him. He'll bet on two sparrows sitting on my tent rope, or which side of a straddle-bug's trail ends in Mexico. Pride in one's own cleverness is always a gambler's greatest snare.",
         "gus": "Smiley? Never seen a man so itchy for action. He's standing right outside on Main Street right now with that little wooden lattice box of his, hoping a traveler with forty dollars will stop and look curious."
       },
-      "unlocks": ["know_smiley_bets"]
+      "unlocks": ["know_smiley_bets"],
+      "followup": "That's the whole secret to Jim Smiley—it ain't even about the cash. It's the fever of the bet itself. If nobody takes the other side of a horse race, bird on a fence, or straddle-bug, he'll switch sides right on the spot just to get action on the table."
     },
     {
       "id": "story_parson_walker_wife",
@@ -55,7 +57,8 @@
         "gus": "Parson Walker's a decent man—doesn't even preach fire and brimstone at my saloon door. Though I still chuckle thinking about Smiley offering two-and-a-half against the Parson's poor wife getting well!",
         "jed": "I was standing right there when Smiley bet two-and-a-half on Parson Walker's sick wife! Nobody else in California would dare lay odds on Providence itself."
       },
-      "unlocks": ["know_parson_wife"]
+      "unlocks": ["know_parson_wife"],
+      "followup": "Smiley honestly meant no disrespect to Parson Walker—he thought the Parson was the finest exhorter in Calaveras County! Betting was simply pure reflex for him: the instant he heard odds on somebody's recovery, out popped 'I'll risk two-and-a-half she don't.'"
     },
     {
       "id": "story_fifteen_minute_nag",
@@ -72,7 +75,8 @@
         "parson": "That poor mare in the corral beside my meeting ground coughs so loudly during hymns I sometimes pause to pray for her lungs—yet the Lord grants her a sudden burst of spirit right before every finish line!",
         "pete": "Never wager against an animal that looks harmless in Angel's Camp. That asthmatic mare in Smiley's corral cleaned out three freight-wagon drivers last autumn."
       },
-      "unlocks": ["know_nag"]
+      "unlocks": ["know_nag"],
+      "followup": "You can walk south of Main Street to Smiley's corral and hear that fifteen-minute nag wheezing right now. Every time folks laugh at her asthma and give her a 200-yard head start, she gets desperate at the finish and kicks up enough dust to win by a neck."
     },
     {
       "id": "story_andrew_jackson",
@@ -90,7 +94,8 @@
         "jed": "Saw Andrew Jackson's last match with my own eyes. Underjaw stuck out like a riverboat prow—then he realized the other dog had no hind legs from a circular saw, gave Smiley one sad look, and walked off brokenhearted.",
         "gus": "Named a scrappy little bull-pup after Old Hickory himself! You can still see his little wooden marker south of Main Street beside Smiley's corral."
       },
-      "unlocks": ["know_andrew_jackson"]
+      "unlocks": ["know_andrew_jackson"],
+      "followup": "Simon Wheeler swears Andrew Jackson had real genius—he never barked or bragged until the bets were doubled, then locked onto the other dog's hind-leg joint till they threw up the sponge. Facing a dog with no hind legs broke his spirit completely; his little wooden marker still stands south of Main Street."
     },
     {
       "id": "story_danl_webster_education",
@@ -109,7 +114,8 @@
         "jed": "Don't bet straight up against Dan'l Webster unless you've got an angle, friend. That frog springs like a coiled watch-spring—jumps clear across a tavern floor on a dead level!",
         "pete": "Smiley caught Dan'l Webster out in the mud east of Angels Creek, same direction as the shaded frog pond under the pines and aspens. Taught him to jump for three solid months!"
       },
-      "unlocks": ["know_danl_webster"]
+      "unlocks": ["know_danl_webster"],
+      "followup": "Smiley named that frog after Senator Daniel Webster—the most famous grand orator in America—and spent three straight months in his backyard drilling him. Call 'Flies, Dan'l, flies!' and he'll leap clean to the bar counter, then sit back down scratching his head as modest as any ordinary frog."
     },
     {
       "id": "store_goods_and_shot",
@@ -124,7 +130,8 @@
         "pete": "Hiram's prices are fairer than most camp assayers—two dollars for tobacco or quail shot, four for a gold pan. Back in '49 a single egg cost three dollars in dust!",
         "parson": "Brother Briggs at the General Store is an honest merchant, rare enough in a boomtown. Whether a traveler needs a tallow candle for reading Scripture or hunting shot for supper, Hiram weighs every ounce squarely."
       },
-      "unlocks": []
+      "unlocks": [],
+      "followup": "Everything in Hiram's General Store is priced plain and fair: tallow candles ($1), tin teaspoons ($1), pouches of fine lead quail shot ($2), Virginia tobacco ($2), cornmeal ($3), tin gold pans ($4), and brass compasses ($5)—and Hiram buys back anything unused at full price."
     },
     {
       "id": "rumor_stranger_in_white",
@@ -140,7 +147,8 @@
         "jed": "That feller in the white suit over in the tavern corner? Doesn't play poker, doesn't pan gold—just puffs his corncob pipe and listens to old Simon Wheeler's yarns with a twinkle in his eye. Bet he's putting half this camp into a book!",
         "pete": "Saw a gentleman in a white suit strolling past the flume earlier—way too clean for a miner! Told me he tried silver mining in Nevada once and failed miserable, so he took up newspapering instead. Headed back into Angel's Tavern to get out of the dust."
       },
-      "unlocks": []
+      "unlocks": [],
+      "followup": "Step inside Angel's Tavern and look past the poker table toward the dim back-right corner booth—that's where the gentleman in the spotless white suit sits puffing his corncob pipe and taking notes on everyone in camp."
     },
     {
       "id": "rumor_frog_pond_trails",
@@ -156,7 +164,8 @@
         "gus": "Plenty to explore around Angel's Camp: my tavern, Hiram's General Store next door, the unfinished Big Flume north along Angels Creek, Parson Walker's camp-meeting and Smiley's corral south of Main Street, and a hidden frog pond under the pines and aspens past the creek bridge!",
         "jed": "Ever crossed the wooden bridge east of Main Street? Follow the trail up under the tall pines and yellow aspens and you'll find the frog pond—full of lily pads and hopping frogs!"
       },
-      "unlocks": []
+      "unlocks": [],
+      "followup": "Out at the wooden dock on that shaded frog pond, folks sometimes scoop frogs out with a dip-net—word is there's one gleaming golden champion jumper hidden among all the sluggish mud-frogs!"
     },
     {
       "id": "story_lattice_box_bet",
@@ -171,7 +180,8 @@
         "hiram": "That little slatted lattice box Smiley sets on the crate outside? Holds his prize frog Dan'l Webster. Folks say he guards it like gold dust—except when his betting fever gets the better of him and he runs off to make a wager happen.",
         "jed": "Smiley's always setting that lattice box on Main Street trying to tempt travelers into a forty-dollar frog match. Course, most travelers don't happen to carry a spare jumping frog in their coat pocket!"
       },
-      "unlocks": []
+      "unlocks": [],
+      "followup": "That's the whole charm of Smiley's lattice-box routine: he acts mighty casual about Dan'l Webster at first, then gets his pride up and puts forty dollars right on the barrelhead."
     },
     {
       "id": "story_quail_shot_climax",
@@ -185,7 +195,8 @@
         "hiram": "Quail shot? Finest fine-grade lead pellets in Calaveras County—right on my shelves for two dollars a pouch, and tin teaspoons for a single dollar! Most fellers use quail shot for mountain quail up by the pines, though I don't pry into a paying customer's business.",
         "twain": "That is the exact moment human vanity gets humbled: the second a hustler is certain he has fate locked in a lattice box, a quiet stranger introduces him to the laws of gravity and lead."
       },
-      "unlocks": []
+      "unlocks": [],
+      "followup": "In the end, Smiley's own swagger did him in—he was so confident nobody could beat Dan'l Webster that he never even paused to wonder why his prize frog suddenly looked mighty baggy and weighed five pounds!"
     },
     {
       "id": "story_yellow_cow",
@@ -199,7 +210,8 @@
         "twain": "You know a storyteller has won completely when you bolt for the door and he catches you by the sleeve with a yeller one-eyed cow whose tail is shaped like a banana.",
         "parson": "Mercy, don't get Simon Wheeler started on Smiley's yellow one-eyed cow—I missed half an afternoon's sermon prep once after he buttonholed me at the tavern door!"
       },
-      "unlocks": ["know_yellow_cow"]
+      "unlocks": ["know_yellow_cow"],
+      "followup": "Just when the narrator tried to slip out the tavern door, Simon Wheeler buttonholed him all over again with that yeller one-eyed cow! If you stroll down to Smiley's corral south of Main Street, you can actually see her swatting flies with that short banana-shaped stump tail."
     },
     {
       "id": "bio_mississippi_childhood",
@@ -211,7 +223,8 @@
       "responses": {
         "twain": "*puffs his corncob pipe slowly and looks through the curls of smoke* You're an observant soul. Folks know the pen name I borrowed from the river, though my mother christened me Samuel Langhorne Clemens. I spent my childhood along the banks of the Mississippi River back in Hannibal, Missouri—dreaming of nothing grander than piloting a steamboat. On that muddy river, the leadsman drops a weighted line and hollers 'Mark twain!' when the water hits two fathoms—twelve feet deep, just barely enough water to keep from tearing the hull out. Seemed a fitting warning for a writer, too."
       },
-      "unlocks": ["twain_mississippi", "know_pen_name"]
+      "unlocks": ["twain_mississippi", "know_pen_name"],
+      "followup": "Growing up in Hannibal, Missouri on the Mississippi gave me my ear for how real Americans talk—steamboat pilots, dockhands, runaway enslaved men, and river-town kids. 'Mark twain' means two fathoms—twelve feet of water, just deep enough to keep a riverboat from tearing its hull open on a snag."
     },
     {
       "id": "bio_virginia_city_journalist",
@@ -223,7 +236,8 @@
       "responses": {
         "twain": "*chuckles softly around the stem of his corncob pipe* Before I drifted over the Sierra into California mining camps, I tried my luck as a spectacularly unsuccessful silver miner in Nevada. When the silver refused to cooperate, I took up work as a journalist in Virginia City for the Territorial Enterprise. Nothing sharpens a writer's ear like frontier newspapering—writing straight-faced hoaxes, dodging angry politicians, and occasionally skipping town before somebody insists on settling an editorial disagreement with pistols at dawn."
       },
-      "unlocks": ["twain_virginia_city"]
+      "unlocks": ["twain_virginia_city"],
+      "followup": "At the Territorial Enterprise in Virginia City, Nevada, I learned how powerful a straight-faced newspaper hoax can be—keep your expression dead serious while spinning an absurd yarn, and pompous politicians walk straight into the trap every time."
     },
     {
       "id": "bio_tom_sawyer",
@@ -235,7 +249,8 @@
       "responses": {
         "twain": "*taps ash from his corncob pipe with a dry grin* I've been scribbling a tale drawn straight from my old river-town days—a mischievous boy by the name of Tom Sawyer. Give that boy a bucket of whitewash and thirty yards of board fence, and inside an hour he'll hustle half the neighborhood into paying him treasures for the privilege of doing his chores. Same American confidence game you see right here in Angel's Camp, only played with marbles and dead rats instead of forty-dollar frogs."
       },
-      "unlocks": ["twain_tom_sawyer"]
+      "unlocks": ["twain_tom_sawyer"],
+      "followup": "In Tom Sawyer, Aunt Polly punishes Tom by making him whitewash a long board fence—and Tom flips the tables by acting like whitewashing is a rare artistic privilege until every boy on the block pays him apples, marbles, and kites for a turn with the brush!"
     },
     {
       "id": "bio_huckleberry_finn",
@@ -247,7 +262,8 @@
       "responses": {
         "twain": "*his playful expression turns unexpectedly sharp and earnest* And there's another boy haunting my notebooks—a ragged outcast named Huckleberry Finn. Respectable townsfolk want to 'sivilize' him, scrub his grammar, and teach him to obey laws that treat a good man like Jim as property. I figure an uneducated boy floating down the river with his own stubborn conscience has a cleaner soul than a whole town of churchgoing hypocrites. Folks someday might say all modern American writing started on that raft—if I ever get the nerve to finish it right."
       },
-      "unlocks": ["twain_huck_finn"]
+      "unlocks": ["twain_huck_finn"],
+      "followup": "Huck even spells it 'sivilization' because polite society's church clothes and laws were used to defend slavery and cruelty. Out on the Mississippi raft with Jim, Huck's untaught human conscience proves cleaner than the whole 'respectable' town back on shore."
     },
     {
       "id": "bio_other_works",
@@ -261,7 +277,8 @@
         "hiram": "You learn fast in a Calaveras assay office the difference between solid gold and gilded fool's gold—cheap iron painted shiny to fool greenhorns! Half of America's get-rich-quick fever works the exact same way.",
         "pete": "They call it a Gold Rush, friend, but most folks only find a thin gilded shine over plain mud. The real fortune in Angel's Camp goes to the storekeepers and the hustlers!"
       },
-      "unlocks": ["know_gilded_satire"]
+      "unlocks": ["know_gilded_satire"],
+      "followup": "That's the difference between golden and gilded: solid gold all the way through versus cheap rotten wood coated in paper-thin gold paint. From Roughing It to Pudd'nhead Wilson and The War Prayer, I've spent my ink scratching off the gold paint so folks have to look at what's underneath."
     },
     {
       "id": "lecture_vernacular_and_real_voice",
@@ -275,7 +292,8 @@
         "wheeler": "I don't hold much with sixty-dollar Eastern words myself, stranger. You just tell a thing straight, keep a solemn face, and never laugh at your own yarn—that's the only proper way to tell a story.",
         "parson": "The plain speech of honest working folk often rings truer than the high-flown Latinate sermons of Boston seminaries! Out here in the dust and mud of Angel's Camp, folks have zero patience for putting on airs."
       },
-      "unlocks": ["know_vernacular_frame"]
+      "unlocks": ["know_vernacular_frame"],
+      "followup": "Watch how the frame narrative works: an educated Eastern narrator walks in convinced his fifty-dollar words put him in charge of the story, and five seconds later deadpan old Simon Wheeler takes the microphone away from him and never gives it back."
     },
     {
       "id": "lecture_four_archetypes",
@@ -289,7 +307,8 @@
         "pete": "This whole camp's a theater of types, friend—city tenderfoots with shiny boots, old stove-side yarn-spinners who never crack a smile, and gamblers who can't watch a beetle cross a plank without laying odds.",
         "hiram": "I see every American type cross my storefront—Eastern tenderfoots with fifty-dollar vocabularies, quiet deadpan locals like Simon Wheeler, and restless gamblers like Smiley naming mud-frogs after U.S. Senators!"
       },
-      "unlocks": ["know_archetypes"]
+      "unlocks": ["know_archetypes"],
+      "followup": "Once you spot those four archetypes—the Eastern Tenderfoot, the deadpan Vernacular Sage, the Inveterate Gambler, and the Animal with a Political Pedigree—you start seeing them everywhere in American humor, from Angel's Camp right down the Mississippi."
     },
     {
       "id": "lecture_moral_backbone_syllabus",
@@ -302,7 +321,8 @@
         "twain": "Don't mistake a funny yarn for lightweight business. From old Merrymount pranksters and Ben Franklin's hoaxes to Washington Irving pitting rough Brom Bones against snobby Ichabod Crane, American humor has always poked holes in the high-and-mighty. And when you read William Apess or Frederick Douglass holding a mirror up to 'civilized' hypocrisy and slavery—that's the fire underneath my jokes. Preach at folks and they bolt the door; make 'em laugh and their guard drops, and against the assault of laughter, nothing can stand.",
         "parson": "You speak a hard truth, friend. Men like William Apess and Frederick Douglass held up a fierce looking-glass to 'Christian civilization'—showing how easily church clothes and polite manners can mask greed, cruelty, and slavery. Real morality comes from a humble heart, not from looking respectable. That quiet gentleman in white at the tavern said nearly the same thing!"
       },
-      "unlocks": ["know_moral_lineage"]
+      "unlocks": ["know_moral_lineage"],
+      "followup": "Think of comedy as a Trojan horse: preach straight at people like a scold and they slam the door, just like the Puritans did. Make them laugh first—the way Franklin, Irving, and frontier yarn-spinners did—and their guard drops long enough for Apess's and Douglass's moral truth to slip right inside."
     }
   ]
 }

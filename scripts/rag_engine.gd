@@ -71,7 +71,37 @@ const SYNONYMS := {
 	"news": ["gossip", "rumor", "stranger", "smiley", "town"],
 	"info": ["gossip", "rumor", "stranger", "pond", "store"],
 	"information": ["gossip", "rumor", "stranger", "pond", "store"],
-	"help": ["gossip", "directions", "town", "stranger", "pond"]
+	"help": ["gossip", "directions", "town", "stranger", "pond"],
+	"price": ["store", "buy", "sell", "goods", "supplies"],
+	"cost": ["store", "buy", "sell", "goods", "supplies"],
+	"money": ["bet", "forty", "store", "gold"],
+	"cash": ["bet", "forty", "store", "gold"],
+	"dollar": ["forty", "bet", "store"],
+	"dollars": ["forty", "bet", "store"],
+	"pipe": ["corncob", "stranger", "twain", "tobacco"],
+	"smoke": ["corncob", "pipe", "stranger", "twain"],
+	"suit": ["white", "stranger", "twain"],
+	"lake": ["pond", "frog", "pines", "aspen"],
+	"forest": ["pines", "aspen", "pond", "trees"],
+	"woods": ["pines", "aspen", "pond", "trees"],
+	"letter": ["leonidas", "unclaimed", "hiram", "hoax"],
+	"envelope": ["leonidas", "letter", "hiram", "hoax"],
+	"prank": ["leonidas", "hoax", "wheeler", "friend"],
+	"fake": ["leonidas", "hoax", "gilded"],
+	"cow": ["yeller", "yellow", "one-eyed", "banana"],
+	"banana": ["bannanner", "cow", "tail", "stump"],
+	"spoon": ["teaspoon", "bar", "store"],
+	"tavern": ["bar", "saloon", "wheeler", "twain", "gus"],
+	"saloon": ["tavern", "bar", "wheeler", "twain", "gus"],
+	"bar": ["tavern", "saloon", "gus", "teaspoon"],
+	"church": ["parson", "walker", "camp-meeting", "minister"],
+	"pastor": ["parson", "walker", "minister", "leonidas"],
+	"funny": ["humor", "deadpan", "satire", "laughter"],
+	"joke": ["humor", "deadpan", "hoax", "satire"],
+	"theme": ["satire", "vernacular", "gilded", "archetypes", "sivilization"],
+	"meaning": ["two", "fathoms", "satire", "vernacular", "gilded"],
+	"cheat": ["quail", "shot", "anvil", "trick"],
+	"trick": ["quail", "shot", "hoax", "hustler"]
 }
 
 const NPC_PERSONAS := {
@@ -189,6 +219,9 @@ var doc_freqs: Dictionary = {}
 var avg_doc_len: float = 1.0
 var conversation_history: Dictionary = {} # npc_id -> Array of {role, text}
 var used_chunks_by_npc: Dictionary = {} # npc_id -> Dictionary of chunk_id -> true
+var followup_used_by_npc: Dictionary = {} # npc_id -> Dictionary of chunk_id -> true
+var last_chunk_by_npc: Dictionary = {} # npc_id -> String chunk_id
+var last_item_by_npc: Dictionary = {} # npc_id -> String item_id
 var rotating_index_by_npc: Dictionary = {} # npc_id -> int
 
 var _http: HTTPRequest
@@ -459,12 +492,10 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 func _check_hiram_chat_purchase(user_text: String) -> String:
 	var low := user_text.to_lower()
 	var wants_buy := false
-	for bw in ["buy", "purchase", "i'll take", "ill take", "give me", "sell me", "get some", "get a ", "need some", "want some", "want a "]:
+	for bw in ["buy", "purchase", "i'll take", "ill take", "give me", "sell me", "get some", "get a ", "need some", "want some", "want a ", "take one", "take it", "buy it", "buy one"]:
 		if low.find(bw) != -1:
 			wants_buy = true
 			break
-	if not wants_buy:
-		return ""
 
 	var item_keywords := [
 		{"id": "quail_shot", "keys": ["quail shot", "birdshot", "quail", "shot", "pellet", "lead"]},
@@ -475,19 +506,43 @@ func _check_hiram_chat_purchase(user_text: String) -> String:
 		{"id": "candle", "keys": ["candle", "tallow"]},
 		{"id": "compass", "keys": ["compass"]}
 	]
+	var matched_id := ""
 	for entry in item_keywords:
 		var item_id := String(entry["id"])
 		var keys: Array = entry["keys"]
 		for k in keys:
 			if low.find(String(k)) != -1:
-				var info: Dictionary = GameState.ITEMS[item_id]
-				var price: int = int(info["price"])
-				var item_name := String(info["name"])
-				if GameState.buy_item(item_id):
-					GameState.notification_posted.emit("Bought: " + item_name, "Added to your satchel.", false)
-					return "*weighs it squarely on his brass scale and slides it across the counter* There you are—one %s for $%d, tucked right into your satchel! Need anything else, or click 'Browse Store' to look over the rest of my shelves." % [item_name, price]
-				return "That %s runs $%d, friend, and your pocket's a bit light right now (you've got $%d). Click 'Browse Store' if you'd like to sell back any unused goods at full price." % [item_name, price, GameState.money]
-	return ""
+				matched_id = item_id
+				break
+		if not matched_id.is_empty():
+			break
+
+	# Remember what item we were discussing so follow-ups like "how much?" or "I'll buy it" work!
+	if not matched_id.is_empty():
+		last_item_by_npc["hiram"] = matched_id
+	elif wants_buy and (low.find("it") != -1 or low.find("one") != -1 or low.find("that") != -1):
+		matched_id = String(last_item_by_npc.get("hiram", ""))
+
+	# Price question ("how much is quail shot?" or "how much is it?")
+	if not wants_buy and (low.find("how much") != -1 or low.find("price") != -1 or low.find("cost") != -1):
+		var target_id := matched_id if not matched_id.is_empty() else String(last_item_by_npc.get("hiram", ""))
+		if not target_id.is_empty() and GameState.ITEMS.has(target_id):
+			var pinfo: Dictionary = GameState.ITEMS[target_id]
+			return "A %s runs $%d right off my shelf—%s Just say 'I'll buy it' or click 'Browse Store'!" % [
+				String(pinfo["name"]), int(pinfo["price"]), String(pinfo["desc"])
+			]
+		return "Fair camp prices all around: Tallow Candles ($1), Tin Teaspoons ($1), Quail Shot ($2), Virginia Tobacco ($2), Cornmeal ($3), Gold Pans ($4), and Brass Compasses ($5). Click 'Browse Store' or tell me what you'd like to buy!"
+
+	if not wants_buy or matched_id.is_empty():
+		return ""
+
+	var info: Dictionary = GameState.ITEMS[matched_id]
+	var price: int = int(info["price"])
+	var item_name := String(info["name"])
+	if GameState.buy_item(matched_id):
+		GameState.notification_posted.emit("Bought: " + item_name, "Added to your satchel.", false)
+		return "*weighs it squarely on his brass scale and slides it across the counter* There you are—one %s for $%d, tucked right into your satchel! Need anything else, or click 'Browse Store' to look over the rest of my shelves." % [item_name, price]
+	return "That %s runs $%d, friend, and your pocket's a bit light right now (you've got $%d). Click 'Browse Store' if you'd like to sell back any unused goods at full price." % [item_name, price, GameState.money]
 
 func _select_progressive_twain_chunk(user_text: String, retrieved: Array) -> String:
 	var low := user_text.to_lower()
@@ -602,48 +657,294 @@ func _next_rotating_lore(npc_id: String) -> String:
 	rotating_index_by_npc[npc_id] = idx + 1
 	return line
 
-func _is_broad_ask_for_more(user_text: String) -> bool:
-	var low := user_text.to_lower()
-	for phrase in ["tell me more", "what else", "anything else", "more", "clue", "clues", "gossip", "rumor", "news", "secret", "secrets", "help", "hint", "what's going on", "whats going on", "what is happening", "around town", "who else", "hello", "hi", "howdy"]:
-		if low.find(phrase) != -1:
+func _is_pure_open_prompt(user_text: String) -> bool:
+	var low := user_text.to_lower().strip_edges()
+	var words := _tokenize(low, false)
+	if words.size() <= 3:
+		for phrase in ["what else", "anything else", "any gossip", "any news", "any rumors", "any clues", "whats new", "what's new", "whats going on", "what's going on", "tell me a story", "gossip", "rumors", "news"]:
+			if low.find(phrase) != -1:
+				return true
+	return false
+
+func _is_followup_question(user_text: String) -> bool:
+	var low := user_text.to_lower().strip_edges()
+	var words := low.split(" ", false)
+	if words.size() > 6:
+		return false
+	for fp in ["why", "how come", "really", "tell me more", "go on", "and then", "what happened", "what do you mean", "elaborate", "explain", "more about that", "keep going", "continue"]:
+		if low == fp or low.begins_with(fp + "?") or low.begins_with(fp + " ") or low == fp + "!":
 			return true
 	return false
+
+func _answer_contextual_intent(npc_id: String, user_text: String) -> String:
+	var low := user_text.to_lower().strip_edges()
+	var words := low.split(" ", false)
+
+	# 1. Natural social acknowledgments (thanks, laughter, farewells) — never dump a random script!
+	if words.size() <= 5:
+		for tw in ["thank", "thanks", "appreciate"]:
+			if low.find(tw) != -1:
+				match npc_id:
+					"twain": return "*tips his corncob pipe politely* My pleasure entirely. Pull up a chair anytime you feel like trading observations."
+					"wheeler": return "You're mighty welcome, stranger. Just set right here by the stove whenever you've got another hour to spare."
+					"smiley": return "Don't mention it! Come on back anytime you feel like putting forty dollars on the barrelhead."
+					"hiram": return "Always happy to oblige a fair customer! Holler if you need supplies or camp news."
+					"parson": return "Bless you, friend. May peace walk beside you through Angel's Camp."
+					_: return "You're mighty welcome, traveler! Holler anytime you've got another question."
+		for bw in ["bye", "goodbye", "see ya", "farewell", "gotta go", "leaving"]:
+			if low.find(bw) != -1:
+				if npc_id == "wheeler":
+					return "Hold on now, don't rush off—I ain't even finished telling you about Smiley's yeller one-eyed cow! Well, good-day to you, stranger."
+				elif npc_id == "twain":
+					return "*waves gently through a wisp of pipe smoke* Safe travels through Calaveras County—and mind your pockets around Main Street."
+				return "Take care out there on Main Street, traveler! Press Leave or Esc whenever you're ready to head back out."
+		for lw in ["haha", "lol", "lmao", "funny", "hilarious", "good one"]:
+			if low.find(lw) != -1:
+				if npc_id == "wheeler":
+					return "*blinks earnestly without the faintest hint of a smile* Why, I don't see nothing comical about it, stranger—every word of it's solemn truth!"
+				elif npc_id == "twain":
+					return "*eyes twinkling* Against the assault of laughter, nothing can stand. What else is on your mind?"
+				return "Ha! Glad to give you a chuckle—this camp's full of characters if you keep asking around."
+
+	# 2. Pure short greetings ("hi", "hello", "howdy") — react naturally to live game state!
+	if words.size() <= 3:
+		var is_greet := false
+		for gw in ["hi", "hello", "hey", "howdy", "greetings", "morning", "evening", "afternoon"]:
+			if low == gw or low.begins_with(gw + " ") or low.begins_with(gw + ",") or low.begins_with(gw + "!"):
+				is_greet = true
+				break
+		if is_greet:
+			if GameState.contest_state == GameState.CONTEST_WON and npc_id != "smiley":
+				return "Well howdy, Champion of Calaveras County! Word already flew down Main Street that you bested Jim Smiley and Dan'l Webster for forty dollars! What can I do for you?"
+			match npc_id:
+				"twain": return "*nods warmly from the dim corner booth* Evening. Care to ask about the river, my newspapering days, or the folks in this saloon?"
+				"wheeler": return "Howdy, stranger! Pull that chair close to the stove—was you inquiring after somebody here in Angel's Camp?"
+				"smiley": return "Howdy, stranger! Step right up and look over my little lattice box—or say the word if you're itching for a wager!"
+				"hiram": return "Howdy, friend! Welcome to Calaveras General Store. Looking to buy supplies, check prices, or hear the latest camp talk?"
+				"parson": return "Good day to you, traveler! Come sit in the shade of the camp-meeting tent—what brings you to Angel's Camp?"
+				"gus": return "Howdy! Name your drink—coffee, cider, or sarsaparilla—or ask me anything about Angel's Camp!"
+				"pete": return "Howdy! Watch your boots by the creek bank. Ask me about the Big Flume, the trail east, or the folks down on Main Street!"
+				_: return "Howdy, stranger! Pull up a chair—what do you want to know about Angel's Camp?"
+
+	# 3. "How are you?" / "What are you doing?"
+	if low.find("how are you") != -1 or low.find("how ya doing") != -1 or low.find("how's it going") != -1 or low.find("what are you doing") != -1:
+		if GameState.contest_state == GameState.CONTEST_WON and npc_id == "smiley":
+			return "Still steaming over five pound of lead quail shot, if you must know! Can't believe you pulled that off right under my nose."
+		match npc_id:
+			"twain": return "*taps his pen against his open notebook* Doing splendidly—just puffing my corncob pipe, listening to Simon Wheeler hold court by the stove, and jotting down how real Americans talk."
+			"wheeler": return "Doing mighty fine and peaceful, stranger—just dozing nice and warm beside this iron stove, remembering old times from the winter of '49."
+			"smiley": return "Couldn't be livelier! Standing right here with Dan'l Webster in his lattice box, hoping a sport with forty dollars strolls past."
+			"hiram": return "Busy keeping my ledger straight and weighing gold dust on the assay scale! Always got time to chat or fetch something off the shelves."
+			"parson": return "Blessed and grateful, friend! My dear wife is fully recovered, and I'm preparing Sunday's sermon here beneath the canvas."
+			"gus": return "Keeping glasses wiped and the stove stoked! Quiet enough afternoon unless somebody gets Jim Smiley fired up outside."
+			"pete": return "Aching knees from crouching over this cold creek, yet still hoping for one decent nugget under the Big Flume!"
+			_: return "Nursing an empty pocket after losing another bet to Jim Smiley—otherwise fine as frog's hair!"
+
+	# 4. "Who are you?" / "What is your name?" (Twain's progressive bio handles "who are you?" so it unlocks his milestone!)
+	if npc_id != "twain" and (low.find("who are you") != -1 or low.find("your name") != -1 or low.find("introduce yourself") != -1):
+		match npc_id:
+			"wheeler": return "I'm Simon Wheeler, stranger—been warming this corner by the tavern stove longer than most folks remember."
+			"smiley": return "Jim Smiley's the name, friend—fastest man in Calaveras County to match any wager you care to put on the table!"
+			"hiram": return "Hiram Briggs, proprietor of Calaveras General Store & Assayer! Everything from cornmeal and gold pans to birdshot and teaspoons, fair prices guaranteed."
+			"parson": return "I am Parson Walker, circuit preacher here at the Angel's Camp meeting ground—and, if you ask Brother Smiley, the finest exhorter in the county."
+			"gus": return "Old Gus—barkeeper and owner of Angel's Tavern since the '49 rush. Nothing happens in camp without passing across my bar."
+			"pete": return "Folks call me Sluice-Box Pete. Been working this bend of Angels Creek since before they started building the Big Flume overhead."
+			_: return "Miner Jed—panning paydirt by day, losing poker hands and horse-bets to Jim Smiley by evening!"
+
+	# 5. Direct Twain-specific conversational questions (pipe, white suit, notebook)
+	if npc_id == "twain":
+		if low.find("white suit") != -1 or (low.find("why") != -1 and low.find("white") != -1):
+			return "*brushes a speck of Calaveras dust off his lapel* Every miner in camp wears flannel and faded denim—wearing spotless white is my little joke on respectability. Besides, it keeps a writer from blending into the furniture."
+		if low.find("pipe") != -1 or low.find("smoking") != -1 or low.find("tobacco") != -1:
+			return "*draws slowly on his corncob pipe* Plain Virginia leaf in a humble Missouri corncob pipe—costs two cents and tastes better than any fancy Eastern cigar. Helps me think while I listen to the camp."
+		if low.find("notebook") != -1 or low.find("writing") != -1 or low.find("scribbling") != -1:
+			return "*glances down at his ink-stained pages* Jotting down the exact cadence of Simon Wheeler's voice by the stove—plus sketches of a couple of river-town boys I knew back along the Mississippi. Ask me about my stories if you're curious!"
+
+	# 6. Old Gus serving drinks!
+	if npc_id == "gus" and (low.find("drink") != -1 or low.find("whiskey") != -1 or low.find("beer") != -1 or low.find("coffee") != -1 or low.find("sarsaparilla") != -1 or low.find("cider") != -1 or low.find("water") != -1 or low.find("pour") != -1):
+		return "*slides a cold foaming mug of sarsaparilla and a hot tin cup of camp coffee across the mahogany bar* On the house for a curious traveler! Drink up and ask me whatever you want to know about the folks in here or around Angel's Camp."
+
+	# 7. Spatial / "Where is ___?" directions with LIVE world-state awareness!
+	var asks_where := low.find("where") != -1 or low.find("how do i get") != -1 or low.find("how do i find") != -1 or low.find("directions") != -1 or low.find("find the") != -1 or low.find("looking for") != -1
+	if asks_where:
+		if low.find("store") != -1 or low.find("hiram") != -1 or low.find("grocer") != -1 or low.find("shop") != -1 or low.find("buy") != -1:
+			if npc_id == "hiram":
+				return "You're standing right inside Calaveras General Store! Click 'Browse Store' above—or just tell me what you'd like to buy."
+			return "Calaveras General Store is right on the north side of Main Street, just east of Angel's Tavern—look for the big signboard and Hiram Briggs behind the counter."
+		if low.find("tavern") != -1 or low.find("saloon") != -1 or low.find("bar") != -1 or low.find("wheeler") != -1 or low.find("simon") != -1 or low.find("gus") != -1:
+			if npc_id in ["wheeler", "gus", "jed", "twain"]:
+				return "You're right inside Angel's Tavern! Simon Wheeler sits dozing by the iron stove on the left, Old Gus tends the bar straight ahead, and there's a quiet gentleman in white over in the dim back-right corner booth."
+			return "Angel's Tavern is the big false-front saloon on the north side of Main Street—step right through the swinging batwing doors. Old Simon Wheeler is always dozing by the bar-room stove inside."
+		if low.find("twain") != -1 or low.find("stranger") != -1 or low.find("white suit") != -1 or low.find("clemens") != -1 or low.find("author") != -1:
+			if npc_id == "twain":
+				return "*smiles wryly* Sitting right across from you in the quietest corner of Angel's Tavern."
+			return "Look inside Angel's Tavern, past the poker table in the dim back-right corner booth—you'll spot a sharp-eyed gentleman in a spotless white suit smoking a corncob pipe."
+		if low.find("smiley") != -1 and low.find("leonidas") == -1:
+			if npc_id == "smiley":
+				return "Right here in front of you, stranger—ready for a bet anytime!"
+			if GameState.contest_state == GameState.CONTEST_FETCHING:
+				return "Just saw Jim Smiley hurrying east across the wooden creek bridge toward the frog pond to catch you a frog—he left his little lattice box sitting unguarded right on the crate outside the tavern!"
+			return "Jim Smiley's standing right outside on Main Street between Angel's Tavern and the General Store, beside his little wooden lattice box and the Town Notice Board."
+		if low.find("pond") != -1 or low.find("swamp") != -1 or low.find("pines") != -1 or low.find("aspen") != -1:
+			var extra_p := " Heard somebody cleared out all the sluggish mud-frogs out there, leaving one gleaming champion jumper!" if GameState.pond_cleared_for_champion else ""
+			return "Walk east down Main Street across the wooden footbridge over Angels Creek, then bear left up the shaded trail beneath the tall Sierra pines and golden aspens—the Frog Pond and its wooden dock are tucked right at the edge of town!" + extra_p
+		if low.find("parson") != -1 or low.find("walker") != -1 or low.find("church") != -1 or low.find("camp-meeting") != -1 or low.find("preacher") != -1:
+			if npc_id == "parson":
+				return "You've found my camp-meeting tent right here south of Main Street!"
+			return "Head straight south across Main Street past the boardwalk—you can't miss Parson Walker's peaked white canvas camp-meeting tent right beside Smiley's corral."
+		if low.find("corral") != -1 or low.find("horse") != -1 or low.find("nag") != -1 or low.find("mare") != -1 or low.find("cow") != -1 or low.find("andrew jackson") != -1:
+			return "Smiley's split-rail corral is just south of Main Street across from Angel's Tavern—you'll see his wheezing fifteen-minute nag, his yeller one-eyed cow, his rooster, and Andrew Jackson's little wooden marker beside the fence."
+		if low.find("flume") != -1 or low.find("creek") != -1 or low.find("pete") != -1:
+			return "Walk east along Main Street toward the wooden bridge over Angels Creek, then look north up the creek bank—you'll see the tall unfinished timber Big Flume pouring water down beside Sluice-Box Pete's sluice box."
+		if low.find("teaspoon") != -1 or low.find("spoon") != -1:
+			return "Hiram sells stamped tin teaspoons for $1 at the General Store—and Old Gus mentioned somebody left a spare tin teaspoon sitting right on the far right end of the bar counter inside Angel's Tavern!"
+		if low.find("am i") != -1 or low.find("this place") != -1 or low.find("town") != -1:
+			return "You're in Angel's Camp, Calaveras County, California—spring of 1850, right in the heart of Gold Rush country! On Main Street you've got Angel's Tavern and Calaveras General Store; south lies Smiley's Corral and Parson Walker's Camp-Meeting; east across Angels Creek are the Big Flume and the shaded Frog Pond."
+
+	# 8. "What year is it?" / "What should I do?" / Money / Contest status (helpful, NEVER spoils puzzle!)
+	if low.find("what year") != -1 or low.find("what date") != -1 or low.find("when is") != -1:
+		return "Spring of 1850, right here in Angel's Camp! Folks first poured into this ravine in the winter of '49—right before they started building that big wooden flume over Angels Creek."
+	if low.find("what should i do") != -1 or low.find("what do i do") != -1 or low.find("how do i win") != -1 or low.find("how do i play") != -1 or low.find("objective") != -1 or low.find("goal") != -1:
+		match npc_id:
+			"twain": return "*smiles dryly around his pipe* A wise traveler listens carefully to Simon Wheeler's yarn by the stove, explores every corner of Angel's Camp—from the General Store to the shaded pond past the creek—and remembers how a quiet stranger once outwitted a proud gambler."
+			"smiley": return "Easy! Look over Dan'l Webster in my lattice box, try a $5 warm-up on Side Wagers if you like, or see if you've got the nerve for a forty-dollar frog match!"
+			_: return "Take your time exploring Angel's Camp! Talk to Simon Wheeler and the quiet white-suited traveler inside Angel's Tavern, browse Hiram's General Store, check out Smiley's corral and Parson Walker's tent, and follow the trail east across the bridge to the Frog Pond."
+	if low.find("how much money") != -1 or low.find("my money") != -1 or low.find("my score") != -1 or low.find("my points") != -1:
+		return "You've got $%d in your pocket and %d scholar's points recorded in your Journal (press J anytime to view your full ledger)!" % [GameState.money, GameState.score]
+	if low.find("did i win") != -1 or (low.find("contest") != -1 and GameState.contest_state == GameState.CONTEST_WON):
+		if GameState.contest_state == GameState.CONTEST_WON:
+			return "You sure did—you walked off with Jim Smiley's forty dollars! Click '★ Victory Certificate' up top anytime, or keep exploring camp for extra literary points."
+		return "The big forty-dollar frog contest hasn't been won yet—Jim Smiley's waiting right out on Main Street with Dan'l Webster!"
+
+	# 9. True follow-ups ("why?", "tell me more", "what happened next?") stay locked onto the last topic!
+	if _is_followup_question(user_text):
+		var last_cid := String(last_chunk_by_npc.get(npc_id, ""))
+		if not last_cid.is_empty():
+			if not followup_used_by_npc.has(npc_id):
+				followup_used_by_npc[npc_id] = {}
+			var f_used: Dictionary = followup_used_by_npc[npc_id]
+			if not f_used.has(last_cid):
+				var lc := _find_chunk_by_id(last_cid)
+				var fup := String(lc.get("followup", ""))
+				if not fup.is_empty():
+					f_used[last_cid] = true
+					return fup
+		if npc_id == "twain":
+			for bio_id in ["bio_mississippi_childhood", "bio_virginia_city_journalist", "bio_tom_sawyer", "bio_huckleberry_finn", "bio_other_works"]:
+				var used_t: Dictionary = used_chunks_by_npc.get("twain", {})
+				if not used_t.has(bio_id):
+					var bc := _find_chunk_by_id(bio_id)
+					var rdict: Dictionary = bc.get("responses", {})
+					if rdict.has("twain"):
+						used_t[bio_id] = true
+						used_chunks_by_npc["twain"] = used_t
+						last_chunk_by_npc["twain"] = bio_id
+						for u in bc.get("unlocks", []):
+							GameState.unlock_achievement(String(u))
+						return String(rdict["twain"])
+
+	return ""
+
+func _extract_user_topic_phrase(user_text: String) -> String:
+	var toks := _tokenize(user_text, false)
+	if toks.is_empty():
+		return ""
+	var keep: Array = []
+	for i in range(mini(3, toks.size())):
+		keep.append(String(toks[i]))
+	return " ".join(keep)
+
+func _contextual_offtopic_reply(npc_id: String, user_text: String) -> String:
+	var topic := _extract_user_topic_phrase(user_text)
+	var topic_bit := (" about '%s'" % topic) if not topic.is_empty() else ""
+	match npc_id:
+		"twain":
+			return "*puffs his corncob pipe thoughtfully* Can't say I've got much wisdom%s, friend—at least not in 1850 Angel's Camp. Ask me instead about the Mississippi River, my newspapering in Virginia City, the books I'm writing, or the curious human nature inside this saloon." % topic_bit
+		"wheeler":
+			return "*scratches his bald head earnestly* Well now, stranger, I don't recollect nothing%s—ain't much folks round Angel's Camp talk about that. Now if you ask me about Jim Smiley, his fifteen-minute nag, Andrew Jackson, or Dan'l Webster, I can tell you plenty!" % topic_bit
+		"smiley":
+			return "Ha! Can't say I know much%s, stranger—unless you want to lay forty dollars on it! Ask me about my little lattice box, Dan'l Webster, my corral animals, or a $5 side wager." % topic_bit
+		"hiram":
+			return "Afraid I don't stock or hear much%s here in Calaveras County, friend! Ask me about my store goods and prices, the unclaimed letter on my counter, the white-suited traveler, or directions around camp." % topic_bit
+		"parson":
+			return "I confess I know little%s, traveler, out here in the Sierra foothills. Ask me instead about my congregation, Brother Smiley's wagers, Rev. Leonidas W. Smiley, or the quiet frog pond across the creek." % topic_bit
+		"gus":
+			return "Can't help you much%s across this bar, traveler—though I know plenty about Angel's Tavern, old Simon Wheeler, that white-suited gentleman in the corner booth, and where everything sits in town!" % topic_bit
+		"pete":
+			return "Never heard tell of nothing%s up here by Angels Creek, friend! Ask me about the unfinished Big Flume, the '49 rush, Jim Smiley, or the trail to the frog pond." % topic_bit
+		_:
+			return "Beats me%s, stranger—I'm just a Calaveras miner! Ask me about Jim Smiley's animals, the tavern regulars, or the frog pond across the bridge." % topic_bit
 
 func _compose_local_reply(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> String:
 	if not used_chunks_by_npc.has(npc_id):
 		used_chunks_by_npc[npc_id] = {}
+	if not followup_used_by_npc.has(npc_id):
+		followup_used_by_npc[npc_id] = {}
 	var used: Dictionary = used_chunks_by_npc[npc_id]
+	var f_used: Dictionary = followup_used_by_npc[npc_id]
 
-	# 1. If a progressive Twain chunk was explicitly chosen, use it!
+	# 1. Check direct contextual intents first (follow-ups, greetings, directions, prices, live world state, identity)
+	var intent_reply := _answer_contextual_intent(npc_id, user_text)
+	if not intent_reply.is_empty():
+		return intent_reply
+
+	# 2. If a progressive Twain chunk was explicitly chosen, use it (or its followup if already spoken!)
 	if not forced_id.is_empty():
 		var fc := _find_chunk_by_id(forced_id)
 		var resps: Dictionary = fc.get("responses", {})
 		if resps.has(npc_id):
+			last_chunk_by_npc[npc_id] = forced_id
+			if used.has(forced_id) and not f_used.has(forced_id) and not String(fc.get("followup", "")).is_empty():
+				f_used[forced_id] = true
+				return String(fc.get("followup", ""))
 			used[forced_id] = true
 			return String(resps[npc_id])
 
-	# 2. If user asked a general "tell me more / any clues / what else?" question, rotate fresh useful lore!
-	if _is_broad_ask_for_more(user_text) and (retrieved.is_empty() or float(retrieved[0]["score"]) < 4.2):
-		return _next_rotating_lore(npc_id)
-
-	# 3. Prefer a strong retrieved chunk that this NPC hasn't already spoken!
+	# 3. Prefer a matching RAG chunk that this NPC hasn't already spoken!
 	for item in retrieved:
+		var score: float = float(item["score"])
+		if score < 1.1:
+			continue
 		var c: Dictionary = item["chunk"]
 		var cid := String(c.get("id", ""))
 		var resps: Dictionary = c.get("responses", {})
 		if resps.has(npc_id) and not used.has(cid):
 			used[cid] = true
+			last_chunk_by_npc[npc_id] = cid
 			return String(resps[npc_id])
 
-	# 4. If user specifically re-asked about a chunk they already heard (high match score), answer it again OR share fresh lore!
-	if retrieved.size() > 0 and float(retrieved[0]["score"]) >= 4.5:
-		var c0: Dictionary = retrieved[0]["chunk"]
-		var resps0: Dictionary = c0.get("responses", {})
-		if resps0.has(npc_id):
-			return String(resps0[npc_id])
+	# 4. If the player asked again about a matched topic, give its deeper followup elaboration instead of repeating or jumping scripts!
+	for item2 in retrieved:
+		var score2: float = float(item2["score"])
+		if score2 < 1.4:
+			continue
+		var c2: Dictionary = item2["chunk"]
+		var cid2 := String(c2.get("id", ""))
+		var resps2: Dictionary = c2.get("responses", {})
+		if resps2.has(npc_id):
+			last_chunk_by_npc[npc_id] = cid2
+			var fup2 := String(c2.get("followup", ""))
+			if not fup2.is_empty() and not f_used.has(cid2):
+				f_used[cid2] = true
+				return fup2
+			return String(resps2[npc_id])
 
-	# 5. Otherwise, rotate through this NPC's rich deck of camp gossip, landmarks, and subtle clues—NEVER repeating the same generic sentence!
-	return _next_rotating_lore(npc_id)
+	# 5. If another NPC's chunk strongly matched (>= 2.5), synthesize a grounded in-character answer from the chunk's followup/text!
+	if retrieved.size() > 0 and float(retrieved[0]["score"]) >= 2.5:
+		var top_c: Dictionary = retrieved[0]["chunk"]
+		var top_id := String(top_c.get("id", ""))
+		last_chunk_by_npc[npc_id] = top_id
+		var top_fup := String(top_c.get("followup", ""))
+		if not top_fup.is_empty():
+			return top_fup
+		return String(top_c.get("text", ""))
+
+	# 6. Only rotate camp lore when the player actually asked an open-ended gossip/news/story prompt!
+	if _is_pure_open_prompt(user_text):
+		return _next_rotating_lore(npc_id)
+
+	# 7. Otherwise, genuinely acknowledge the player's specific topic in character instead of dumping an unrelated script!
+	return _contextual_offtopic_reply(npc_id, user_text)
 
 func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> Dictionary:
 	var persona: Dictionary = NPC_PERSONAS.get(npc_id, {"name": npc_id, "role": "Townsperson", "voice": "1850s Gold Rush local"})
