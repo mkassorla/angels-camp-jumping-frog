@@ -139,7 +139,10 @@ var best_frog_catch: int = 0
 var total_frogs_caught: int = 0
 
 # Hybrid RAG & App Settings (persisted locally to user://settings.cfg)
-var rag_mode: String = "local" # "local", "ollama", "gemini"
+# Set DEFAULT_PROXY_URL once your Cloudflare Worker is deployed so all students get live AI automatically!
+const DEFAULT_PROXY_URL := ""
+var rag_mode: String = "proxy" if not DEFAULT_PROXY_URL.is_empty() else "local" # "proxy", "local", "ollama", "gemini"
+var proxy_url: String = DEFAULT_PROXY_URL
 var ollama_url: String = "http://localhost:11434/api/chat"
 var ollama_model: String = "llama3.2"
 var gemini_api_key: String = ""
@@ -280,6 +283,7 @@ func get_max_possible_score() -> int:
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("rag", "mode", rag_mode)
+	cfg.set_value("rag", "proxy_url", proxy_url)
 	cfg.set_value("rag", "ollama_url", ollama_url)
 	cfg.set_value("rag", "ollama_model", ollama_model)
 	cfg.set_value("rag", "gemini_api_key", gemini_api_key)
@@ -290,11 +294,18 @@ func save_settings() -> void:
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
+	var default_mode := "proxy" if not DEFAULT_PROXY_URL.is_empty() else "local"
 	if cfg.load("user://settings.cfg") == OK:
-		rag_mode = String(cfg.get_value("rag", "mode", "local"))
+		rag_mode = String(cfg.get_value("rag", "mode", default_mode))
+		proxy_url = String(cfg.get_value("rag", "proxy_url", DEFAULT_PROXY_URL))
+		if proxy_url.is_empty() and not DEFAULT_PROXY_URL.is_empty():
+			proxy_url = DEFAULT_PROXY_URL
 		ollama_url = String(cfg.get_value("rag", "ollama_url", "http://localhost:11434/api/chat"))
 		ollama_model = String(cfg.get_value("rag", "ollama_model", "llama3.2"))
 		gemini_api_key = String(cfg.get_value("rag", "gemini_api_key", ""))
 		gemini_model = String(cfg.get_value("rag", "gemini_model", "gemini-2.5-flash"))
 		show_rag_inspector = bool(cfg.get_value("rag", "show_inspector", false))
 		audio_muted = bool(cfg.get_value("audio", "muted", false))
+	else:
+		rag_mode = default_mode
+		proxy_url = DEFAULT_PROXY_URL

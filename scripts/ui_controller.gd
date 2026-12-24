@@ -52,6 +52,7 @@ var _journal_text: RichTextLabel
 
 var _settings_panel: PanelContainer
 var _mode_option: OptionButton
+var _proxy_url_edit: LineEdit
 var _ollama_url_edit: LineEdit
 var _ollama_model_edit: LineEdit
 var _gemini_key_edit: LineEdit
@@ -590,10 +591,10 @@ func _build_settings_modal() -> void:
 	_settings_panel.anchor_right = 0.5
 	_settings_panel.anchor_top = 0.5
 	_settings_panel.anchor_bottom = 0.5
-	_settings_panel.offset_left = -340
-	_settings_panel.offset_right = 340
-	_settings_panel.offset_top = -245
-	_settings_panel.offset_bottom = 245
+	_settings_panel.offset_left = -355
+	_settings_panel.offset_right = 355
+	_settings_panel.offset_top = -275
+	_settings_panel.offset_bottom = 275
 	_settings_panel.visible = false
 	_settings_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.15, 0.12, 0.09, 0.98), Color(0.78, 0.60, 0.30), 10))
 	add_child(_settings_panel)
@@ -630,7 +631,15 @@ func _build_settings_modal() -> void:
 	_mode_option.add_item("Local Offline RAG (Free, Zero API Cost)", 0)
 	_mode_option.add_item("Local Ollama LLM + RAG (Free Desktop)", 1)
 	_mode_option.add_item("Google Gemini API + RAG (Bring Own Key)", 2)
+	_mode_option.add_item("Class Cloudflare AI Proxy (Automatic Gemini)", 3)
 	vbox.add_child(_mode_option)
+
+	var px_lbl := Label.new()
+	px_lbl.text = "Cloudflare Worker Proxy URL (for Automatic Class AI):"
+	vbox.add_child(px_lbl)
+	_proxy_url_edit = LineEdit.new()
+	_proxy_url_edit.placeholder_text = "https://angels-camp-ai.<your-name>.workers.dev"
+	vbox.add_child(_proxy_url_edit)
 
 	var ol_lbl := Label.new()
 	ol_lbl.text = "Ollama Endpoint URL & Model:"
@@ -1259,6 +1268,8 @@ func open_settings() -> void:
 		"local": _mode_option.selected = 0
 		"ollama": _mode_option.selected = 1
 		"gemini": _mode_option.selected = 2
+		"proxy": _mode_option.selected = 3
+	_proxy_url_edit.text = GameState.proxy_url
 	_ollama_url_edit.text = GameState.ollama_url
 	_ollama_model_edit.text = GameState.ollama_model
 	_gemini_key_edit.text = GameState.gemini_api_key
@@ -1270,16 +1281,20 @@ func open_settings() -> void:
 
 func _save_settings_from_ui() -> void:
 	var prev_key := GameState.gemini_api_key.strip_edges()
+	var prev_proxy := GameState.proxy_url.strip_edges()
 	match _mode_option.selected:
 		0: GameState.rag_mode = "local"
 		1: GameState.rag_mode = "ollama"
 		2: GameState.rag_mode = "gemini"
+		3: GameState.rag_mode = "proxy"
+	GameState.proxy_url = _proxy_url_edit.text.strip_edges()
 	GameState.ollama_url = _ollama_url_edit.text.strip_edges()
 	GameState.ollama_model = _ollama_model_edit.text.strip_edges()
 	GameState.gemini_api_key = _gemini_key_edit.text.strip_edges()
 	GameState.gemini_model = _gemini_model_edit.text.strip_edges()
-	# If the user just pasted a brand-new Gemini API key and forgot to change the dropdown from Local, switch to Gemini automatically!
-	if prev_key.is_empty() and not GameState.gemini_api_key.is_empty() and GameState.rag_mode == "local":
+	if prev_proxy.is_empty() and not GameState.proxy_url.is_empty() and GameState.rag_mode == "local":
+		GameState.rag_mode = "proxy"
+	elif prev_key.is_empty() and not GameState.gemini_api_key.is_empty() and GameState.rag_mode == "local":
 		GameState.rag_mode = "gemini"
 	GameState.show_rag_inspector = _inspector_check.button_pressed
 	GameState.audio_muted = _mute_check.button_pressed
@@ -1544,6 +1559,8 @@ func _run_side_wager(kind: String, choice: String) -> void:
 
 func _get_mode_label() -> String:
 	match GameState.rag_mode:
+		"proxy":
+			return "Gemini RAG (Class AI)" if not GameState.proxy_url.is_empty() else "Local Offline RAG (No Proxy)"
 		"ollama": return "Ollama RAG (%s)" % GameState.ollama_model
 		"gemini":
 			return "Gemini RAG" if not GameState.gemini_api_key.is_empty() else "Local Offline RAG (No Key)"

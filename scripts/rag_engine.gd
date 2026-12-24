@@ -410,7 +410,9 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 	_evaluate_knowledge_triggers(npc_id, trimmed, retrieved, forced_twain_chunk_id)
 
 	# 4. Route to chosen Hybrid RAG backend
-	if GameState.rag_mode == "ollama":
+	if GameState.rag_mode == "proxy" and not GameState.proxy_url.strip_edges().is_empty():
+		_call_gemini(npc_id, trimmed, retrieved, forced_twain_chunk_id, GameState.proxy_url.strip_edges())
+	elif GameState.rag_mode == "ollama":
 		_call_ollama(npc_id, trimmed, retrieved, forced_twain_chunk_id)
 	elif GameState.rag_mode == "gemini" and not GameState.gemini_api_key.strip_edges().is_empty():
 		_call_gemini(npc_id, trimmed, retrieved, forced_twain_chunk_id)
@@ -495,6 +497,8 @@ func _check_smiley_gameplay_triggers(user_text: String) -> String:
 	return ""
 
 func _is_llm_active() -> bool:
+	if GameState.rag_mode == "proxy" and not GameState.proxy_url.strip_edges().is_empty():
+		return true
 	if GameState.rag_mode == "ollama":
 		return true
 	if GameState.rag_mode == "gemini" and not GameState.gemini_api_key.strip_edges().is_empty():
@@ -1008,18 +1012,39 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 		GameState.money, GameState.contest_state, str(GameState.pond_cleared_for_champion)
 	]
 
+	var world_overview := (
+		"ANGEL'S CAMP (Spring 1850, Calaveras County, CA — Sierra Nevada Gold Rush): "
+		+ "Main Street has Angel's Tavern (Simon Wheeler by the stove, Old Gus behind the bar with a spare tin teaspoon on the right end, Miner Jed at cards, and a quiet white-suited stranger smoking a corncob pipe in the dim corner booth), "
+		+ "Jim Smiley outside beside his little wooden lattice box holding his educated frog Dan'l Webster, "
+		+ "Calaveras General Store (Hiram Briggs sells cornmeal $3, gold pan $4, compass $5, tobacco $2, quail shot $2, candle $1, teaspoon $1, and holds an unclaimed letter to Rev. Leonidas W. Smiley). "
+		+ "South of Main Street: Smiley's Corral (fifteen-minute nag, yeller one-eyed cow with a short banana-shaped stump tail, rooster, two fence birds, Andrew Jackson's wooden memorial) and Parson Walker's camp-meeting tent. "
+		+ "East across the Angels Creek footbridge: the unfinished Big Flume (Sluice-Box Pete) and the shaded Frog Pond beneath tall pines and trembling golden aspens."
+	)
+	var twain_guidance := ""
+	if npc_id == "twain":
+		twain_guidance = (
+			"\nSPECIAL CHARACTER FACTS (share naturally ONLY when relevant to what the player asks—never dump all four at once!): "
+			+ "Your real name is Samuel Langhorne Clemens ('Mark Twain' = two fathoms / twelve feet deep in Mississippi steamboat slang). "
+			+ "Four key milestones the player can uncover through natural conversation: "
+			+ "(1) childhood along the Mississippi River in Hannibal, Missouri, "
+			+ "(2) failing at silver mining and working as a journalist in Virginia City, Nevada (Territorial Enterprise), "
+			+ "(3) your story about Tom Sawyer (whitewashing Aunt Polly's fence), "
+			+ "(4) your book Adventures of Huckleberry Finn (Huck, Jim, 'sivilization', slavery & moral conscience)."
+		)
+
 	var system_prompt := (
 		"You are roleplaying as %s (%s) in 1850 Gold-Rush Angel's Camp, Calaveras County, California, inside an educational game based on Mark Twain's 'The Celebrated Jumping Frog of Calaveras County'.\n"
 		+ "Your appearance & surroundings: %s\n"
 		+ "Voice & style: %s\n"
+		+ "Town geography & facts: %s%s\n"
 		+ "Live game state: %s\n"
 		+ "CRITICAL GAMEPLAY RULES:\n"
-		+ "1. ALWAYS directly, warmly, and creatively answer whatever the player actually asked (in 2 to 4 vivid, in-character sentences). Never dodge or ignore their question!\n"
-		+ "2. Use the retrieved context below for exact Mark Twain story, biography, and literary facts; for everyday camp-life questions (clothing, weather, food, feelings, surroundings, opinions), improvise naturally in character as an 1850s California Sierra foothill resident.\n"
-		+ "3. NEVER give away the unprompted story puzzle! Do NOT tell the student to ask Smiley for a frog, and do NOT tell them to feed quail shot to Dan'l Webster.\n"
-		+ "4. You MAY share atmospheric camp gossip about the quiet white-suited stranger in Angel's Tavern, the shaded frog pond east across Angels Creek, Simon Wheeler, and Jim Smiley's animals.\n\n"
+		+ "1. ALWAYS directly, warmly, and vividly answer whatever the player actually asked (in 2 to 4 natural, in-character sentences). Never ignore or dodge their question!\n"
+		+ "2. Ground story, biography, and literary details in the retrieved context and facts above; improvise naturally in character for everyday questions about life, food, weather, clothes, or opinions.\n"
+		+ "3. NEVER spoil or hint at the unprompted story puzzle! Do NOT tell the student to ask Smiley for a frog, and do NOT tell them to feed quail shot to Dan'l Webster.\n"
+		+ "4. Stay fully immersed in 1850 California—witty, lively, and human.\n\n"
 		+ "RETRIEVED KNOWLEDGE CONTEXT:\n%s"
-	) % [String(persona["name"]), String(persona["role"]), appearance, String(persona["voice"]), live_state, context_block]
+	) % [String(persona["name"]), String(persona["role"]), appearance, String(persona["voice"]), world_overview, twain_guidance, live_state, context_block]
 
 	var history: Array = conversation_history.get(npc_id, [])
 	var recent_slice: Array = history.slice(maxi(0, history.size() - 8), history.size())
@@ -1055,7 +1080,7 @@ func _call_ollama(npc_id: String, user_text: String, retrieved: Array, forced_id
 	if err != OK:
 		_fallback_to_local("Ollama unavailable — using Local RAG")
 
-func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id: String) -> void:
+func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id: String, proxy_override: String = "") -> void:
 	if _http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
 		_http.cancel_request()
 	var prompt_data := _build_llm_prompt(npc_id, user_text, retrieved, forced_id)
@@ -1080,10 +1105,10 @@ func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id
 			"parts": [{"text": user_text}]
 		})
 	var gen_cfg: Dictionary = {
-		"temperature": 0.75,
-		"maxOutputTokens": 500
+		"temperature": 0.78,
+		"maxOutputTokens": 450
 	}
-	if GameState.gemini_model.find("2.5") != -1:
+	if GameState.gemini_model.find("2.5") != -1 or not proxy_override.is_empty():
 		gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
 	var payload := {
 		"system_instruction": {
@@ -1092,12 +1117,14 @@ func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id
 		"contents": contents,
 		"generationConfig": gen_cfg
 	}
-	var url := "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s" % [
-		GameState.gemini_model.strip_edges(),
-		GameState.gemini_api_key.strip_edges()
-	]
+	var url := proxy_override
+	if url.is_empty():
+		url = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s" % [
+			GameState.gemini_model.strip_edges(),
+			GameState.gemini_api_key.strip_edges()
+		]
 	_pending_request = {
-		"provider": "gemini",
+		"provider": "proxy" if not proxy_override.is_empty() else "gemini",
 		"npc_id": npc_id,
 		"user_text": user_text,
 		"retrieved": retrieved,
@@ -1105,7 +1132,7 @@ func _call_gemini(npc_id: String, user_text: String, retrieved: Array, forced_id
 	}
 	var err := _http.request(url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
 	if err != OK:
-		_fallback_to_local("Gemini request failed — using Local RAG")
+		_fallback_to_local("AI request failed — using Local RAG")
 
 func _on_http_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if _pending_request.is_empty():
@@ -1134,7 +1161,7 @@ func _on_http_completed(result: int, response_code: int, _headers: PackedStringA
 		var msg: Variant = parsed.get("message", {})
 		if msg is Dictionary:
 			reply_text = String(msg.get("content", "")).strip_edges()
-	elif req["provider"] == "gemini":
+	elif req["provider"] == "gemini" or req["provider"] == "proxy":
 		var cands: Variant = parsed.get("candidates", [])
 		if cands is Array and cands.size() > 0:
 			var content: Variant = cands[0].get("content", {})
