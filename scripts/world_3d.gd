@@ -26,6 +26,7 @@ var _rooster_root: Node3D
 var _tomcat_root: Node3D
 var _fence_birds: Array = []
 var _straddle_bug: Node3D
+var _wagon_bug: Node3D
 var _flume_splash: MeshInstance3D
 var _rocking_chair: Node3D
 var _dog_homage_note: Node3D
@@ -591,13 +592,14 @@ func _build_corral_and_camp() -> void:
 	c.add_child(b2)
 	_fence_birds = [b1, b2]
 
-	# A determined little straddle-bug scuttling south down the trail toward Mexico!
+	# Smiley's straddle-bug (hidden while lost in the covered wagon; scuttles proudly again once returned!)
 	_straddle_bug = Node3D.new()
 	_straddle_bug.position = Vector3(-1.4, 0.08, 9.5)
 	_add_sphere(_straddle_bug, 0.10, Vector3.ZERO, _mats["iron"], Vector3(0.85, 0.55, 1.35))
 	for sx in [-1.0, 1.0]:
 		for sz in [-0.07, 0.0, 0.07]:
 			_add_box(_straddle_bug, Vector3(0.14, 0.02, 0.02), Vector3(sx * 0.11, -0.02, sz), _mats["iron"])
+	_straddle_bug.visible = false
 	c.add_child(_straddle_bug)
 
 	# Andrew Jackson's doghouse, wooden memorial cross & hidden parchment homage note (appears once posted!)
@@ -830,8 +832,12 @@ func _build_main_street_props() -> void:
 	_add_box(self, Vector3(0.22, 2.5, 0.22), nb + Vector3(1.05, 1.25, 0), _mats["wood_dark"], true)
 	_add_box(self, Vector3(2.4, 1.38, 0.16), nb + Vector3(0, 1.65, 0), _mats["wood"])
 	_add_box(self, Vector3(2.65, 0.18, 0.65), nb + Vector3(0, 2.52, 0.05), _mats["roof"], false, 0.0, 0.22)
-	_add_box(self, Vector3(0.62, 0.78, 0.05), nb + Vector3(-0.52, 1.70, 0.10), _mats["paper"])
-	_add_box(self, Vector3(0.62, 0.65, 0.05), nb + Vector3(0.46, 1.65, 0.10), _mats["paper"])
+	_add_box(self, Vector3(0.62, 0.78, 0.05), nb + Vector3(-0.62, 1.70, 0.10), _mats["paper"])
+	_add_box(self, Vector3(0.56, 0.65, 0.05), nb + Vector3(0.04, 1.65, 0.10), _mats["paper"])
+	# Bright parchment "LOST: $5" poster pinned prominently on the right side of the Town Notice Board!
+	_add_box(self, Vector3(0.62, 0.74, 0.06), nb + Vector3(0.68, 1.68, 0.11), _mat("lost_poster", Color(0.98, 0.88, 0.52), 0.86))
+	_add_cyl(self, 0.035, 0.035, 0.04, nb + Vector3(0.68, 1.98, 0.14), _mats["cloth_red"], false, Vector3(PI * 0.5, 0, 0))
+	_add_sign(self, "LOST!\n$5", nb + Vector3(0.68, 1.68, 0.16), 0.0, 0.0042, Color(0.58, 0.10, 0.08))
 	_add_sign(self, "TOWN NOTICES", nb + Vector3(0, 2.82, 0.14), 0.0, 0.008)
 
 	# Wooden Crate + Jim Smiley's Little Lattice Box (with sculpted Dan'l Webster inside!)
@@ -875,6 +881,16 @@ func _build_covered_wagon() -> void:
 	_add_box(wg, Vector3(4.2, 0.95, 1.9), Vector3(0, 1.25, 0), _mats["wood"], true)
 	# Arched canvas wagon cover
 	_add_cyl(wg, 1.05, 1.05, 4.1, Vector3(0, 2.25, 0), _mats["canvas"], false, Vector3(0, 0, PI * 0.5))
+	# Cozy folded wool blanket & sleeping lost straddle-bug curled up inside the back of the wagon!
+	_add_box(wg, Vector3(0.95, 0.08, 0.85), Vector3(1.55, 1.76, 0.0), _mats["cloth_red"])
+	_wagon_bug = Node3D.new()
+	_wagon_bug.position = Vector3(1.55, 1.86, 0.0)
+	_add_sphere(_wagon_bug, 0.12, Vector3.ZERO, _mats["iron"], Vector3(0.90, 0.58, 1.35))
+	for sx in [-1.0, 1.0]:
+		for sz in [-0.08, 0.0, 0.08]:
+			_add_box(_wagon_bug, Vector3(0.14, 0.02, 0.02), Vector3(sx * 0.12, -0.02, sz), _mats["iron"])
+	MeshBatcher.merge_into_single(_wagon_bug, [], "WagonBugMesh")
+	wg.add_child(_wagon_bug)
 	# Spoked wooden wagon wheels
 	for wx in [-1.45, 1.45]:
 		for wz in [-1.05, 1.05]:
@@ -926,7 +942,7 @@ func _batch_static_geometry() -> void:
 	for n in [
 		_tavern_roof, _store_roof, _bar_teaspoon_mesh, _danl_root,
 		_nag_root, _cow_root, _rooster_root, _tomcat_root,
-		_straddle_bug, _flume_splash, _rocking_chair, _dog_homage_note
+		_straddle_bug, _wagon_bug, _flume_splash, _rocking_chair, _dog_homage_note
 	]:
 		if n != null:
 			dynamic_excludes.append(n)
@@ -1049,5 +1065,12 @@ func _process(delta: float) -> void:
 		var b: Node3D = _fence_birds[bi]
 		b.position.y = 1.18 + maxf(0.0, sin(_time * 3.2 + float(bi) * 2.1)) * 0.14
 	if _straddle_bug:
-		_straddle_bug.position.z = 8.5 + fmod(_time * 0.45, 11.0)
-		_straddle_bug.position.x = -1.4 + sin(_time * 3.5) * 0.18
+		_straddle_bug.visible = (GameState.bug_quest_state == "returned")
+		if _straddle_bug.visible:
+			_straddle_bug.position.z = 8.5 + fmod(_time * 0.45, 11.0)
+			_straddle_bug.position.x = -1.4 + sin(_time * 3.5) * 0.18
+	if _wagon_bug:
+		_wagon_bug.visible = (GameState.bug_quest_state == "lost")
+		if _wagon_bug.visible:
+			var breath := 1.0 + sin(_time * 2.2) * 0.07
+			_wagon_bug.scale = Vector3(breath, 1.0 / breath, breath)

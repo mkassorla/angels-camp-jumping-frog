@@ -78,6 +78,7 @@ func _register_hotspots() -> void:
 		{"id": "nag_corral", "pos": Vector3(-17.0, 0.0, 11.4), "radius": 4.2, "prompt": "[E] Look into Smiley's Corral"},
 		{"id": "yellow_cow", "pos": Vector3(-8.2, 0.0, 21.5), "radius": 4.2, "prompt": "[E] Inspect Yeller One-Eyed Cow"},
 		{"id": "pup_memorial", "pos": Vector3(-5.0, 0.0, 23.0), "radius": 4.2, "prompt": "[E] Inspect Andrew Jackson's Doghouse"},
+		{"id": "covered_wagon", "pos": Vector3(-28.5, 0.0, 7.6), "radius": 4.5, "prompt": "[E] Peek Inside Covered Wagon"},
 		{"id": "pond_view", "pos": Vector3(39.4, 0.0, -15.6), "radius": 4.5, "prompt": "[E] Go Frog-Catching at the Pond Dock"}
 	]
 
@@ -278,12 +279,36 @@ func _trigger_hotspot(hid: String) -> void:
 		"notice_board":
 			ui.open_info(
 				"Angel's Camp Town Notice Board — Spring 1850",
-				"[b]CALAVERAS COUNTY BROADSIDES[/b]\n\n"
+				"[b][color=#ffd966]★ LOST: ONE PRIZE STRADDLE-BUG — $5 REWARD! ★[/color][/b]\n"
+				+ "[i]\"My champion straddle-bug wandered off somewhere around Angel's Camp before we could settle where he was bound! Safe return to [b]Jim Smiley[/b] pays FIVE DOLLARS CASH on the spot!\"[/i]\n\n"
+				+ "[b]CALAVERAS COUNTY BROADSIDES[/b]\n"
 				+ "• [b]SUNDAY CAMP-MEETING:[/b] South of Main Street. Parson Walker preaching—his wife is recovering nicely by Providence!\n"
 				+ "• [b]BIG FLUME CONSTRUCTION:[/b] Timber crew needed along Angels Creek to finish the water flume.\n"
 				+ "• [b]CALAVERAS GENERAL STORE:[/b] Fresh cornmeal, gold pans, birdshot, candles, and camp tools now stocked by Hiram Briggs.\n"
 				+ "• [b]STAGECOACH SCHEDULE:[/b] Weekly coaches from Sonora and Mokelumne Hill—weather and mud permitting."
 			)
+		"covered_wagon":
+			if GameState.bug_quest_state == "lost":
+				GameState.bug_quest_state = "carrying"
+				GameState.add_item("straddle_bug", 1)
+				GameState.unlock_achievement("egg_found_bug")
+				if audio_mgr: audio_mgr.play_points()
+				ui.open_info(
+					"Inside the Covered Wagon — A Stowaway!",
+					"You lift the dusty canvas flap of the prairie schooner wagon and peer inside—and there, curled up fast asleep on a folded red wool blanket, is [b]Jim Smiley's missing straddle-bug[/b]!\n\n"
+					+ "Looks like he wasn't headed for Mexico after all—just sneaking a cozy afternoon nap out of the Sierra sun.\n\n"
+					+ "You gently scoop the [color=#ffd966]Sleeping Straddle-Bug[/color] into your satchel. Return him to [b]Jim Smiley[/b] on Main Street for your [color=#9be894]$5 reward[/color]!"
+				)
+			elif GameState.bug_quest_state == "carrying":
+				ui.open_info(
+					"Inside the Covered Wagon",
+					"Only dusty flour sacks, coiled rope, and the folded red wool blanket remain—Jim Smiley's sleeping straddle-bug is safely tucked inside your satchel!"
+				)
+			else:
+				ui.open_info(
+					"Prairie Schooner Covered Wagon",
+					"A sturdy Gold-Rush freight wagon parked along the south edge of Main Street, stocked with canvas tarps, tools, and blankets for the Sonora trail."
+				)
 		"nag_corral":
 			ui.open_info(
 				"Smiley's Corral — The Fifteen-Minute Nag & Fence Birds",

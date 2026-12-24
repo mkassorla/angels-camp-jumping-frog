@@ -1077,6 +1077,9 @@ func open_dialogue(npc_id: String, npc_name: String, greeting: String) -> void:
 	elif npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
 		_dlg_extra_btn.text = "Start Jumping Contest!"
 		_dlg_extra_btn.visible = true
+	elif npc_id == "smiley" and GameState.bug_quest_state == "carrying":
+		_dlg_extra_btn.text = "Return Straddle-Bug (+$5)"
+		_dlg_extra_btn.visible = true
 
 	_dialogue_panel.visible = true
 	_sync_modal_state()
@@ -1135,6 +1138,10 @@ func _on_dlg_extra_pressed() -> void:
 	elif _active_npc_id == "smiley" and GameState.contest_state == GameState.CONTEST_READY:
 		close_all_modals()
 		start_contest_requested.emit()
+	elif _active_npc_id == "smiley" and GameState.bug_quest_state == "carrying":
+		_dlg_extra_btn.visible = false
+		_dlg_log.append_text("[color=#a6d8ff][b]You:[/b][/color] Look who I found sleeping inside the covered wagon—your lost straddle-bug!\n")
+		dialogue_submitted.emit("smiley", "I found your lost straddle-bug sleeping in the covered wagon and brought him back!")
 
 func open_store() -> void:
 	close_all_modals()
@@ -1428,7 +1435,7 @@ func open_victory_certificate() -> void:
 		if GameState.unlocked_achievements.has(k):
 			twain_count += 1
 	var side_count := 0
-	for k2 in ["wager_nag_won", "wager_bug_won", "wager_birds_played", "quest_dog_homage_posted", "quest_dog_homage_complete", "mystery_leonidas_parson", "mystery_leonidas_ledger", "mystery_leonidas_smiley", "mystery_leonidas_solved"]:
+	for k2 in ["wager_nag_won", "wager_bug_won", "wager_birds_played", "quest_dog_homage_posted", "quest_dog_homage_complete", "egg_found_bug", "egg_returned_bug", "mystery_leonidas_parson", "mystery_leonidas_ledger", "mystery_leonidas_smiley", "mystery_leonidas_solved"]:
 		if GameState.unlocked_achievements.has(k2):
 			side_count += 1
 
@@ -1450,7 +1457,7 @@ func open_victory_certificate() -> void:
 		+ "[b][color=#f2c96b]EXPLORATION PROGRESS[/color][/b]\n"
 		+ "  • Landmarks Discovered: %d / 6\n"
 		+ "  • Stranger in White Milestones: %d / 4\n"
-		+ "  • Side-Wagers & Quests: %d / 9\n\n"
+		+ "  • Side-Wagers & Quests: %d / 11\n\n"
 		+ "[i][color=#c9bfa8]You can keep exploring Angel's Camp to raise your score even higher—click '★ Victory Certificate' in the top bar anytime to reopen this certificate![/color][/i]"
 	) % [
 		GameState.score, max_pts, rank, GameState.money,

@@ -86,6 +86,12 @@ const ITEMS: Dictionary = {
 		"desc": "A heartfelt eulogy scribbled in rough pencil on brown camp paper by Sluice-Box Pete honoring Jim Smiley's brave little bull-pup—ready to post on Andrew Jackson's doghouse.",
 		"price": 0,
 		"sellable": false
+	},
+	"straddle_bug": {
+		"name": "Sleeping Straddle-Bug",
+		"desc": "Jim Smiley's missing straddle-bug, found curled up fast asleep inside the covered wagon—worth a $5 reward if returned safe and sound!",
+		"price": 0,
+		"sellable": false
 	}
 }
 
@@ -111,6 +117,8 @@ const ACHIEVEMENTS: Dictionary = {
 	# Side-Quest: Homage to Andrew Jackson
 	"quest_dog_homage_posted": {"points": 100, "category": "Camp Side-Quests", "label": "Posted Sluice-Box Pete's hand-written homage on Andrew Jackson's doghouse"},
 	"quest_dog_homage_complete": {"points": 150, "category": "Camp Side-Quests", "label": "Returned to Sluice-Box Pete by the Big Flume and learned the secret of the hidden cabin in the pines"},
+	"egg_found_bug": {"points": 75, "category": "Camp Side-Quests", "label": "Found Jim Smiley's lost straddle-bug curled up asleep inside the covered wagon"},
+	"egg_returned_bug": {"points": 125, "category": "Camp Side-Quests", "label": "Returned the lost straddle-bug safely to Jim Smiley and collected the $5 reward"},
 
 	# Mark Twain Easter Egg (4 required triggers + completion bonus)
 	"twain_mississippi": {"points": 150, "category": "The Stranger in White", "label": "Uncovered the Stranger's childhood along the Mississippi River"},
@@ -145,6 +153,7 @@ var unlocked_achievements: Dictionary = {}
 var discovered_locations: Dictionary = {"main_street": true}
 var picked_bar_teaspoon: bool = false
 var dog_homage_quest_state: String = "not_started" # "not_started", "carrying", "posted", "complete"
+var bug_quest_state: String = "lost" # "lost", "carrying", "returned"
 var side_wagers_won: Dictionary = {} # "nag", "bug", "birds"
 var pond_cleared_for_champion: bool = false
 var best_frog_catch: int = 0

@@ -439,6 +439,17 @@ func ask_npc(npc_id: String, user_text: String) -> void:
 func _check_smiley_gameplay_triggers(user_text: String) -> String:
 	var low := user_text.to_lower()
 
+	# Easter egg: Returning the lost sleeping straddle-bug from the covered wagon for a $5 reward!
+	if GameState.bug_quest_state == "carrying" and GameState.has_item("straddle_bug"):
+		for bkw in ["bug", "scuttle", "straddle", "wagon", "lost", "found", "reward", "return", "poster", "sleep"]:
+			if low.find(bkw) != -1:
+				GameState.remove_item("straddle_bug", 1)
+				GameState.bug_quest_state = "returned"
+				GameState.adjust_money(5)
+				GameState.unlock_achievement("egg_returned_bug")
+				GameState.notification_posted.emit("Reward Collected: +$5!", "Jim Smiley is thrilled to have his straddle-bug back.", false)
+				return "*eyes light up as you set the sleepy black straddle-bug carefully into his palm* Well, blame my cats! You found my champion straddle-bug—sleeping in the covered wagon of all places! Here's your five-dollar reward, fair and square! *counts five silver dollars into your hand* I swore he'd make it clean to Mexico, yet he couldn't even make it past Main Street without a nap!"
+
 	if GameState.contest_state == GameState.CONTEST_READY:
 		var start_words := ["ready", "jump", "start", "race", "contest", "go", "begin", "yes", "let's", "lets", "count", "now"]
 		for sw in start_words:
@@ -1044,8 +1055,8 @@ func _build_llm_prompt(npc_id: String, user_text: String, retrieved: Array, forc
 	if context_block.is_empty():
 		context_block = "- [Setting]: Spring of 1850 in Angel's Camp, Calaveras County, California (Gold Rush mining camp). Locations: Angel's Tavern, Calaveras General Store, Smiley's Corral, Parson Walker's Camp-Meeting, the unfinished Big Flume on Angels Creek, and the shaded Frog Pond east across the bridge under pines and aspens.\n"
 
-	var live_state := "Player has $%d. Contest status: %s. Pond cleared for champion jumper: %s. Andrew Jackson doghouse homage quest: %s." % [
-		GameState.money, GameState.contest_state, str(GameState.pond_cleared_for_champion), GameState.dog_homage_quest_state
+	var live_state := "Player has $%d. Contest status: %s. Pond cleared for champion jumper: %s. Andrew Jackson doghouse homage quest: %s. Lost straddle-bug poster status: %s (if lost, do NOT reveal it is sleeping in the covered wagon!)." % [
+		GameState.money, GameState.contest_state, str(GameState.pond_cleared_for_champion), GameState.dog_homage_quest_state, GameState.bug_quest_state
 	]
 
 	var world_overview := (
