@@ -360,6 +360,17 @@ func _build_sculpted_character() -> void:
 			if npc_id == "gus":
 				_add_capsule(_head_pivot, 0.034, 0.16, Vector3(0, 0.17, 0.195), hair_mat, Vector3(0, 0, PI * 0.5))
 
+	# Batch each animated body segment into 1 clean ArrayMesh (keeps full visual detail while cutting ~32 meshes/NPC to 6!)
+	var smoke_excludes: Array = []
+	for sn in _smoke_nodes:
+		smoke_excludes.append(sn["node"])
+	MeshBatcher.merge_into_single(_left_leg, [], "LeftLegMesh")
+	MeshBatcher.merge_into_single(_right_leg, [], "RightLegMesh")
+	MeshBatcher.merge_into_single(torso, [], "TorsoMesh")
+	MeshBatcher.merge_into_single(_left_arm, [], "LeftArmMesh")
+	MeshBatcher.merge_into_single(_right_arm, [], "RightArmMesh")
+	MeshBatcher.merge_into_single(_head_pivot, smoke_excludes, "HeadMesh")
+
 	# Floating billboard nameplate (Mark Twain stays understated as "Stranger in White" until discovered!)
 	_name_label = Label3D.new()
 	_name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

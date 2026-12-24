@@ -112,4 +112,5 @@ static func create_frog_3d(scale_factor: float = 1.0) -> Node3D:
 		for ftoe in [-0.24, 0.0, 0.24]:
 			_cap(root, 0.015, 0.10, Vector3(sx * 0.15 + ftoe * 0.06, 0.02, 0.27), _skin_mat, Vector3(PI * 0.5, ftoe, 0))
 
+	MeshBatcher.merge_into_single(root, [], "BullfrogMesh")
 	return root

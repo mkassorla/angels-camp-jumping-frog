@@ -124,6 +124,9 @@ static func create_fifteen_minute_nag() -> Dictionary:
 
 	# Asthma wheeze puff!
 	var puff := _sphere(head_pivot, 0.18, Vector3(1.08, 0.48, 0.0), _mat("nag_puff", Color(0.94, 0.92, 0.88), 0.95))
+	MeshBatcher.merge_into_single(head_pivot, [puff], "NagHeadMesh")
+	MeshBatcher.merge_into_single(tail_pivot, [], "NagTailMesh")
+	MeshBatcher.merge_into_single(root, [head_pivot, tail_pivot], "NagBodyMesh")
 	return {"root": root, "head": head_pivot, "tail": tail_pivot, "puff": puff}
 
 static func create_yellow_one_eyed_cow() -> Dictionary:
@@ -170,6 +173,9 @@ static func create_yellow_one_eyed_cow() -> Dictionary:
 	_cap(stump, 0.065, 0.32, Vector3(-0.14, -0.06, 0.0), banana_m, Vector3(0, 0, 0.95))
 	_cap(stump, 0.055, 0.22, Vector3(-0.28, -0.18, 0.0), banana_m, Vector3(0, 0, 0.45)) # Curved banana tip!
 
+	MeshBatcher.merge_into_single(head, [], "CowHeadMesh")
+	MeshBatcher.merge_into_single(stump, [], "CowStumpMesh")
+	MeshBatcher.merge_into_single(root, [head, stump], "CowBodyMesh")
 	return {"root": root, "head": head, "stump": stump}
 
 static func create_rooster() -> Node3D:
@@ -198,6 +204,7 @@ static func create_rooster() -> Node3D:
 	# Yellow legs
 	_cyl(root, 0.02, 0.02, 0.24, Vector3(0, 0.12, -0.07), beak_m)
 	_cyl(root, 0.02, 0.02, 0.24, Vector3(0, 0.12, 0.07), beak_m)
+	MeshBatcher.merge_into_single(root, [], "RoosterMesh")
 	return root
 
 static func create_tomcat() -> Node3D:
@@ -220,6 +227,7 @@ static func create_tomcat() -> Node3D:
 		_sphere(root, 0.032, Vector3(sx * 0.055, 0.56, 0.23), green_eye)
 		_sphere(root, 0.016, Vector3(sx * 0.055, 0.56, 0.255), pupil)
 	_cap(root, 0.032, 0.42, Vector3(0.14, 0.24, -0.18), fur, Vector3(-0.55, 0, -0.6))
+	MeshBatcher.merge_into_single(root, [], "TomcatMesh")
 	return root
 
 static func create_fence_bird(col: Color) -> Node3D:
@@ -230,4 +238,5 @@ static func create_fence_bird(col: Color) -> Node3D:
 	_sphere(root, 0.075, Vector3(0.12, 0.20, 0), bm)
 	_cyl(root, 0.008, 0.028, 0.08, Vector3(0.20, 0.20, 0), beak, Vector3(0, 0, -PI * 0.5))
 	_cap(root, 0.03, 0.16, Vector3(-0.15, 0.16, 0), bm, Vector3(0, 0, 0.85))
+	MeshBatcher.merge_into_single(root, [], "FenceBirdMesh")
 	return root

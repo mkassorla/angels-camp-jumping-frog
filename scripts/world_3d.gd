@@ -51,6 +51,7 @@ func _ready() -> void:
 	_build_perimeter_trees()
 	_build_ambient_dust()
 	_build_world_bounds()
+	_batch_static_geometry()
 
 func _tex_mat(key: String, tex: Texture2D, uv_scale: Vector3 = Vector3.ONE, rough: float = 0.88, metal: float = 0.0, emit: Color = Color.BLACK, emit_energy: float = 0.0, alpha: float = 1.0, _triplanar: bool = false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -180,13 +181,36 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, with_c
 	parent.add_child(mi)
 	if with_collision:
 		var sb := StaticBody3D.new()
+		sb.position = pos
+		sb.rotation = Vector3(rot_x, rot_y, rot_z)
 		var cs := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = size
 		cs.shape = shape
 		sb.add_child(cs)
-		mi.add_child(sb)
+		parent.add_child(sb)
 	return mi
+
+func _add_blocker_box(parent: Node3D, size: Vector3, pos: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = pos
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	sb.add_child(cs)
+	parent.add_child(sb)
+
+func _add_blocker_cyl(parent: Node3D, radius: float, h: float, pos: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	sb.position = pos
+	var cs := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = h
+	cs.shape = shape
+	sb.add_child(cs)
+	parent.add_child(sb)
 
 func _add_cyl(parent: Node3D, r_top: float, r_bot: float, h: float, pos: Vector3, mat: Material, with_collision: bool = false, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -202,13 +226,15 @@ func _add_cyl(parent: Node3D, r_top: float, r_bot: float, h: float, pos: Vector3
 	parent.add_child(mi)
 	if with_collision:
 		var sb := StaticBody3D.new()
+		sb.position = pos
+		sb.rotation = rot
 		var cs := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
 		shape.radius = maxf(r_top, r_bot)
 		shape.height = h
 		cs.shape = shape
 		sb.add_child(cs)
-		mi.add_child(sb)
+		parent.add_child(sb)
 	return mi
 
 func _add_sphere(parent: Node3D, r: float, pos: Vector3, mat: Material, scl: Vector3 = Vector3.ONE) -> MeshInstance3D:
@@ -293,8 +319,8 @@ func _build_distant_hills() -> void:
 
 func _build_creek_and_bridge() -> void:
 	_add_box(self, Vector3(4.8, 0.14, 110.0), Vector3(28.5, 0.04, 0.0), _water_mat)
-	_add_box(self, Vector3(4.4, 2.0, 42.0), Vector3(28.5, 1.0, -22.8), _water_mat, true).visible = false
-	_add_box(self, Vector3(4.4, 2.0, 42.0), Vector3(28.5, 1.0, 27.2), _water_mat, true).visible = false
+	_add_blocker_box(self, Vector3(4.4, 2.0, 42.0), Vector3(28.5, 1.0, -22.8))
+	_add_blocker_box(self, Vector3(4.4, 2.0, 42.0), Vector3(28.5, 1.0, 27.2))
 
 	# Granite boulders lining Angels Creek banks!
 	var rocks := [
@@ -602,7 +628,7 @@ func _build_frog_pond_grove() -> void:
 	add_child(grove)
 
 	_add_cyl(grove, 8.2, 8.6, 0.14, POND_CENTER + Vector3(0, 0.07, 0), _pond_mat)
-	_add_cyl(grove, 6.4, 6.4, 2.0, POND_CENTER + Vector3(0, 1.0, 0), _pond_mat, true).visible = false
+	_add_blocker_cyl(grove, 6.4, 2.0, POND_CENTER + Vector3(0, 1.0, 0))
 
 	# Mossy pond bank boulders
 	for bi in range(8):
@@ -775,16 +801,54 @@ func _build_ambient_dust() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1850
 	var dm_mat := _mat("gold_dust", Color(1.0, 0.90, 0.62), 0.5, 0.0, Color(1.0, 0.85, 0.45), 1.1, 0.55)
-	for i in range(36):
+	for i in range(16):
 		var p := Vector3(rng.randf_range(-28, 52), rng.randf_range(0.8, 5.2), rng.randf_range(-24, 24))
 		var m := _add_sphere(self, 0.05, p, dm_mat)
 		_dust_motes.append({"node": m, "base": p, "phase": rng.randf_range(0, TAU)})
 
 func _build_world_bounds() -> void:
-	_add_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, -34.0), _mats["earth"], true).visible = false
-	_add_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, 34.0), _mats["earth"], true).visible = false
-	_add_box(self, Vector3(1.0, 6.0, 72.0), Vector3(-42.0, 3.0, 0.0), _mats["earth"], true).visible = false
-	_add_box(self, Vector3(1.0, 6.0, 72.0), Vector3(64.0, 3.0, 0.0), _mats["earth"], true).visible = false
+	_add_blocker_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, -34.0))
+	_add_blocker_box(self, Vector3(120.0, 6.0, 1.0), Vector3(10.0, 3.0, 34.0))
+	_add_blocker_box(self, Vector3(1.0, 6.0, 72.0), Vector3(-42.0, 3.0, 0.0))
+	_add_blocker_box(self, Vector3(1.0, 6.0, 72.0), Vector3(64.0, 3.0, 0.0))
+
+func _batch_static_geometry() -> void:
+	# Merge animated/toggled sub-props cleanly first
+	var chim_excludes: Array = []
+	for cs in _chimney_smoke:
+		chim_excludes.append(cs["node"])
+	if _tavern_roof:
+		MeshBatcher.merge_into_single(_tavern_roof, chim_excludes, "TavernRoofMesh")
+	if _store_roof:
+		MeshBatcher.merge_into_single(_store_roof, [], "StoreRoofMesh")
+	if _bar_teaspoon_mesh:
+		MeshBatcher.merge_into_single(_bar_teaspoon_mesh, [], "TeaspoonMesh")
+	if _straddle_bug:
+		MeshBatcher.merge_into_single(_straddle_bug, [], "StraddleBugMesh")
+	for ac in _aspen_crowns:
+		MeshBatcher.merge_into_single(ac["node"], [], "AspenCrownMesh")
+
+	# Exclude every dynamic/animated subtree from the static world material batch
+	var dynamic_excludes: Array = []
+	for n in [
+		_tavern_roof, _store_roof, _bar_teaspoon_mesh, _danl_root,
+		_nag_root, _cow_root, _rooster_root, _tomcat_root,
+		_straddle_bug, _flume_splash
+	]:
+		if n != null:
+			dynamic_excludes.append(n)
+	for b in _fence_birds:
+		dynamic_excludes.append(b)
+	for pf in _pond_frogs:
+		dynamic_excludes.append(pf["node"])
+	for ac in _aspen_crowns:
+		dynamic_excludes.append(ac["node"])
+	for ff in _fireflies:
+		dynamic_excludes.append(ff["node"])
+	for dm in _dust_motes:
+		dynamic_excludes.append(dm["node"])
+
+	MeshBatcher.merge_by_material(self, dynamic_excludes)
 
 func update_for_player(player_pos: Vector3, camera_mode: int) -> void:
 	var p2 := Vector2(player_pos.x, player_pos.z)

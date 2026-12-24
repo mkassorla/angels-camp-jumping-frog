@@ -148,6 +148,12 @@ func _build_avatar() -> void:
 	_avatar.add_child(_make_cyl(0.18, 0.22, 0.22, Vector3(0, 1.96, 0), hat_mat))
 	_avatar.add_child(_make_cyl(0.225, 0.225, 0.045, Vector3(0, 1.88, 0), band_mat))
 
+	MeshBatcher.merge_into_single(_left_leg, [], "PlayerLeftLeg")
+	MeshBatcher.merge_into_single(_right_leg, [], "PlayerRightLeg")
+	MeshBatcher.merge_into_single(_left_arm, [], "PlayerLeftArm")
+	MeshBatcher.merge_into_single(_right_arm, [], "PlayerRightArm")
+	MeshBatcher.merge_into_single(_avatar, [_left_leg, _right_leg, _left_arm, _right_arm], "PlayerBody")
+
 func _make_cap(r: float, h: float, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var c := CapsuleMesh.new()
